@@ -117,6 +117,15 @@ body.carte main > p{margin:10px 12px}
 .bkey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .bkey input{flex:1 1 200px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
 details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
+#busy{position:absolute;left:0;right:0;bottom:-3px;height:3px;overflow:hidden;opacity:0;transition:opacity .2s}
+#busy.on{opacity:1}
+#busy::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);border-radius:2px;animation:slide 1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+button,.chips button,nav button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
+button:active{transform:scale(.97)}
+.leaflet-marker-icon{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+section{animation:pop .2s ease-out}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -130,6 +139,7 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
       <div id="results" class="results hide"></div>
     </div>
   </div>
+  <div id="busy"></div>
   <nav role="tablist">
     <button data-tab="carte" aria-selected="true">Carte</button>
     <button data-tab="prev" aria-selected="false">Point</button>
@@ -264,7 +274,7 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
         <summary>Aide, légende et réglages</summary>
         <p class="muted">Touchez la carte, une balise ou un site pour ouvrir les prévisions détaillées du point.</p>
         <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-        <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; couche retenue si son sommet est inférieur à 3 200 m avec un ciel dégagé au-dessus. Altitudes à ± 200 m.</p>
+        <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; couche retenue si son sommet est inférieur à 3 500 m avec un ciel peu nuageux au-dessus ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
         <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
         <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
         <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
@@ -340,7 +350,14 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short', day:'numeric'});
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
+let busyN = 0;
+function busy(d){ busyN = Math.max(0, busyN + d); $('#busy').classList.toggle('on', busyN > 0); }
 async function getJSON(url){
+  let r;
+  busy(1);
+  try{ return await getJSON0(url); } finally { busy(-1); }
+}
+async function getJSON0(url){
   let r;
   try{ r = await fetch(url); }
   catch(e){ throw new Error("Appel réseau impossible. Ouvrez ce fichier dans un navigateur (ou hébergez-le, par exemple sur GitHub Pages) avec une connexion active."); }
@@ -830,9 +847,9 @@ function renderCompare(){
 
 /* ---------- carte : socle, échéance, couches ---------- */
 let mapParam = store.get('mm_param', 'wx');
-let map, sat, mapTimer, seaTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
+let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false}, store.get('mm_layers', {}));
-const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,900,850,800,750,700,650,600];
+const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
 const info = {};
 function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); }
 function initMap(){
@@ -850,7 +867,7 @@ function initMap(){
   L.control.layers(bases).addTo(map);
   map.on('baselayerchange', e => store.set('mm_base', e.name));
   ['sea', 'sites', 'cam', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
-  map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 500); });
+  map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 220); });
   map.on('click', e => pick(e.latlng.lat, e.latlng.lng));
   refreshLayers();
 }
@@ -861,7 +878,7 @@ function pick(lat, lon, name, elev){
 }
 function pickPopup(lat, lon){
   const el = document.createElement('div');
-  if(LAY.sea && seaPts.length){ const v = seaAt(lat, lon); el.innerHTML = (v[0] > -9e4 ? `<b>Mer de nuages</b><br>Sommet vers ${r0(v[0]/50)*50} m, base vers ${r0(v[1]/50)*50} m` : 'Pas de mer de nuages prévue ici à cette échéance') + '<br>'; }
+  if(LAY.sea && seaPts.length){ const v = seaAt(lat, lon); el.innerHTML = (v[2] >= .5 ? `<b>Mer de nuages</b><br>Sommet vers ${r0(v[0]/50)*50} m, base vers ${r0(v[1]/50)*50} m` : 'Pas de mer de nuages prévue ici à cette échéance') + '<br>'; }
   el.appendChild(pick(lat, lon)); L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
 }
 function lattice(minPx, div, margin, cap){
@@ -885,9 +902,10 @@ function renderTime(){
   $('#mapTime').textContent = new Date(mapTimes[mapT].slice(0,10) + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'}) + ' · ' + (mapT % 24) + ' h';
   $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
 }
+let tRaf = 0;
 function setMapT(t){
-  mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime(); drawWx();
-  clearTimeout(seaTimer); seaTimer = setTimeout(drawSea, 160);
+  mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
+  if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); drawSea(); });
 }
 function refreshLayers(){
   if(!map) return;
@@ -895,7 +913,7 @@ function refreshLayers(){
   document.querySelectorAll('[data-wx]').forEach(b => b.setAttribute('aria-pressed', LAY.wx && mapParam === b.dataset.wx));
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
   LAY.wx ? loadWx() : G.wx.clearLayers();
-  if(LAY.sea) loadSea(); else { G.sea.clearLayers(); if(seaTiles) map.removeLayer(seaTiles); }
+  if(LAY.sea) loadSea(); else if(seaTiles) map.removeLayer(seaTiles);
   LAY.bal ? loadBal() : G.bal.clearLayers();
   LAY.cam ? loadCam() : G.cam.clearLayers();
   LAY.sites ? loadSites() : G.sites.clearLayers();
@@ -916,16 +934,22 @@ async function loadWx(){
 }
 const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const windCol = v => v == null ? '#888' : v < 15 ? '#0aac23' : v < 30 ? '#fbb315' : v < 50 ? '#f18a59' : '#dc3c3d';
-function drawWx(){
-  if(!map || !G.wx) return; G.wx.clearLayers(); if(!LAY.wx) return;
-  const par = mapParam;
+let wxM = [];
+function wxHtml(h, par){
+  if(h.temperature_2m[mapT] == null) return '';
+  if(par === 'wind') return `<div class="bz" style="border-color:${windCol(h.wind_speed_10m[mapT])}">${arrowSvg(h.wind_direction_10m[mapT], 18)}${r0(h.wind_speed_10m[mapT])}/${r0(h.wind_gusts_10m[mapT])}</div>`;
+  if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${sn ? '❄️' : '💧'}</div><div class="t">${r1(pr)} mm</div>` : '<div class="t" style="opacity:.6">0</div>'; }
+  return `<div class="e">${wmo(h.weather_code[mapT])[0]}</div><div class="t">${r0(h.temperature_2m[mapT])}°</div>`;
+}
+function drawWx(rebuild){
+  if(!map || !G.wx) return;
+  if(!LAY.wx){ G.wx.clearLayers(); wxM = []; return; }
+  if(rebuild === false && wxM.length){ wxM.forEach(o => { const el = o.m.getElement(); if(el) el.innerHTML = wxHtml(o.h, mapParam); }); return; }
+  G.wx.clearLayers(); wxM = [];
   lattice(76, 8, false, 80).forEach(p => {
-    const h = gridCache.get(p.lat + ',' + p.lon); if(!h || h.temperature_2m[mapT] == null) return;
-    let html, size = [64, 46];
-    if(par === 'wind'){ html = `<div class="bz" style="border-color:${windCol(h.wind_speed_10m[mapT])}">${arrowSvg(h.wind_direction_10m[mapT], 18)}${r0(h.wind_speed_10m[mapT])}/${r0(h.wind_gusts_10m[mapT])}</div>`; size = [70, 22]; }
-    else if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; html = pr > 0 ? `<div class="e">${sn ? '❄️' : '💧'}</div><div class="t">${r1(pr)} mm</div>` : '<div class="t" style="opacity:.6">0</div>'; }
-    else html = `<div class="e">${wmo(h.weather_code[mapT])[0]}</div><div class="t">${r0(h.temperature_2m[mapT])}°</div>`;
-    L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: size, html}), title: wmo(h.weather_code[mapT])[1]}).on('click', () => pickPopup(p.lat, p.lon)).addTo(G.wx);
+    const h = gridCache.get(p.lat + ',' + p.lon); if(!h) return;
+    const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : [64, 46], html: wxHtml(h, mapParam)})}).on('click', () => pickPopup(p.lat, p.lon)).addTo(G.wx);
+    wxM.push({m, h});
   });
 }
 
@@ -933,47 +957,67 @@ function drawWx(){
 /* couche basse la plus proche du sol, sommet < 3200 m, ciel dégagé au-dessus ; altitudes interpolées au seuil de 50 % */
 function seaLayer(col){
   const c = col.filter(x => x.z <= 5000); let a = -1, b = -1;
-  for(let k = 0; k < c.length; k++){ if(c[k].cc >= 60){ if(a < 0) a = k; b = k; } else if(a >= 0) break; }
+  for(let k = 0; k < c.length; k++){ if(c[k].cc >= 50){ if(a < 0) a = k; b = k; } else if(a >= 0) break; }
   if(a < 0) return null;
   const up = c[b+1], dn = c[a-1]; if(!up) return null;
   const top = c[b].z + (c[b].cc - 50) / Math.max(1, c[b].cc - up.cc) * (up.z - c[b].z);
   const base = dn ? c[a].z - (c[a].cc - 50) / Math.max(1, c[a].cc - dn.cc) * (c[a].z - dn.z) : c[a].z;
-  if(top > 3200) return null;
+  if(top > 3500) return null;
   const above = col.filter(x => x.z > top + 150 && x.z <= top + 1800);
-  if(!above.length || above.reduce((t, x) => t + x.cc, 0) / above.length > 30) return null;
+  if(!above.length || above.reduce((t, x) => t + x.cc, 0) / above.length > 40) return null;
   return {base, top, ground: !dn};
 }
+/* relief : altitudes décodées une fois par tuile, puis repeintes sans rechargement */
+const demCache = new Map(), liveTiles = new Map(), tkey = c => c.z + '/' + c.x + '/' + c.y;
+let seaImg = null;
 async function loadSea(){
   if(!seaTiles){
     const SeaTiles = L.GridLayer.extend({createTile(coords, done){
-      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const cv = document.createElement('canvas'), key = tkey(coords); cv.width = cv.height = 256; cv._c = coords; liveTiles.set(key, cv);
+      if(demCache.has(key)){ paintSea(cv, demCache.get(key), coords); setTimeout(() => done(null, cv)); return cv; }
       const img = new Image(); img.crossOrigin = 'anonymous'; let tried = 0;
       const fail = () => { setInfo('sea', 'Mer de nuages : relief (modèle numérique de terrain) inaccessible, emprise non tracée.'); done(null, cv); };
-      img.onload = () => { try{ paintSea(cv, img, coords); }catch(e){ return fail(); } done(null, cv); };
+      img.onload = () => {
+        try{
+          const x = cv.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0, 256, 256);
+          const d = x.getImageData(0, 0, 256, 256).data, el = new Int16Array(65536);
+          for(let i = 0; i < 65536; i++) el[i] = d[i*4] * 256 + d[i*4+1] - 32768;
+          demCache.set(key, el); if(demCache.size > 160) demCache.delete(demCache.keys().next().value);
+          paintSea(cv, el, coords);
+        }catch(e){ return fail(); }
+        done(null, cv);
+      };
       img.onerror = () => { if(tried++) return fail(); img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`; };
       img.src = `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
       return cv;
     }});
     seaTiles = new SeaTiles({maxNativeZoom: 12, opacity: 1, attribution: 'Relief : Mapzen / AWS Terrain Tiles'});
+    seaTiles.on('tileunload', e => liveTiles.delete(tkey(e.coords)));
   }
   if(!map.hasLayer(seaTiles)) seaTiles.addTo(map);
-  const pts = lattice(112, 6, true, 60), need = pts.filter(p => !seaCache.has(p.lat + ',' + p.lon));
+  const pts = lattice(84, 7, true, 56), need = pts.filter(p => !seaCache.has(p.lat + ',' + p.lon));
   try{
     if(need.length){
-      $('#seaInfo').textContent = 'Chargement des profils verticaux…';
-      const vars = ['cloud_cover','relative_humidity','geopotential_height'].map(v => SEA_LV.map(l => v + '_' + l + 'hPa').join(',')).join(',');
+      $('#seaInfo').textContent = 'Mer de nuages : chargement des profils verticaux…';
+      const vars = ['cloud_cover','relative_humidity','geopotential_height'].map(v => SEA_LV.map(l => v + '_' + l + 'hPa').join(',')).join(',') + ',weather_code';
       const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=${vars}&models=meteofrance_seamless&forecast_days=4&timezone=Europe%2FParis`);
       (Array.isArray(j) ? j : [j]).forEach((r, k) => {
-        const h = r.hourly; setTimes(h.time, r.utc_offset_seconds);
+        const h = r.hourly, ground = r.elevation || 0; setTimes(h.time, r.utc_offset_seconds);
+        /* par heure : couche {base, top} ; null = pas de mer de nuages ; false = point trop haut pour en juger ; undefined = hors échéance */
         seaCache.set(need[k].lat + ',' + need[k].lon, h.time.map((_, i) => {
           const col = [];
           for(const l of SEA_LV){
-            const z = h['geopotential_height_'+l+'hPa'][i]; if(z == null || z < r.elevation - 100) continue;
+            const z = h['geopotential_height_'+l+'hPa'] ? h['geopotential_height_'+l+'hPa'][i] : null; if(z == null || z < ground - 100) continue;
             let cc = h['cloud_cover_'+l+'hPa'] ? h['cloud_cover_'+l+'hPa'][i] : null;
             if(cc == null) cc = rhToCc(h['relative_humidity_'+l+'hPa'] ? h['relative_humidity_'+l+'hPa'][i] : null);
             col.push({z, cc});
           }
-          col.sort((x, y) => x.z - y.z); return col.length ? seaLayer(col) : undefined;
+          if(!col.length) return undefined;
+          col.sort((x, y) => x.z - y.z);
+          let Lr = seaLayer(col);
+          const wc = h.weather_code ? h.weather_code[i] : null;
+          if(!Lr && (wc === 45 || wc === 48)){ const z1 = col.find(c => c.z > ground + 50); Lr = {base: ground, top: ground + Math.min(300, z1 ? (z1.z - ground) / 2 : 200), ground: true}; }
+          return Lr || (ground > 1000 ? false : null);
         }));
       });
     }
@@ -983,56 +1027,54 @@ async function loadSea(){
 }
 function drawSea(){
   if(!map || !G.sea || !LAY.sea) return;
-  G.sea.clearLayers(); seaPts = []; let known = 0, out = 0;
-  lattice(112, 6, true, 60).forEach(p => {
+  seaPts = []; let known = 0, out = 0;
+  lattice(84, 7, true, 56).forEach(p => {
     const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return;
-    const Lr = ls[mapT]; if(Lr === undefined){ out++; return; }
+    const Lr = ls[mapT]; if(Lr === undefined){ out++; return; } if(Lr === false) return;
     known++; seaPts.push({lat: p.lat, lon: p.lon, L: Lr});
   });
   const tops = seaPts.filter(p => p.L).map(p => p.L.top).sort((a, b) => a - b), bases = seaPts.filter(p => p.L).map(p => p.L.base).sort((a, b) => a - b);
   const med = a => r0(a[Math.floor(a.length/2)]/50)*50;
-  $('#seaInfo').textContent = !known ? (out ? 'Échéance au-delà de la portée des modèles français (4 jours) : mer de nuages non calculée.' : '')
-    : !tops.length ? 'Aucune mer de nuages prévue à cette échéance sur la zone affichée.'
-    : `Mer de nuages prévue sur ${Math.round(tops.length / known * 100)} % de la zone · sommet médian ${med(tops)} m (${r0(tops[0]/50)*50} à ${r0(tops[tops.length-1]/50)*50} m) · base médiane ${med(bases)} m.`;
-  if(seaTiles) seaTiles.redraw();
+  $('#seaInfo').textContent = !known ? (out ? 'Mer de nuages : échéance au-delà de la portée des modèles français (4 jours).' : seaCache.size ? 'Mer de nuages : aucun point de vallée dans la vue pour en juger, dézoomez un peu.' : '')
+    : !tops.length ? 'Mer de nuages : aucune couche basse prévue à cette heure sur la zone affichée.'
+    : `Mer de nuages prévue sur ${Math.round(tops.length / known * 100)} % des points de vallée · sommet ${med(tops)} m (${r0(tops[0]/50)*50} à ${r0(tops[tops.length-1]/50)*50} m) · base ${med(bases)} m`;
+  liveTiles.forEach((cv, key) => { const el = demCache.get(key); if(el) paintSea(cv, el, cv._c); });
 }
+/* interpolation entre points de grille : [sommet, base, part de points voisins sous une mer de nuages] */
 function seaAt(lat, lon){
   let sw = 0, sp = 0, st = 0, sb = 0; const k = Math.cos(lat * Math.PI / 180);
   for(const p of seaPts){
-    const dx = (p.lon - lon) * k, dy = p.lat - lat, w = 1 / (dx*dx + dy*dy + 1e-6);
+    const dx = (p.lon - lon) * k, dy = p.lat - lat, d2 = dx*dx + dy*dy + 1e-6, w = 1 / (d2 * d2);
     sw += w; if(p.L){ sp += w; st += w * p.L.top; sb += w * p.L.base; }
   }
-  return sw && sp / sw >= .5 ? [st / sp, sb / sp] : [-1e5, -1e5];
+  return sp ? [st / sp, sb / sp, sp / sw] : [-1e5, -1e5, 0];
 }
-function paintSea(cv, img, c){
-  const N = 8, n2 = Math.pow(2, c.z), top = [], base = [];
+function paintSea(cv, el, c){
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  if(!seaPts.some(p => p.L)){ ctx.clearRect(0, 0, 256, 256); return; }
+  const N = 16, M = N + 1, n2 = Math.pow(2, c.z), top = new Float32Array(M*M), base = new Float32Array(M*M), pres = new Float32Array(M*M);
+  let any = 0;
   for(let j = 0; j <= N; j++) for(let i = 0; i <= N; i++){
-    const lon = (c.x + i/N) / n2 * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + j/N) / n2))) * 180 / Math.PI, v = seaAt(lat, lon);
-    top.push(v[0]); base.push(v[1]);
+    const lon = (c.x + i/N) / n2 * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + j/N) / n2))) * 180 / Math.PI, v = seaAt(lat, lon), q = j*M + i;
+    top[q] = v[0]; base[q] = v[1]; pres[q] = v[2]; if(v[2] >= .5) any = 1;
   }
-  const ctx = cv.getContext('2d', {willReadFrequently: true}); ctx.clearRect(0, 0, 256, 256);
-  if(Math.max(...top) < -9e4) return;
-  ctx.drawImage(img, 0, 0, 256, 256);
-  const im = ctx.getImageData(0, 0, 256, 256), d = im.data;
+  if(!any){ ctx.clearRect(0, 0, 256, 256); return; }
+  if(!seaImg) seaImg = ctx.createImageData(256, 256);
+  const d = seaImg.data;
   for(let y = 0; y < 256; y++){
-    const fy = y / 256 * N, j = Math.min(N - 1, Math.floor(fy)), ty = fy - j;
+    const fy = y / 256 * N, j = Math.min(N - 1, fy | 0), ty = fy - j;
     for(let x = 0; x < 256; x++){
-      const fx = x / 256 * N, i = Math.min(N - 1, Math.floor(fx)), tx = fx - i, q = j * (N + 1) + i, o = (y * 256 + x) * 4;
-      const t00 = top[q], t10 = top[q+1], t01 = top[q+N+1], t11 = top[q+N+2];
-      const el = d[o] * 256 + d[o+1] + d[o+2] / 256 - 32768;
-      let tp = -1e5, bs = -1e5;
-      if(Math.min(t00, t10, t01, t11) > -9e4){
-        tp = (t00*(1-tx) + t10*tx)*(1-ty) + (t01*(1-tx) + t11*tx)*ty;
-        bs = (base[q]*(1-tx) + base[q+1]*tx)*(1-ty) + (base[q+N+1]*(1-tx) + base[q+N+2]*tx)*ty;
-      } else if(Math.max(t00, t10, t01, t11) > -9e4){
-        const v = seaAt(Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + y/256) / n2))) * 180 / Math.PI, (c.x + x/256) / n2 * 360 - 180); tp = v[0]; bs = v[1];
-      }
+      const fx = x / 256 * N, i = Math.min(N - 1, fx | 0), tx = fx - i, q = j*M + i, o = (y * 256 + x) * 4;
+      const w00 = (1-tx)*(1-ty), w10 = tx*(1-ty), w01 = (1-tx)*ty, w11 = tx*ty;
       let a = 0;
-      if(tp > -9e4 && el <= tp) a = (el >= bs ? 235 : 150) * Math.max(.4, Math.min(1, (tp - el) / 60));
+      if(pres[q]*w00 + pres[q+1]*w10 + pres[q+M]*w01 + pres[q+M+1]*w11 >= .5){
+        const tp = top[q]*w00 + top[q+1]*w10 + top[q+M]*w01 + top[q+M+1]*w11, e = el[y*256 + x];
+        if(e <= tp){ const bs = base[q]*w00 + base[q+1]*w10 + base[q+M]*w01 + base[q+M+1]*w11, f = (tp - e) / 60; a = (e >= bs ? 235 : 150) * (f < .4 ? .4 : f > 1 ? 1 : f); }
+      }
       d[o] = 255; d[o+1] = 255; d[o+2] = 255; d[o+3] = a;
     }
   }
-  ctx.putImageData(im, 0, 0);
+  ctx.putImageData(seaImg, 0, 0);
 }
 
 /* ---------- couche balises (FFVL + Pioupiou) ---------- */
@@ -1071,8 +1113,10 @@ function drawBal(){
 }
 
 /* ---------- couche webcams (API Windy, clé personnelle) ---------- */
+let camAt = null;
 async function loadCam(){
-  G.cam.clearLayers();
+  if(camAt && S.windyKey && map.getZoom() === camAt.z && G.cam.getLayers().length && map.getCenter().distanceTo(camAt.c) < map.getCenter().distanceTo(map.getBounds().getNorthEast()) * .3) return;
+  G.cam.clearLayers(); camAt = {c: map.getCenter(), z: map.getZoom()};
   if(!S.windyKey){ setInfo('cam', 'Webcams : clé API Windy à renseigner dans « Aide, légende et réglages ».'); return; }
   if(map.getZoom() < 8){ setInfo('cam', 'Webcams : zoomez pour les afficher.'); return; }
   const c = map.getCenter(), rad = clamp(Math.round(c.distanceTo(map.getBounds().getNorthEast()) / 1000), 5, 250);
