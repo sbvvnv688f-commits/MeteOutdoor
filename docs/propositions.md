@@ -33,6 +33,7 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | hors liste | « Où ki fé bo ? » : zones colorées du rouge au vert sur l'étendue visible, par sport, maille affinée au zoom | v22 |
 | hors liste | Plafond nuageux dans le score de chaque sport ; score de parapente revu pour le vol thermique ; zones à maille plus fine et requête légère ; sites avec flèches de décollage et d'atterrissage ; repères réduits quand la carte est chargée ; bouton radar et pluie à venir en un lieu | v23 |
 | hors liste | Mode parapente : tableau des vents coloré, air instable, plafond des thermiques, sondage, zones de plafond | v23 |
+| hors liste | Parapente, 10 pistes : vitesse des thermiques, potentiel Soaringmeteo, vent et cisaillement de couche, étalement, foehn, profil plus fin, décollage dans l'axe, pentes au soleil, scénarios, vent de vallée ; balises sur OpenWindMap | v25 |
 | 34 | Coupe verticale ouest-est, sud-nord ou le long d'une trace GPX (onglet Avancé) | v20 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
