@@ -190,6 +190,9 @@ section{animation:pop .2s ease-out}
 .aim svg{display:block;margin:0 auto;filter:drop-shadow(0 0 2px #fff)}
 .aim button{pointer-events:auto;margin-top:4px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:600;padding:5px 11px;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;cursor:pointer}
 .aim button:empty{display:none}
+.volonly{display:none}
+.vol .volonly{display:revert}
+#snd{display:block;width:100%}
 .wherebtn[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 1px 5px rgba(0,0,0,.4)}
 .zbar{position:absolute;left:10px;bottom:calc(var(--tb, 110px) + 60px);z-index:500;max-width:calc(100% - 74px);background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:8px 10px}
 .zbar .chips{margin-bottom:6px;gap:5px}
@@ -281,7 +284,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <button id="btnSet" aria-label="Paramètres" title="Paramètres"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <div class="aim hide" id="aim"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="17" r="7"/><path d="M17 2v8M17 24v8M2 17h8M24 17h8"/></svg><button id="aimTxt" aria-label="Prévisions au centre de la carte"></button></div>
-      <div class="zbar hide" id="zbar"><div class="chips" id="zSport" role="group" aria-label="Sport des zones"></div><p id="zTxt" role="status"></p><button class="btn" id="zBoard">Classement des lieux</button></div>
+      <div class="zbar hide" id="zbar"><div class="chips" id="zSport" role="group" aria-label="Sport des zones"></div><div class="chips volonly" id="zMode" role="group" aria-label="Affichage des zones"><button data-m="score">Score</button><button data-m="plaf">Plafond</button></div><p id="zTxt" role="status"></p><button class="btn" id="zBoard">Classement des lieux</button></div>
       <button class="wherebtn" id="btnWhere" aria-pressed="false">Où ki fé bo ?</button>
       <div class="mapleg" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
@@ -336,9 +339,18 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <span><i style="background:var(--warn)"></i>Moyen</span>
         <span><i style="background:var(--serious)"></i>Médiocre</span>
         <span><i style="background:var(--crit)"></i>Défavorable</span>
+        <span class="volonly"><i style="background:rgba(246,180,0,.5)"></i>Air instable (parapente)</span>
+        <span class="volonly"><i style="background:#e0561b;height:3px;vertical-align:middle"></i>Plafond estimé des thermiques</span>
+        <span class="volonly"><i style="background:#0aac23"></i>Vent &lt; 20 km/h</span>
+        <span class="volonly"><i style="background:#d19a00"></i>20 à 30</span>
+        <span class="volonly"><i style="background:#f1701e"></i>30 à 40</span>
+        <span class="volonly"><i style="background:#dc3c3d"></i>40 à 50</span>
+        <span class="volonly"><i style="background:#8e3bb0"></i>≥ 50</span>
       </div>
       <div class="muted" id="ccNote"></div>
       </details>
+      <div class="volonly" id="sndBox"><h2 id="sndTitle" style="margin-top:14px">Sondage</h2><canvas id="snd"></canvas>
+        <p class="muted" id="sndNote" style="margin:6px 0 0"></p></div>
       <details class="fold"><summary>Tout le détail de l'heure choisie</summary><div class="detail" id="detail"></div></details>
     </div>
     <div class="card">
@@ -346,7 +358,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <div class="tw"><table id="win"></table></div>
       <div class="tw" style="margin-top:10px"><table id="sunT"></table></div>
       <p class="muted" id="sunDirect" style="margin:8px 0 0"></p>
-      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Plafond nuageux : chaque sport perd des points quand la base des nuages est à moins de 600 m au-dessus du point (1 000 m en vol), davantage encore dans les nuages. Parapente : score pensé pour le vol thermique, il baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas, un ciel couvert, peu de soleil ou un risque de surdéveloppement ; le plafond des thermiques est estimé à 125 m par degré d'écart entre la température et le point de rosée, borné par la base des nuages. Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
+      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Plafond nuageux : chaque sport perd des points quand la base des nuages est à moins de 600 m au-dessus du point (1 000 m en vol), davantage encore dans les nuages. Parapente : score pensé pour le vol thermique, il baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas, un ciel couvert, peu de soleil ou un risque de surdéveloppement ; le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, qui monte jusqu'à devenir plus froide que l'air ambiant, borné par la base des cumulus (125 m par degré d'écart entre température et point de rosée) et par les nuages. En mode parapente, le météogramme colore le vent selon sa force, teinte en jaune l'air instable et trace ce plafond ; le sondage montre le profil à l'heure choisie. Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
     </div>
   </section>
 
@@ -690,7 +702,7 @@ function buildProfile(j){
   P.n = n;
   SURF.forEach(k => P.s[k] = h[k] || []);
   P.sun = j.daily && j.daily.sunrise ? j.daily : null;
-  P.cols = []; P.iso = []; P.layers = []; P.near = []; P.ceil = [];
+  P.cols = []; P.iso = []; P.layers = []; P.near = []; P.ceil = []; P.tdry = [];
   for(let i = 0; i < n; i++){
     const col = [];
     for(const l of LV){
@@ -699,7 +711,7 @@ function buildProfile(j){
       const g = k => { const a = h[k+'_'+l+'hPa']; return a ? a[i] : null; };
       let cc = g('cloud_cover');
       if(cc == null){ cc = rhToCc(g('relative_humidity')); P.ccEst = true; }
-      col.push({l, z, t: g('temperature'), cc, ws: g('wind_speed'), wd: g('wind_direction')});
+      col.push({l, z, t: g('temperature'), rh: g('relative_humidity'), cc, ws: g('wind_speed'), wd: g('wind_direction')});
     }
     col.sort((a, b) => a.z - b.z);
     for(let k = 0; k < col.length; k++){
@@ -713,6 +725,7 @@ function buildProfile(j){
     const nearL = above.filter(c => c.zb < P.elev + 400);
     const windL = above.find(c => c.z > P.elev + 150 && c.ws != null) || null;
     { const L0 = P.layers[i][0], wc = P.s.weather_code[i]; P.ceil.push(wc === 45 || wc === 48 ? 0 : L0 ? Math.max(0, L0.base - P.elev) : null); }
+    P.tdry.push(P.s.is_day[i] === 0 ? null : parcelTop(col, P.elev, P.s.temperature_2m[i]));
     P.near.push({cc: nearL.length ? Math.max(...nearL.map(c => c.cc)) : (P.s.cloud_cover[i] || 0), wind: windL});
   }
   P.score = {}; SPORTS.forEach(([k]) => P.score[k] = Array.from({length: n}, (_, i) => score(P, k, i)));
@@ -745,11 +758,23 @@ function cloudLayers(col, elev){
   return out;
 }
 /* thermiques : sommet estimé au-dessus du lieu (125 m par degré d'écart entre température et point de rosée, borné par la base des nuages) et pénalité quand ils s'annoncent faibles */
+const dewPt = (t, rh) => { if(t == null || rh == null || rh <= 0) return null; const g = Math.log(rh / 100) + 17.625 * t / (243.04 + t); return 243.04 * g / (17.625 - g); };
+const VOLC = v => v < 20 ? '#0aac23' : v < 30 ? '#d19a00' : v < 40 ? '#f1701e' : v < 50 ? '#dc3c3d' : '#8e3bb0';
+/* gradient entre deux points du profil, en °C par 100 m : ≥ 0,9 instable (proche de l'adiabatique sèche), ≥ 0,65 instable si l'air est saturé */
+const lapse = (a, b) => b.z > a.z && a.t != null && b.t != null ? (a.t - b.t) / (b.z - a.z) * 100 : null;
+const envPts = (col, elev, t2) => [{z: elev, t: t2}].concat(col.filter(c => c.z > elev + 30 && c.t != null));
+/* sommet des thermiques secs au-dessus du lieu : une particule partie du sol 1,5 °C plus chaude que l'air monte en perdant 0,98 °C par 100 m, jusqu'à devenir plus froide que l'air ambiant */
+function parcelTop(col, elev, t2){
+  if(t2 == null) return null; const e = envPts(col, elev, t2); if(e.length < 2) return null;
+  const tp = z => t2 + 1.5 - .0098 * (z - elev);
+  for(let k = 1; k < e.length; k++){ const d0 = tp(e[k-1].z) - e[k-1].t, d1 = tp(e[k].z) - e[k].t; if(d1 < 0) return Math.max(0, e[k-1].z + (e[k].z - e[k-1].z) * d0 / (d0 - d1) - elev); }
+  return e[e.length - 1].z - elev;
+}
 function thermal(o){
-  const tc = o.spread != null ? Math.max(0, o.spread) * 125 : null, top = tc == null ? o.cb : o.cb == null ? tc : Math.min(tc, o.cb);
+  const lcl = o.spread != null ? Math.max(0, o.spread) * 125 : null, tc = o.tdry != null ? (lcl == null ? o.tdry : Math.min(o.tdry, lcl)) : lcl, top = tc == null ? o.cb : o.cb == null ? tc : Math.min(tc, o.cb);
   let pen = 0; if(top != null){ if(top < 500) pen += 15; else if(top < 1000) pen += 8; }
   if(o.cct >= 85) pen += 15; else if(o.rad != null && o.rad < 200) pen += 10;
-  return {top, byCloud: o.cb != null && top === o.cb, pen: Math.min(30, pen)};
+  return {top, byCloud: (o.cb != null && top === o.cb) || (o.tdry != null && lcl != null && lcl < o.tdry && top === lcl), pen: Math.min(30, pen)};
 }
 /* règles communes au volet du point (profil complet) et aux zones de la carte (requête légère).
    o : p pluie mm, sn neige cm, w vent, g rafales, t, ta ressenti, cape, wc code temps, day, wa vent en altitude,
@@ -789,7 +814,7 @@ const num = (a, i) => a && a[i] != null ? a[i] : null;
 function hourOf(P, i){
   const s = P.s, w = s.wind_speed_10m[i] || 0, g = Math.max(s.wind_gusts_10m[i] || 0, w), t = s.temperature_2m[i], td = num(s.dew_point_2m, i), near = P.near[i];
   return {p: s.precipitation[i] || 0, sn: s.snowfall[i] || 0, w, g, t, ta: num(s.apparent_temperature, i) != null ? s.apparent_temperature[i] : t, cape: (s.cape && s.cape[i]) || 0, wc: s.weather_code[i], day: s.is_day[i] !== 0,
-    wa: near.wind ? near.wind.ws : g, cb: P.ceil[i], cct: s.cloud_cover[i] || 0, spread: t != null && td != null ? t - td : null, rad: num(s.shortwave_radiation, i)};
+    wa: near.wind ? near.wind.ws : g, cb: P.ceil[i], cct: s.cloud_cover[i] || 0, spread: t != null && td != null ? t - td : null, rad: num(s.shortwave_radiation, i), tdry: P.tdry[i]};
 }
 function score(P, sport, i){ return scoreH(sport, hourOf(P, i)); }
 const cls = v => v >= 75 ? '--good' : v >= 50 ? '--warn' : v >= 25 ? '--serious' : '--crit';
@@ -797,8 +822,42 @@ const clsName = v => v >= 75 ? 'favorable' : v >= 50 ? 'moyen' : v >= 25 ? 'méd
 const fmtIso = (z, elev) => z == null ? '—' : z === -Infinity ? `< ${r0(elev)} m` : z === Infinity ? '> 9000 m' : (Math.round(z/50)*50) + ' m';
 
 /* ---------- rendu : prévisions ---------- */
+/* sondage du mode parapente : altitude en mètres, température (trait plein) et point de rosée (bleu), particule thermique (tirets orange), couches instables en jaune, vent à droite */
+function renderSnd(){
+  const P = S.P, box = $('#sndBox'); document.body.classList.toggle('vol', S.sport === 'vol'); if(!P || S.sport !== 'vol' || !box.clientWidth) return;
+  const i = S.sel, t2 = P.s.temperature_2m[i], Wd = box.clientWidth, Hh = 280, ctx = setupCanvas($('#snd'), Wd, Hh), ink = css('--ink'), ink2 = css('--ink2'), grid = css('--grid');
+  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(4000, Math.ceil((P.elev + 2500) / 500) * 500), L = 44, R = 62, T = 8, B = 22;
+  const e = envPts(P.cols[i], P.elev, t2).filter(c => c.z <= hi + 300), td2 = num(P.s.dew_point_2m, i);
+  const d = [{z: P.elev, t: td2}].concat(P.cols[i].filter(c => c.z > P.elev + 30 && c.z <= hi + 300).map(c => ({z: c.z, t: dewPt(c.t, c.rh)}))).filter(c => c.t != null);
+  $('#sndTitle').textContent = 'Sondage · ' + dayLabel(P.time[i].slice(0, 10)) + ' · ' + (+P.time[i].slice(11, 13)) + ' h';
+  ctx.clearRect(0, 0, Wd, Hh); if(e.length < 2 || t2 == null){ $('#sndNote').textContent = 'Profil indisponible à cette heure.'; return; }
+  const all = e.concat(d).map(c => c.t), t0 = Math.floor((Math.min(...all) - 1) / 5) * 5, t1 = Math.ceil((Math.max(...all, t2 + 1.5) + 1) / 5) * 5;
+  const X = t => L + (t - t0) / (t1 - t0) * (Wd - L - R), Yz = z => Hh - B - (clamp(z, lo, hi) - lo) / (hi - lo) * (Hh - T - B);
+  /* couches instables */
+  for(let k = 1; k < e.length; k++){ const g = lapse(e[k-1], e[k]); if(g != null && g >= .65){ ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; ctx.fillRect(L, Yz(e[k].z), Wd - L - R, Yz(e[k-1].z) - Yz(e[k].z)); } }
+  /* grille */
+  ctx.font = '10px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.strokeStyle = grid; ctx.fillStyle = ink2; ctx.lineWidth = 1;
+  for(let z = Math.ceil(lo / 500) * 500; z <= hi; z += 500){ const y = Math.round(Yz(z)) + .5; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(Wd - R, y); ctx.stroke(); if(z % 1000 === 0){ ctx.textAlign = 'right'; ctx.fillText(z + ' m', L - 5, y); } }
+  for(let t = t0; t <= t1; t += 5){ const x = Math.round(X(t)) + .5; ctx.strokeStyle = t === 0 ? css('--accent') : grid; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, Hh - B); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(t + '°', x, Hh - B + 11); }
+  /* relief */
+  ctx.fillStyle = css('--ground'); ctx.fillRect(L, Yz(P.elev), Wd - L - R, Hh - B - Yz(P.elev));
+  const line = (pts, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((c, k) => k ? ctx.lineTo(X(c.t), Yz(c.z)) : ctx.moveTo(X(c.t), Yz(c.z))); ctx.stroke(); ctx.setLineDash([]); };
+  if(d.length > 1) line(d, css('--accent'), 2);
+  line(e, ink, 2.2);
+  /* particule thermique et plafond */
+  const th = thermal(hourOf(P, i)), day = P.s.is_day[i] !== 0;
+  if(day && th.top != null && th.top > 30){ const zt = P.elev + th.top; line([{z: P.elev, t: t2 + 1.5}, {z: zt, t: t2 + 1.5 - .0098 * th.top}], '#e0561b', 2, [5, 3]);
+    ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, Yz(zt)); ctx.lineTo(Wd - R, Yz(zt)); ctx.stroke();
+    ctx.fillStyle = '#e0561b'; ctx.textAlign = 'left'; ctx.font = '600 10.5px system-ui,sans-serif'; ctx.fillText('plafond ' + r0(zt / 50) * 50 + ' m', L + 4, Yz(zt) - 7); ctx.font = '10px system-ui,sans-serif'; }
+  /* vent */
+  P.cols[i].forEach(c => { if(c.ws == null || c.z < P.elev + 120 || c.z > hi - 50 || c.l < 600) return; const y = Yz(c.z);
+    ctx.strokeStyle = VOLC(c.ws); ctx.lineWidth = 1.4 + Math.min(2.2, c.ws / 22); arrow(ctx, Wd - R + 14, y, c.wd, 14); ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.fillText(Math.round(c.ws) + ' km/h', Wd - R + 24, y); });
+  ctx.lineWidth = 1;
+  $('#sndNote').textContent = (day ? (th.top != null && th.top > 30 ? 'Plafond estimé des thermiques : ' + r0((P.elev + th.top) / 50) * 50 + ' m, soit ' + r0(th.top / 50) * 50 + ' m au-dessus du point (' + (th.byCloud ? 'base des cumulus' : 'thermiques secs, sans nuage') + '). ' : 'Pas de thermique exploitable attendu à cette heure. ') : 'De nuit : pas de thermique. ')
+    + 'Noir : température ; bleu : point de rosée (les deux courbes se touchent dans les nuages) ; tirets : particule partie du sol 1,5 °C plus chaude ; jaune : air instable. Estimation à partir de niveaux espacés de 250 à 550 m : une inversion mince peut échapper au modèle.';
+}
 function altScale(P){
-  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(6000, Math.ceil((P.elev + 2500) / 500) * 500);
+  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(S.sport === 'vol' ? 4000 : 6000, Math.ceil((P.elev + 2500) / 500) * 500);
   return {lo, hi, y: z => Y.alt + Y.altH - (clamp(z, lo, hi) - lo) / (hi - lo) * Y.altH};
 }
 /* tuiles de l'heure choisie : seulement ce qui compte pour le sport sélectionné */
@@ -811,7 +870,7 @@ function renderNow(){
     pluie: [r1(s.precipitation[i]) + ' mm', 'Précipitations sur l\'heure' + (s.snowfall[i] > 0 ? ' · neige ' + r1(s.snowfall[i]) + ' cm' : '')],
     iso: [fmtIso(P.iso[i], P.elev), 'Isotherme 0 °C' + (isFinite(P.iso[i]) && (s.precipitation[i] || 0) > 0 ? ' · pluie sous ' + r0((P.iso[i] - 300) / 50) * 50 + ' m' : '')],
     visi: [cb == null ? 'Aucun' : cb < 100 ? 'Dans les nuages' : r0((P.elev + cb) / 50) * 50 + ' m', cb == null ? 'Plafond nuageux · pas de couche ≥ 50 %' : cb < 100 ? 'Plafond nuageux · visibilité réduite au point' : 'Plafond nuageux · ' + r0(cb / 50) * 50 + ' m au-dessus du point'],
-    plaf: [th.top == null ? '—' : r0((P.elev + th.top) / 50) * 50 + ' m', 'Plafond estimé des thermiques · ' + (th.byCloud ? 'base des nuages' : 'écart au point de rosée') + (th.pen >= 15 ? ' · thermiques faibles' : '')],
+    plaf: [th.top == null ? '—' : r0((P.elev + th.top) / 50) * 50 + ' m', 'Plafond estimé des thermiques · ' + (th.byCloud ? 'base des cumulus' : 'thermiques secs') + (th.pen >= 15 ? ' · thermiques faibles' : '')],
     base: [L ? r0(L.base / 50) * 50 + ' m' : 'Aucune', L ? 'Base des nuages · épaisseur ' + r0((L.top - L.base) / 50) * 50 + ' m' : 'Couche nuageuse ≥ 50 %'],
     orage: [(s.weather_code[i] >= 95 || s.cape[i] > 1200) ? 'Fort' : s.cape[i] > 500 ? 'Modéré' : 'Faible', 'Risque d\'orage · CAPE ' + r0(s.cape[i] || 0) + ' J/kg'],
     neige: [r0(sum(s.snowfall, 24)) + ' cm', 'Neige fraîche en 24 h · ' + r0(sum(s.snowfall, 72)) + ' cm en 72 h']
@@ -844,6 +903,11 @@ function renderMeteo(){
   /* grille d'altitude */
   ctx.strokeStyle = grid; ctx.lineWidth = 1;
   for(let z = sc.lo; z <= sc.hi; z += 1000){ const y = Math.round(sc.y(z)) + .5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  const vol = S.sport === 'vol';
+  /* mode parapente : couches instables en jaune (de jour) */
+  if(vol) for(let i = 0; i < n; i++){ if(s.is_day[i] === 0) continue; const e = envPts(P.cols[i], P.elev, s.temperature_2m[i]);
+    for(let k = 1; k < e.length; k++){ const g = lapse(e[k-1], e[k]); if(g == null || g < .65 || e[k-1].z >= sc.hi) continue;
+      ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; const y1 = sc.y(e[k].z), y2 = sc.y(e[k-1].z); ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1); } }
   /* nuages */
   for(let i = 0; i < n; i++) for(const c of P.cols[i]){
     if(c.cc < 5 || c.zt <= Math.max(P.elev, sc.lo) || c.zb >= sc.hi) continue;
@@ -863,10 +927,16 @@ function renderMeteo(){
   /* vent en altitude */
   ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.3; ctx.font = '10px system-ui,sans-serif';
   for(let i = 1; i < n; i += 3) for(const c of P.cols[i]){
-    if(![850,800,750,700,600,500].includes(c.l) || c.ws == null || c.z < P.elev + 120 || c.z > sc.hi - 100) continue;
+    if(!(vol ? c.l >= 600 : [850,800,750,700,600,500].includes(c.l)) || c.ws == null || c.z < P.elev + 120 || c.z > sc.hi - 100) continue;
     const x = i*PXH + PXH/2, y = sc.y(c.z);
+    if(vol){ ctx.strokeStyle = VOLC(c.ws); ctx.lineWidth = 1.4 + Math.min(2.2, c.ws / 22); }
     arrow(ctx, x - 8, y, c.wd, 13); ctx.textAlign = 'left'; ctx.fillText(Math.round(c.ws), x + 1, y);
   }
+  /* mode parapente : plafond estimé des thermiques, heure par heure */
+  if(vol){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
+    for(let i = 0; i < n; i++){ const th = s.is_day[i] === 0 ? null : thermal(hourOf(P, i)).top;
+      if(th == null || th < 30){ on = false; continue; } const x = i*PXH + PXH/2, y = sc.y(P.elev + th); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; }
+    ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1.3; }
   /* lignes du haut : icône, température, vent au sol */
   ctx.textAlign = 'center';
   for(let i = 1; i < n; i += 3){
@@ -916,6 +986,7 @@ function renderMeteo(){
 }
 function renderDetail(){
   const P = S.P, i = S.sel, s = P.s;
+  renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
   const layers = P.layers[i].map(l => `${r0(l.base/50)*50} → ${r0(l.top/50)*50} m (épaisseur ${r0((l.top-l.base)/50)*50} m, ${r0(l.cc)} %)`).join('<br>') || 'aucune couche ≥ 50 %';
   const sea = seaLayer(P.cols[i].filter(c => c.z > P.elev - 100));
@@ -1240,7 +1311,7 @@ const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa',
 let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, shade: false, radar: false, sat: false, flash: false}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
-const ZN = {on: false, g: null, Ps: null, seq: 0};
+const ZN = {on: false, g: null, Ps: null, seq: 0, mode: 'score'};
 const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
 const info = {};
 /* repères réduits quand la carte en porte beaucoup (sites, balises, webcams) */
@@ -1468,7 +1539,8 @@ async function loadLive(){
 /* légende des couches affichées, en haut à droite de la carte */
 function renderLegend(){
   const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, out = [];
-  if(ZN.on) out.push('<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>score du meilleur créneau de 3 h de jour, au centre de chaque case (plafond nuageux estimé)');
+  if(ZN.on) out.push(S.sport === 'vol' && ZN.mode === 'plaf' ? '<b>Plafond estimé des thermiques</b>0<i class="zgrad"></i>1 500 m au-dessus du sol<br>le plus haut de la journée, estimation grossière (deux niveaux du modèle) ; chiffre : altitude en m'
+    : '<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>score du meilleur créneau de 3 h de jour, au centre de chaque case (plafond nuageux estimé)');
   if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
   if(LAY.wx && mapParam === 'rain') out.push('<b>Précipitations sur l\'heure, mm</b>pluie ou neige selon le pictogramme');
   if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + {850: 'vers 1 500 m', 800: 'vers 2 000 m', 700: 'vers 3 000 m'}[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
@@ -1888,6 +1960,7 @@ function synthDay(P, d){
   return lab + ' : ' + out.join(', ') + '.';
 }
 function renderSynth(){
+  document.body.classList.toggle('vol', S.sport === 'vol');
   const P = S.P, p = S.place; $('#synName').textContent = p.name + (P ? ' · ' + r0(P.elev) + ' m' : '');
   $('#ptSport').innerHTML = SPORTS.map(([k, name]) => `<button data-k="${k}" aria-pressed="${k === S.sport}" aria-label="${name}">${{trail: 'Trail', alpi: 'Alpinisme', ski: 'Ski', vol: 'Parapente'}[k]}</button>`).join('');
   if(!P){ $('#synTxt').textContent = 'Chargement des prévisions…'; $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
@@ -1899,6 +1972,7 @@ function renderSynth(){
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
 function setSport(k){
   S.sport = k; store.set('mm_sport', k); renderSynth(); if(ZN.on){ renderLegend(); drawZones(); }
+  document.body.classList.toggle('vol', k === 'vol');
   if(S.P){ renderGutter(); renderMeteo(); renderDetail(); renderWindows(); }
 }
 function renderPlace(){
@@ -2065,8 +2139,10 @@ function renderBoard(){
         r.st.map((st, j) => `<td class="${j === di ? 'sel' : ''}">` + (st ? `<button data-n="${r.n}" data-t="${st.t0}" aria-label="${esc(r.q.name)}, ${dl(days[j])} : ${clsName(st.mx)}, créneau ${st.txt}"><span class="dot" style="background:var(${cls(st.mx)});margin:0"></span><span class="wn">${st.txt}</span></button>` : '—') + '</td>').join('') + '</tr>'; }).join('');
 }
 /* zones « Où ki fé bo ? » : cases colorées sur l'étendue visible, maille la plus fine qui tient en 120 points (elle s'affine donc au zoom).
-   Requête légère : 15 variables de surface, un seul jour, soit environ 1,5 appel Open-Meteo par point (contre près de 9 avec le profil complet). */
-const ZV = ['temperature_2m', 'apparent_temperature', 'dew_point_2m', 'precipitation', 'snowfall', 'weather_code', 'cloud_cover', 'cloud_cover_low', 'wind_speed_10m', 'wind_gusts_10m', 'cape', 'is_day', 'shortwave_radiation', 'wind_speed_850hPa', 'wind_speed_700hPa'];
+   Requête légère : 19 variables, un seul jour, soit environ 2 appels Open-Meteo par point (contre près de 9 avec le profil complet). */
+const ZV = ['temperature_2m', 'apparent_temperature', 'dew_point_2m', 'precipitation', 'snowfall', 'weather_code', 'cloud_cover', 'cloud_cover_low', 'wind_speed_10m', 'wind_gusts_10m', 'cape', 'is_day', 'shortwave_radiation', 'wind_speed_850hPa', 'wind_speed_700hPa', 'temperature_850hPa', 'temperature_700hPa', 'geopotential_height_850hPa', 'geopotential_height_700hPa'];
+/* profil grossier d'une case (850 et 700 hPa) : assez pour voir une inversion et borner les thermiques secs */
+const zoneTdry = (r, i) => parcelTop([850, 700].map(l => ({z: num(r.hourly['geopotential_height_' + l + 'hPa'], i), t: num(r.hourly['temperature_' + l + 'hPa'], i)})).filter(c => c.z != null), r.elevation, r.hourly.temperature_2m[i]);
 const zoneCache = new Map(), zoneKey = (q, date) => q.lat + ',' + q.lon + ',' + date + ',' + S.pmodel;
 function zoneGrid(){
   const b = map.getBounds(), w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth(), fl = Math.floor;
@@ -2084,14 +2160,22 @@ function zoneVal(r, k){
     const td = num(h.dew_point_2m, i), spread = td != null ? t - td : null, w = h.wind_speed_10m[i] || 0, g = Math.max(h.wind_gusts_10m[i] || 0, w), wc = h.weather_code[i];
     const wa = num(r.elevation < 1300 ? h.wind_speed_850hPa : h.wind_speed_700hPa, i);
     v.push(scoreH(k, {p: h.precipitation[i] || 0, sn: h.snowfall[i] || 0, w, g, t, ta: num(h.apparent_temperature, i) != null ? h.apparent_temperature[i] : t, cape: num(h.cape, i) || 0, wc, day: true,
-      wa: wa != null ? wa : g, cb: wc === 45 || wc === 48 ? 0 : (num(h.cloud_cover_low, i) || 0) >= 50 && spread != null ? Math.max(0, spread) * 125 : null, cct: h.cloud_cover[i] || 0, spread, rad: num(h.shortwave_radiation, i)}));
+      wa: wa != null ? wa : g, cb: wc === 45 || wc === 48 ? 0 : (num(h.cloud_cover_low, i) || 0) >= 50 && spread != null ? Math.max(0, spread) * 125 : null, cct: h.cloud_cover[i] || 0, spread, rad: num(h.shortwave_radiation, i), tdry: zoneTdry(r, i)}));
   }
   if(!any) return null; if(!v.length) return -1; if(v.length < 3) return Math.round(v.reduce((a, x) => a + x, 0) / v.length);
   let best = 0; for(let i = 0; i + 2 < v.length; i++) best = Math.max(best, (v[i] + v[i + 1] + v[i + 2]) / 3);
   return Math.round(best);
 }
 const zoneCol = v => { const m = (a, b, t) => Math.round(a + (b - a) * t), A = [220, 60, 61], B = [251, 179, 21], C = [10, 172, 35], t = clamp(v, 0, 100) / 50, x = t < 1 ? [A, B, t] : [B, C, t - 1]; return `rgb(${m(x[0][0], x[1][0], x[2])},${m(x[0][1], x[1][1], x[2])},${m(x[0][2], x[1][2], x[2])})`; };
+/* plafond estimé d'une case : le plus haut de la journée, au-dessus du sol (thermiques secs d'après 850 et 700 hPa, bornés par la base des cumulus) */
+function zonePlaf(r){
+  const h = r.hourly; let best = null;
+  for(let i = 0; i < h.time.length; i++){ const t = h.temperature_2m[i], td = num(h.dew_point_2m, i); if(t == null || td == null || h.is_day[i] === 0) continue; const wc = h.weather_code[i], dry = zoneTdry(r, i), lcl = Math.max(0, t - td) * 125, v = wc === 45 || wc === 48 ? 0 : dry == null ? lcl : Math.min(dry, lcl); if(best == null || v > best) best = v; }
+  return best;
+}
 function zoneBar(txt){
+  document.body.classList.toggle('vol', S.sport === 'vol');
+  document.querySelectorAll('#zMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === ZN.mode));
   $('#zSport').innerHTML = SPORTS.map(([k, , short]) => `<button data-k="${k}" aria-pressed="${k === S.sport}">${short}</button>`).join(''); $('#zTxt').textContent = txt;
 }
 async function loadZones(){
@@ -2110,12 +2194,13 @@ function drawZones(){
   if(!G.zone) return; G.zone.clearLayers(); if(!ZN.on || !ZN.g) return;
   const date = ZN.day, k = S.sport, g = ZN.g; let n = 0, past = 0;
   const px = map.latLngToContainerPoint([g.pts[0].la0, g.pts[0].lo0 + g.step]).x - map.latLngToContainerPoint([g.pts[0].la0, g.pts[0].lo0]).x;
-  g.pts.forEach(q => { const c0 = zoneCache.get(zoneKey(q, date)), v = c0 ? zoneVal(c0.r, k) : null; if(v == null) return; if(v < 0){ past++; return; }
-    n++; const c = zoneCol(v);
+  const plaf = k === 'vol' && ZN.mode === 'plaf';
+  g.pts.forEach(q => { const c0 = zoneCache.get(zoneKey(q, date)); let v = c0 ? (plaf ? zonePlaf(c0.r) : zoneVal(c0.r, k)) : null; if(v == null) return; if(v < 0){ past++; return; }
+    n++; const c = zoneCol(plaf ? v / 15 : v); if(plaf) v = r0((c0.r.elevation + v) / 100) * 100;
     L.rectangle([[q.la0, q.lo0], [q.la0 + g.ls, q.lo0 + g.step]], {pane: 'zone', color: c, weight: 1, opacity: .45, fillColor: c, fillOpacity: .38}).on('click', () => openPoint(q.lat, q.lon)).addTo(G.zone);
-    if(px >= 34) L.marker([q.lat, q.lon], {pane: 'zone', interactive: false, keyboard: false, icon: L.divIcon({className: 'zlab', iconSize: [26, 16], html: String(v)})}).addTo(G.zone); });
+    if(px >= 34) L.marker([q.lat, q.lon], {pane: 'zone', interactive: false, keyboard: false, icon: L.divIcon({className: 'zlab', iconSize: plaf ? [32, 16] : [26, 16], html: String(v)})}).addTo(G.zone); });
   const km = g.step * 111 * Math.cos(map.getCenter().lat * Math.PI / 180);
-  zoneBar(n ? dayLabel(date) + ' · cases d\u2019environ ' + (km < 10 ? r1(km) : r0(km)) + ' km · touchez une case pour ses prévisions' : past ? 'Journée terminée : passez au jour suivant avec la flèche.' : 'Ce jour dépasse l\u2019échéance du modèle choisi.');
+  zoneBar(n ? dayLabel(date) + ' · cases d\u2019environ ' + (km < 10 ? r1(km) : r0(km)) + ' km · ' + (plaf ? 'altitude du plafond estimé, en m' : 'touchez une case pour ses prévisions') : past ? 'Journée terminée : passez au jour suivant avec la flèche.' : 'Ce jour dépasse l\u2019échéance du modèle choisi.');
 }
 function setZones(on){
   ZN.on = on; $('#btnWhere').setAttribute('aria-pressed', on); $('#zbar').classList.toggle('hide', !on); renderLegend();
@@ -2124,6 +2209,7 @@ function setZones(on){
 $('#btnWhere').addEventListener('click', () => setZones(!ZN.on));
 $('#zSport').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setSport(b.dataset.k); });
 $('#zBoard').addEventListener('click', openBoard);
+$('#zMode').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ ZN.mode = b.dataset.m; renderLegend(); drawZones(); } });
 $('#ptSport').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setSport(b.dataset.k); });
 $('#boardClose').addEventListener('click', closeBoard);
 $('#boardSport').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.sport = b.dataset.k; store.set('mm_sport', S.sport);
