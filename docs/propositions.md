@@ -15,7 +15,7 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 11 | Navigation dans le temps : frise des jours avec pictogrammes, lecture animée, balayage pour changer de jour | v15 |
 | 15 | Légende des couches affichées, repliable | v15 |
 
-Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14.
+Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
 
 ## À faire
 

@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v15 sur les branches de travail, v14 en ligne (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v15 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -18,7 +18,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée).
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut).
 
 **Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
@@ -52,7 +52,7 @@ Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pi
 | Source | Usage | À vérifier |
 |---|---|---|
 | `api.open-meteo.com/v1/forecast` | Prévisions, profils verticaux | Identifiants de modèles, variables nulles, quota gratuit |
-| `geo.api.gouv.fr/communes` | Liste `VILLES` (15 communes les plus peuplées par département, position des mairies), relevée une fois le 28/12/2026 et figée dans le code : aucun appel depuis l'appli | Rien (réponse réelle constatée) |
+| `geo.api.gouv.fr/communes` | Liste `VILLES` (3 408 lieux : 15 communes les plus peuplées par département, puis le bourg le plus peuplé par maille d'environ 22 km, puis le village le plus peuplé par maille d'environ 9 km dans les massifs ; position des mairies), relevée une fois le 28/12/2026 et figée dans le code : aucun appel depuis l'appli | Rien (réponse réelle constatée) |
 | `geocoding-api.open-meteo.com` | Recherche de lieux | Fonctionnement réel |
 | `elevation-tiles-prod` (AWS, format terrarium) | Relief de la mer de nuages | CORS sur les deux adresses utilisées |
 | `public-api.meteofrance.fr/public/DPBRA/v1` | BERA | En-tête `apikey`, CORS, structure XML |
@@ -89,7 +89,9 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 
 ## 5. Exigences validées, à conserver
 
-- La carte est le cœur de l'application et occupe tout l'espace sous l'en-tête.
+- La carte est le cœur de l'application et occupe tout l'espace sous l'en-tête. Fond « Plan » par défaut.
+- Pictogrammes météo : jamais de quadrillage ; favoris, grandes villes (au moins une par département), puis bourgs et villages de vallée là où il n'y a pas de ville.
+- Le zoom au doigt agit dans la carte seulement, jamais sur la page (`touch-action`, viewport, événements `gesture*`).
 - Interface épurée : textes d'aide et réglages dans le volet replié.
 - Curseur limité à 24 h, changement de jour par les flèches, heure conservée.
 - Couches affichables et masquables depuis le menu de la carte : Temps, Vent, Pluie, Mer de nuages, BERA, Balises, Sites parapente, Webcams.
