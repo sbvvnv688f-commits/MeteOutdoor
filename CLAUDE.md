@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v19 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v20 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -18,7 +18,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_sport` (sport choisi), `mm_theme` (auto, light ou dark), `mm_altlv` (niveau du vent en altitude : 850, 800 ou 700), `mm_boardsrc` (favoris ou lieux de la carte), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut).
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_sport` (sport choisi), `mm_theme` (auto, light ou dark), `mm_altlv` (niveau du vent en altitude : 850, 800 ou 700), `mm_boardsrc` (favoris ou lieux de la carte), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut), `mm_seen` (accueil du premier lancement déjà vu).
 
 **Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
@@ -42,6 +42,10 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Vent en altitude sur la carte : choix `alt`, variables `ALTV` chargées à la demande et rangées dans `gridCache`
 - Viseur central : `aimLoad`, `aimShow` (un appel léger par déplacement, cache `aimCache`)
 - Relief calculé dans le navigateur (tuiles terrarium, tuile et huit voisines : `demTile`, `demMosaic`) : pentes `paintSlope` (zoom ≥ 11), ombres portées `paintShade` et `shaded` (zoom ≥ 9, retracées au changement d'heure), position du soleil `sunPos` (contrôlée contre les heures de lever et coucher d'Open-Meteo), ensoleillement direct du point `sunSpans`
+- En direct (`LIVE`, `EUM`, `loadLive`) : radar de pluie RainViewer (rafraîchi toutes les 5 min), image satellite et foudre EUMETSAT en WMS ; couches `radar`, `sat`, `flash` de `mm_layers`
+- Regel de la nuit sur la carte : choix `regel` (même règle que `renderSnow`)
+- Accueil au premier lancement : `welcome` (`#welcome`, sport et zone)
+- Coupe verticale (onglet Avancé) : `XS`, `loadXs` (ouest-est, sud-nord ou trace GPX lue par `parseGpx`, 80 points de relief par `elevAt`, cinq profils du modèle), `drawXs`
 - Lever et coucher du soleil : `sunNote`, `renderSun` (`daily=sunrise,sunset`, nuages bas, moyens et hauts)
 - Favoris : bouton étoile `#btnFavs` à droite de la recherche, `favList`, `favRename`
 - Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`
@@ -70,6 +74,8 @@ Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pi
 | `api.pioupiou.fr/v1/live-with-meta/all` | Balises | CORS, unités |
 | `overpass-api.de` | Sites, en secours de la FFVL | Étiquettes `free_flying` |
 | `api.windy.com/webcams/api/v3` | Webcams | CORS, durée de vie des images |
+| `api.rainviewer.com/public/weather-maps.json` | Radar de pluie (images passées seulement, pas de prévision) | Rien (réponse réelle, CORS ouvert) ; couverture inégale en montagne |
+| `view.eumetsat.int/geoserver/wms` | Image satellite `mtg_fd:rgb_geocolour`, foudre `mtg_fd:li_afa` | Réponse réelle constatée ; justesse de la foudre non établie (tache vue en hiver sur le Mont-Blanc) |
 
 Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie dans l'application (jamais dans le code).
 

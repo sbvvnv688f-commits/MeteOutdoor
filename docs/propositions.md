@@ -24,6 +24,11 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 15 | Légende des couches affichées, repliable | v15 |
 | 28 | Ombres du relief à l'heure choisie sur la carte, et plages de soleil direct au point dans le volet | v19 |
 | 33 | Lever et coucher du soleil : heure et appréciation du ciel, dans le volet du point | v19 |
+| 9 (suite) | Accueil au premier lancement : choix du sport et de la zone | v20 |
+| 24 (suite) | Regel de la nuit sur la carte | v20 |
+| 27 | En direct : radar de pluie (RainViewer) et foudre (EUMETSAT, expérimental) | v20 |
+| 29 | En direct : image satellite (EUMETSAT, toutes les 10 min) | v20 |
+| 34 | Coupe verticale ouest-est, sud-nord ou le long d'une trace GPX (onglet Avancé) | v20 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
 
@@ -40,14 +45,12 @@ Demande du 28/12, faite en v19 : choix du thème (automatique, clair, sombre) da
 
 **Ergonomie**
 
-- 9 (suite). Choix des sports et de la zone au premier lancement.
-- 24 (suite). Qualité du regel et heure de dégel sur la carte.
+- 24 (reste). Heure de dégel sur la carte.
 
 **Contenu**
 
 - 23 (suite). Surligner les pentes dans les orientations et altitudes citées par le BERA : à décider par l'utilisateur.
-- 27. Orages et pluie imminente : radar, foudre (nouvelles sources).
-- 29. Vérité terrain : image satellite récente, webcam la plus proche (nouvelle source).
+- 29 (reste). Webcam la plus proche dans le volet du point.
 
 **Au-delà**
 
