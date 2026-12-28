@@ -128,14 +128,14 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 #busyTxt{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);color:var(--ink2);border-radius:999px;padding:3px 12px;font-size:11.5px;box-shadow:0 1px 4px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s}
 #busy.on + #busyTxt{opacity:1;transition-delay:.3s}
 #busy i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.35;transition:width .2s}
-.legend{position:absolute;top:10px;right:10px;z-index:500;max-width:62%;background:var(--card);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.35;color:var(--ink2);box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.legend{cursor:pointer}
-.legend:empty{display:none}
-.legend.min{padding:4px 10px}
-.legend b{display:block;color:var(--ink);font-weight:600}
-.legend div + div{margin-top:5px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 0;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
-.legend span{white-space:nowrap;margin-right:7px}
+.mapleg{position:absolute;top:10px;right:10px;z-index:500;max-width:62%;background:var(--card);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.35;color:var(--ink2);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mapleg{cursor:pointer}
+.mapleg:empty{display:none}
+.mapleg.min{padding:4px 10px}
+.mapleg b{display:block;color:var(--ink);font-weight:600}
+.mapleg div + div{margin-top:5px}
+.mapleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 0;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.mapleg span{white-space:nowrap;margin-right:7px}
 .srcst{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
 .srcst div{margin-top:3px}
 .srcst i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--axis)}
@@ -153,6 +153,21 @@ section{animation:pop .2s ease-out}
 .mapbtns button.on{color:var(--accent)}
 .sheet{position:fixed;left:0;right:0;top:var(--hdr, 57px);bottom:0;z-index:900;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px calc(16px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.grab{display:none}
+.synth h1{font-size:19px;margin:0 0 4px}
+.synth p{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--ink)}
+.synsc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2)}
+.synsc b{color:var(--ink)}
+#pname{display:none}
+.selpt{width:22px;height:22px;border-radius:50%;border:3px solid var(--accent);background:rgba(37,125,224,.18);box-shadow:0 0 0 2px #fff}
+@media (max-width:899px){
+  .sheet{transition:top .22s ease-out}
+  #sheet.mid{top:54dvh;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.3)}
+  #sheet.mid .synth{touch-action:none;cursor:grab}
+  #sheet .grab{display:block;position:sticky;top:0;z-index:3;width:100%;height:24px;margin:0;padding:0;border:0;background:var(--page);cursor:grab;touch-action:none}
+  #sheet .grab i{display:block;width:44px;height:5px;border-radius:3px;background:var(--axis);margin:9px auto 0}
+  #sheet .sheethead{top:24px}
+}
 @media (min-width:900px){.sheet{left:auto;width:560px;border-left:1px solid var(--grid);box-shadow:-8px 0 24px rgba(0,0,0,.18)}}
 .sheethead{position:sticky;top:0;z-index:2;background:var(--page);display:flex;align-items:center;gap:8px;padding:8px 0;margin-bottom:4px}
 .stitle{margin:0;flex:1;font-size:17px}
@@ -190,7 +205,7 @@ section{animation:pop .2s ease-out}
         <button id="btnMenu" aria-label="Fonds de carte, couches et réglages" title="Fonds, couches et réglages"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
         <button id="btnLocate" aria-label="Aller à ma position" title="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
       </div>
-      <div class="legend" id="legend" role="button" tabindex="0"></div>
+      <div class="mapleg" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
       <div class="tbar">
         <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
@@ -208,6 +223,8 @@ section{animation:pop .2s ease-out}
   </section>
 
   <div id="sheet" class="sheet hide" role="dialog" aria-label="Prévisions du point">
+    <button class="grab" id="sheetGrab" aria-label="Agrandir ou réduire le panneau"><i></i></button>
+    <div class="card synth" id="synth"><h1 id="synName">—</h1><p id="synTxt">Chargement des prévisions…</p><div class="synsc" id="synScores"></div></div>
     <div class="sheethead">
       <div class="ptabs" role="tablist">
         <button data-pane="prev" role="tab" aria-selected="true">Prévisions</button>
@@ -338,7 +355,7 @@ section{animation:pop .2s ease-out}
     <div class="card">
     <details id="helpBox">
       <summary>Aide, légende et réglages · v15</summary>
-      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
@@ -723,7 +740,7 @@ function renderDetail(){
   $('#detail').innerHTML =
     `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
     `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>`;
-  renderNow();
+  renderNow(); renderSynth();
 }
 function bestWindow(P, k, d){
   let best = null, cur = null;
@@ -1459,8 +1476,47 @@ if(window.ResizeObserver) new ResizeObserver(() => layout()).observe($('#tpanel'
 window.addEventListener('resize', layout);
 
 /* ---------- lieux, favoris, navigation ---------- */
+/* ---------- synthèse du jour en une phrase, écrite par des règles (aucune IA) ---------- */
+const SKY = {sun: 'grand beau', part: 'ciel variable', cloud: 'ciel couvert', fog: 'brouillard', rain1: 'pluie faible', rain: 'pluie', snow: 'neige', storm: 'orages'};
+function skyOf(P, a, b){
+  const n = {}; let worst = null; const rank = ['storm', 'snow', 'rain', 'rain1'];
+  for(let i = a; i <= b; i++){ const k = wmo(P.s.weather_code[i])[0]; n[k] = (n[k] || 0) + 1; }
+  const tot = b - a + 1; if(tot <= 0) return null;
+  for(const k of rank) if((n[k] || 0) >= Math.max(1, tot * .25)){ worst = k; break; }
+  return worst || Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+}
+function synthDay(P, d){
+  const s = P.s, hr = i => +P.time[i].slice(11, 13), dayI = []; for(let i = d.i0; i <= d.i1; i++) if(s.is_day[i] !== 0) dayI.push(i);
+  if(!dayI.length) return '';
+  const a = dayI[0], b = dayI[dayI.length - 1], mid = dayI.filter(i => hr(i) < 13), aft = dayI.filter(i => hr(i) >= 13);
+  const k1 = mid.length ? skyOf(P, mid[0], mid[mid.length - 1]) : null, k2 = aft.length ? skyOf(P, aft[0], aft[aft.length - 1]) : null;
+  const out = [];
+  out.push(k1 && k2 && k1 !== k2 ? SKY[k1] + ' le matin, ' + SKY[k2] + ' l\'après-midi' : SKY[k1 || k2] + (k1 && k2 ? ' toute la journée' : ''));
+  const wet = dayI.filter(i => (s.precipitation[i] || 0) >= .1);
+  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0);
+    out.push((cm > mm * .5 ? 'neige' : 'précipitations') + (hr(wet[0]) > hr(a) ? ' à partir de ' + hr(wet[0]) + ' h' : ' dès le matin') + ' (' + (cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm') + ')'); }
+  let gi = a; dayI.forEach(i => { if((s.wind_gusts_10m[i] || 0) > (s.wind_gusts_10m[gi] || 0)) gi = i; });
+  const g = s.wind_gusts_10m[gi] || 0;
+  out.push(g >= 40 ? 'rafales jusqu\'à ' + r0(g) + ' km/h de ' + cardinal(s.wind_direction_10m[gi]) + ' vers ' + hr(gi) + ' h' : g < 20 ? 'vent faible' : 'vent modéré (rafales ' + r0(g) + ' km/h)');
+  const ts = dayI.map(i => s.temperature_2m[i]).filter(v => v != null);
+  if(ts.length) out.push(r0(Math.min(...ts)) + ' à ' + r0(Math.max(...ts)) + ' °C');
+  const im = dayI.find(i => hr(i) === 13) || a; if(P.iso[im] != null && isFinite(P.iso[im])) out.push('isotherme 0 °C vers ' + fmtIso(P.iso[im], P.elev));
+  const win = SPORTS.map(([k, , short]) => { const w = bestWindow(P, k, d); return w ? short.toLowerCase() + ' ' + hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : null; }).filter(Boolean);
+  if(win.length === SPORTS.length && new Set(win.map(w => w.replace(/^\S+ /, ''))).size === 1) win.splice(0, win.length, 'tous sports ' + win[0].replace(/^\S+ /, ''));
+  const t = out.join(', '), today = P.time[P.now].slice(0, 10), k = P.days.indexOf(d) - P.days.findIndex(x => x.d === today);
+  const lab = k === 0 ? 'Aujourd\'hui' : k === 1 ? 'Demain' : new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long'}).replace(/^./, c => c.toUpperCase());
+  return lab + ', de jour : ' + t + '. ' + (win.length ? 'Meilleurs créneaux : ' + win.join(', ') + '.' : 'Aucun créneau favorable d\'au moins deux heures.');
+}
+function renderSynth(){
+  const P = S.P, p = S.place; $('#synName').textContent = p.name + (P ? ' · ' + r0(P.elev) + ' m' : '');
+  if(!P){ $('#synTxt').textContent = 'Chargement des prévisions…'; $('#synScores').textContent = ''; return; }
+  const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0];
+  $('#synTxt').textContent = synthDay(P, d);
+  $('#synScores').innerHTML = '<span>À ' + (+P.time[i].slice(11, 13)) + ' h :</span>' + SPORTS.map(([k, , short]) => `<span><span class="dot" style="background:var(${cls(P.score[k][i])})"></span>${short} <b>${P.score[k][i]}</b></span>`).join('');
+}
 function renderPlace(){
   const p = S.place;
+  renderSynth();
   $('#pname').textContent = p.name + (S.P ? ' · ' + r0(S.P.elev) + ' m' : '');
   $('#alt').value = p.elev != null ? p.elev : ''; $('#alt').placeholder = S.P ? r0(S.P.elev) : 'auto';
   $('#pmodel').value = S.pmodel;
@@ -1482,7 +1538,7 @@ async function refresh(){
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ showErr(e.message); }
 }
-function setPlace(p){ S.place = p; store.set('mm_place', p); S.cmp = null; refresh(); }
+function setPlace(p){ S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
 
 /* ---------- panneau du point (Prévisions, Neige & BERA, Avancé) et menu de la carte ---------- */
 S.pane = 'prev';
@@ -1491,13 +1547,37 @@ function openPoint(lat, lon, name, elev, pane){
   const p = {name: name || `Point ${(+lat).toFixed(3)}° N, ${(+lon).toFixed(3)}° E`, lat: +(+lat).toFixed(4), lon: +(+lon).toFixed(4)};
   if(elev) p.elev = elev;
   const same = S.place.lat === p.lat && S.place.lon === p.lon && (S.P || sheetOpen());
-  openSheet(pane || 'prev');
-  if(!same) setPlace(p);
+  openSheet(pane || 'prev', sheetOpen() ? null : pane ? 'full' : 'mid');
+  if(!same) setPlace(p); else markPoint();
 }
-function openSheet(pane){
-  closeMenu(); $('#sheet').classList.remove('hide'); $('#sheet').scrollTop = 0; setPane(pane || S.pane);
+/* sur téléphone, le panneau s'ouvre à mi-hauteur (la carte reste visible) ; on le tire vers le haut pour tout voir, vers le bas pour le fermer */
+const isPhone = () => window.innerWidth < 900;
+let selM = null;
+function sheetMode(m){
+  const sh = $('#sheet'); sh.classList.toggle('mid', m === 'mid' && isPhone()); if(m === 'mid') sh.scrollTop = 0;
+  $('#sheetGrab').setAttribute('aria-expanded', m !== 'mid'); markPoint();
 }
-function closeSheet(){ $('#sheet').classList.add('hide'); }
+/* repère du point ouvert, ramené dans la partie visible de la carte quand le panneau est à mi-hauteur */
+function markPoint(){
+  if(!map) return; const p = S.place;
+  if(!sheetOpen()){ if(selM){ map.removeLayer(selM); selM = null; } return; }
+  if(!selM) selM = L.marker([p.lat, p.lon], {interactive: false, keyboard: false, zIndexOffset: -200, icon: L.divIcon({className: '', iconSize: [28, 28], html: '<div class="selpt"></div>'})}).addTo(map);
+  else selM.setLatLng([p.lat, p.lon]);
+  if(!$('#sheet').classList.contains('mid')) return;
+  const q = map.latLngToContainerPoint([p.lat, p.lon]), sz = map.getSize(), vis = window.innerHeight * .54 - $('#map').getBoundingClientRect().top;
+  if(q.x < 40 || q.x > sz.x - 40 || q.y < 60 || q.y > vis - 50) map.panBy([q.x - sz.x / 2, q.y - vis / 2], {animate: true});
+}
+function openSheet(pane, mode){
+  closeMenu(); $('#sheet').classList.remove('hide'); $('#sheet').scrollTop = 0; if(mode) sheetMode(mode); setPane(pane || S.pane);
+}
+function closeSheet(){ $('#sheet').classList.add('hide'); $('#sheet').classList.remove('mid'); markPoint(); }
+let grabY = null;
+['#sheetGrab', '#synth'].forEach(q => { const el = $(q);
+  el.addEventListener('pointerdown', e => { grabY = e.clientY; });
+  el.addEventListener('pointercancel', () => { grabY = null; });
+  el.addEventListener('pointerup', e => { if(grabY == null || !isPhone()) return; const dy = e.clientY - grabY, mid = $('#sheet').classList.contains('mid'); grabY = null;
+    if(dy < -30) sheetMode('full'); else if(dy > 30) mid ? closeSheet() : sheetMode('mid'); else if(q === '#sheetGrab' || mid) sheetMode(mid ? 'full' : 'mid'); });
+});
 async function setPane(t){
   S.pane = t;
   document.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === t));
@@ -1517,7 +1597,7 @@ function syncMenu(){
   S.favs.forEach((f, k) => { const b = document.createElement('button'); b.className = 'btn'; b.dataset.f = k; b.textContent = f.name; box.appendChild(b); });
   if(!S.favs.length) box.innerHTML = '<span class="muted">Aucun favori : ouvrez un point puis touchez « ☆ Favori ».</span>';
 }
-document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setPane(b.dataset.pane); });
+document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sheetMode('full'); setPane(b.dataset.pane); } });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hide') ? openMenu() : closeMenu());
 $('#menuClose').addEventListener('click', closeMenu);
@@ -1530,7 +1610,7 @@ $('#optWx').addEventListener('change', e => {
 });
 $('#optLay').addEventListener('change', e => { LAY[e.target.value] = e.target.checked; store.set('mm_layers', LAY); refreshLayers(); });
 $('#menuFavs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const f = S.favs[+b.dataset.f];
-  closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev'); setPlace(f); });
+  closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev', 'mid'); setPlace(f); });
 /* ma position */
 $('#btnLocate').addEventListener('click', () => {
   const btn = $('#btnLocate');
