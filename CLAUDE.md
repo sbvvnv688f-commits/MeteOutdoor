@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v17 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v18 sur les branches de travail, v17 en ligne (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -18,7 +18,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut).
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_sport` (sport choisi), `mm_boardsrc` (favoris ou lieux de la carte), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut).
 
 **Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
@@ -34,7 +34,10 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 
 - Carte : `initMap`, `setBase`, `wxPoints` (pictogrammes météo : favoris puis villes de `VILLES`, sans chevauchement, jamais de quadrillage), `lattice` (grille de la mer de nuages), `setMapT`, `refreshLayers`
 - Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `syncMenu`
+- Sport choisi (`S.sport`, clé `mm_sport`, `setSport`) : il commande le score, les tuiles (`renderNow`), la ligne unique du météogramme et les créneaux du volet, ainsi que le classement
 - Synthèse du jour par règles : `synthDay`, `renderSynth`
+- « Où ki fé bo ? » (`#board`) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 30 min)
+- Préréglages par sport : `PRESETS`, `setPreset`
 - Favoris : bouton étoile `#btnFavs` à droite de la recherche, `favList`, `favRename`
 - Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`
 - Légende des couches : `renderLegend`
@@ -94,7 +97,7 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 - La carte est le cœur de l'application et occupe tout l'espace sous l'en-tête. Fond « Plan » par défaut.
 - Pictogrammes météo : jamais de quadrillage ; favoris, grandes villes (au moins une par département), puis bourgs et villages de vallée là où il n'y a pas de ville.
 - Le zoom au doigt agit dans la carte seulement, jamais sur la page (`touch-action`, viewport, événements `gesture*`).
-- Interface épurée : textes d'aide et réglages dans le volet replié.
+- Interface épurée : textes d'aide et réglages dans le volet replié. Volet du point : un seul sport à la fois (score, quatre tuiles utiles à ce sport, une ligne de score dans le météogramme, ses créneaux) ; légende, détail complet et explications repliés ; altitude et modèle dans l'onglet Avancé.
 - Curseur limité à 24 h, changement de jour par les flèches, heure conservée.
 - Couches affichables et masquables depuis le menu de la carte : Temps, Vent, Pluie, Mer de nuages, BERA, Balises, Sites parapente, Webcams.
 - Pas de barre d'onglets : le détail d'un point s'ouvre depuis la carte (pictogramme ou double appui) ; « Avancé » contient la comparaison des modèles.
