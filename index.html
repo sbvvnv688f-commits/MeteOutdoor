@@ -36,6 +36,16 @@ header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1
 .results{position:absolute;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--axis);border-radius:8px;margin-top:4px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .results button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid var(--grid);background:none;cursor:pointer}
 .results button small{color:var(--ink2)}
+.favbtn{flex:0 0 auto;width:40px;height:38px;border:1px solid var(--axis);border-radius:8px;background:var(--page);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.favbtn[aria-expanded=true]{color:#f6b400;border-color:#f6b400}
+#favList{left:auto;right:12px;top:100%;width:min(300px, calc(100vw - 24px));margin-top:0;max-height:60vh;overflow-y:auto}
+#favList .muted{display:block;padding:10px;font-size:13px}
+.frow{display:flex;align-items:stretch;border-bottom:1px solid var(--grid)}
+.frow button{border-bottom:0}
+.frow .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .fedit,.frow .fok{flex:0 0 46px;width:46px;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--grid);color:var(--ink2);padding:0}
+.frow .fok{color:var(--accent);font-weight:600}
+.frow input{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:0;background:var(--page);outline:2px solid var(--accent);outline-offset:-2px}
 .ptabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
 .ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:12px}
@@ -191,7 +201,9 @@ section{animation:pop .2s ease-out}
       <input id="q" type="search" placeholder="Rechercher un lieu, un sommet…" autocomplete="off">
       <div id="results" class="results hide"></div>
     </div>
+    <button class="favbtn" id="btnFavs" aria-label="Favoris" title="Favoris" aria-expanded="false" aria-controls="favList"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   </div>
+  <div id="favList" class="results hide" role="menu"></div>
   <div id="busy"><i></i></div>
   <div id="busyTxt" role="status" aria-live="polite"></div>
 </header>
@@ -247,7 +259,6 @@ section{animation:pop .2s ease-out}
       </label>
       <button class="btn" id="fav" aria-pressed="false">☆ Favori</button>
     </div>
-    <div class="favs" id="favs"></div>
   </div>
 
   <section id="tab-prev" class="hide">
@@ -351,7 +362,6 @@ section{animation:pop .2s ease-out}
           <label><input type="checkbox" name="lay" value="sites"> Sites de parapente</label>
           <label><input type="checkbox" name="lay" value="cam"> Webcams</label>
         </div></div>
-    <div class="card"><h2>Favoris</h2><div class="favs" id="menuFavs"></div></div>
     <div class="card">
     <details id="helpBox">
       <summary>Aide, légende et réglages · v17</summary>
@@ -654,6 +664,9 @@ function renderMeteo(){
   const ctx = setupCanvas($('#cv'), W, H_TOTAL);
   const ink = css('--ink'), ink2 = css('--ink2'), grid = css('--grid'), axis = css('--axis'), cloud = css('--cloud'), acc = css('--accent');
   ctx.clearRect(0, 0, W, H_TOTAL); ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle';
+  /* un jour sur deux sur fond teinté, pour voir d'un coup d'œil où l'on change de jour */
+  ctx.fillStyle = 'rgba(37,125,224,.09)';
+  P.days.forEach((d, k) => { if(k % 2) ctx.fillRect(d.i0 * PXH, 0, (d.i1 - d.i0 + 1) * PXH, H_TOTAL); });
   /* nuit */
   ctx.fillStyle = 'rgba(128,128,128,.10)';
   for(let i = 0; i < n; i++) if(s.is_day[i] === 0) ctx.fillRect(i*PXH, Y.ico, PXH, H_TOTAL - Y.ico);
@@ -709,10 +722,14 @@ function renderMeteo(){
   });
   /* jours */
   ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
-  P.days.forEach(d => {
-    const x = d.i0 * PXH;
-    ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H_TOTAL); ctx.stroke();
-    ctx.fillStyle = ink; ctx.fillText(dayLabel(d.d), x + 5, Y.day + 10);
+  const pill = (txt, x) => { const w = ctx.measureText(txt).width + 12; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, Y.day + 1, w, 17, 5) : ctx.rect(x, Y.day + 1, w, 17); ctx.fill(); ctx.fillStyle = css('--card'); ctx.fillText(txt, x + 6, Y.day + 10); };
+  P.days.forEach((d, k) => {
+    const x = d.i0 * PXH, lab = new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'});
+    /* trait épais à minuit, nom du jour en étiquette pleine au début du jour et rappelé à midi */
+    if(k){ ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H_TOTAL); ctx.stroke(); ctx.lineWidth = 1; }
+    ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
+    if((d.i1 - d.i0 + 1) * PXH > ctx.measureText(lab).width + 20) pill(lab, x + 4);
+    const noon = d.i0 + 12 - (+P.time[d.i0].slice(11, 13)); if(noon > d.i0 + 8 && noon + 5 <= d.i1) pill(lab, noon * PXH);
     ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif';
     ctx.textAlign = 'center';
     for(let i = d.i0; i <= d.i1; i++){
@@ -1522,11 +1539,6 @@ function renderPlace(){
   $('#pmodel').value = S.pmodel;
   const isFav = S.favs.some(f => f.lat === p.lat && f.lon === p.lon);
   $('#fav').setAttribute('aria-pressed', isFav); $('#fav').textContent = (isFav ? '★' : '☆') + ' Favori';
-  const box = $('#favs'); box.textContent = '';
-  S.favs.forEach((f, k) => {
-    const b = document.createElement('button'); b.className = 'btn'; b.dataset.f = k; b.textContent = f.name;
-    b.setAttribute('aria-pressed', f.lat === p.lat && f.lon === p.lon); box.appendChild(b);
-  });
 }
 async function refresh(){
   renderPlace(); showErr('');
@@ -1593,24 +1605,48 @@ function syncMenu(){
   document.querySelectorAll('#optBase input').forEach(i => i.checked = BASES && BASES[i.value] === baseLayer);
   document.querySelectorAll('#optWx input').forEach(i => i.checked = i.value === (LAY.wx ? mapParam : 'off'));
   document.querySelectorAll('#optLay input').forEach(i => i.checked = !!LAY[i.value]);
-  const box = $('#menuFavs'); box.textContent = '';
-  S.favs.forEach((f, k) => { const b = document.createElement('button'); b.className = 'btn'; b.dataset.f = k; b.textContent = f.name; box.appendChild(b); });
-  if(!S.favs.length) box.innerHTML = '<span class="muted">Aucun favori : ouvrez un point puis touchez « ☆ Favori ».</span>';
 }
 document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sheetMode('full'); setPane(b.dataset.pane); } });
 $('#sheetClose').addEventListener('click', closeSheet);
 $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hide') ? openMenu() : closeMenu());
 $('#menuClose').addEventListener('click', closeMenu);
 $('#err').addEventListener('click', () => showErr(''));
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeMenu(); closeSheet(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ favList(false); closeMenu(); closeSheet(); } });
 $('#optBase').addEventListener('change', e => { if(map) setBase(e.target.value); });
 $('#optWx').addEventListener('change', e => {
   const k = e.target.value; LAY.wx = k !== 'off'; if(LAY.wx) mapParam = k;
   store.set('mm_layers', LAY); store.set('mm_param', mapParam); refreshLayers();
 });
 $('#optLay').addEventListener('change', e => { LAY[e.target.value] = e.target.checked; store.set('mm_layers', LAY); refreshLayers(); });
-$('#menuFavs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const f = S.favs[+b.dataset.f];
-  closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev', 'mid'); setPlace(f); });
+/* favoris : liste déroulée par le bouton étoile, à droite de la recherche */
+function favList(open){
+  const box = $('#favList'); box.classList.toggle('hide', !open); $('#btnFavs').setAttribute('aria-expanded', !!open); if(!open) return;
+  $('#results').classList.add('hide'); box.textContent = '';
+  S.favs.forEach((f, k) => { const row = document.createElement('div'); row.className = 'frow';
+    const b = document.createElement('button'); b.className = 'fname'; b.dataset.f = k; b.setAttribute('role', 'menuitem'); b.textContent = f.name; if(f.elev){ const sm = document.createElement('small'); sm.textContent = ' · ' + f.elev + ' m'; b.appendChild(sm); }
+    const ed = document.createElement('button'); ed.className = 'fedit'; ed.dataset.r = k; ed.title = 'Renommer'; ed.setAttribute('aria-label', 'Renommer ' + f.name);
+    ed.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    row.appendChild(b); row.appendChild(ed); box.appendChild(row); });
+  if(!S.favs.length) box.innerHTML = '<span class="muted">Aucun favori : ouvrez un point puis touchez « ☆ Favori ».</span>';
+}
+$('#btnFavs').addEventListener('click', e => { e.stopPropagation(); favList($('#favList').classList.contains('hide')); });
+document.addEventListener('click', e => { if(!e.target.closest('#favList')) favList(false); });
+/* renommer un favori : le crayon remplace la ligne par un champ ; Entrée ou OK valide, Échap ou champ vide annule */
+function favRename(k, name){
+  const f = S.favs[k]; name = (name || '').trim().slice(0, 60); if(!f || !name || name === f.name) return;
+  const cur = S.place.lat === f.lat && S.place.lon === f.lon; f.name = name; store.set('mm_favs', S.favs);
+  if(cur){ S.place.name = name; store.set('mm_place', S.place); renderPlace(); }
+  if(LAY.wx) drawWx();
+}
+$('#favList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.r != null){ e.stopPropagation(); const k = +b.dataset.r, row = b.parentNode; row.textContent = '';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = S.favs[k].name; inp.maxLength = 60; inp.setAttribute('aria-label', 'Nouveau nom du favori'); inp.autocomplete = 'off';
+    const ok = document.createElement('button'); ok.className = 'fok'; ok.dataset.ok = k; ok.textContent = 'OK';
+    inp.addEventListener('keydown', ev => { if(ev.key === 'Enter'){ favRename(k, inp.value); favList(true); } else if(ev.key === 'Escape'){ ev.stopPropagation(); favList(true); } });
+    row.appendChild(inp); row.appendChild(ok); inp.focus(); inp.select(); return; }
+  if(b.dataset.ok != null){ e.stopPropagation(); favRename(+b.dataset.ok, b.parentNode.querySelector('input').value); favList(true); return; }
+  const f = S.favs[+b.dataset.f];
+  favList(false); closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev', sheetOpen() ? null : 'mid'); setPlace(f); });
 /* ma position */
 $('#btnLocate').addEventListener('click', () => {
   const btn = $('#btnLocate');
@@ -1634,7 +1670,6 @@ $('#fav').addEventListener('click', () => {
   const p = S.place, k = S.favs.findIndex(f => f.lat === p.lat && f.lon === p.lon);
   k >= 0 ? S.favs.splice(k, 1) : S.favs.push(p); store.set('mm_favs', S.favs); renderPlace(); if(LAY.wx) loadWx();
 });
-$('#favs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setPlace(S.favs[+b.dataset.f]); });
 let qTimer;
 $('#q').addEventListener('input', e => {
   clearTimeout(qTimer); const q = e.target.value.trim(), box = $('#results');

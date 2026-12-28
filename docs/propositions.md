@@ -7,6 +7,8 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 
 | N° | Proposition | Version |
 |---|---|---|
+| 5 | Phrase de synthèse du jour en tête du panneau, écrite par des règles | v17 |
+| 6 | Panneau du point à mi-hauteur sur téléphone, poignée à tirer, repère du point sur la carte | v17 |
 | 7 | Même heure sur la carte et dans le panneau du point | v14 |
 | 10 | Appui long sur la carte, en plus du double appui (le viseur central reste à faire) | v14 |
 | 12 | Correctifs iPhone : recherche en 16 px, flèches de 44 px, boutons de carte près du pouce | v14 |
@@ -17,17 +19,17 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
 
+Autres demandes du 28/12, faites en v17 : favoris accessibles par un bouton étoile à droite de la recherche (retirés du menu et du panneau), favoris renommables, jours mieux séparés dans le météogramme (fond alterné, trait épais à minuit, étiquette du jour).
+
 ## À faire
 
 **Répondre à « où ki fé bo ? »**
 
 - 2. Bouton « Où ki fé bo ? » : un sport, un jour, les trois meilleurs endroits de la zone affichée avec leur créneau.
 - 3. Tableau des favoris sur 7 jours, une case colorée par jour.
-- 5. Phrase de synthèse en tête du panneau, écrite par des règles.
 
 **Ergonomie**
 
-- 6. Panneau à mi-hauteur, qu'on tire vers le haut ou qu'on balaie vers le bas.
 - 9. Préréglages par sport ; choix des sports et de la zone au premier lancement.
 - 10 (suite). Viseur au centre de la carte, valeurs en continu.
 

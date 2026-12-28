@@ -25,7 +25,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 | Élément | Contenu |
 |---|---|
 | Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en bas à droite, au-dessus du bandeau horaire : menu (couches) et « Ma position » |
-| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Balises, Sites, Webcams), favoris, aide, clés API, zones, diagnostic |
+| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Balises, Sites, Webcams), aide, clés API, zones, diagnostic |
 | Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui ou un appui long sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
 
 Un appui simple sur la carte : altitude de la mer de nuages si la couche est affichée ; le zoom au double appui de Leaflet est désactivé. Couche BERA : massifs colorés selon le risque maximal (`loadBeraMap`, `drawBeraMap`), avec la clé Météo-France.
@@ -33,7 +33,9 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 **Fonctions principales**
 
 - Carte : `initMap`, `setBase`, `wxPoints` (pictogrammes météo : favoris puis villes de `VILLES`, sans chevauchement, jamais de quadrillage), `lattice` (grille de la mer de nuages), `setMapT`, `refreshLayers`
-- Panneau et menu : `openPoint`, `openSheet`, `setPane`, `openMenu`, `syncMenu`
+- Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `syncMenu`
+- Synthèse du jour par règles : `synthDay`, `renderSynth`
+- Favoris : bouton étoile `#btnFavs` à droite de la recherche, `favList`, `favRename`
 - Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`
 - Légende des couches : `renderLegend`
 - Temps : `renderTime`, `renderDays` (frise des jours, temps de 13 h à la ville affichée la plus proche du centre), `play` (défilement des heures), balayage du bandeau pour changer de jour
@@ -119,3 +121,5 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 ## 8. Suite prévue
 
 Les propositions d'amélioration retenues par l'utilisateur sont dans `docs/propositions.md` (faites, à faire, plus tard). L'heure de la carte (`mapT`) et celle du panneau (`S.sel`) sont liées par `syncSel` ; de nuit (`is_day` à 0), `icoKey` remplace le soleil par la lune.
+
+Piège rencontré (v15, corrigé en v16) : la classe `.legend` sert à la légende du météogramme ; la légende de carte utilise `.mapleg`. Avant d'ajouter une classe CSS, vérifier qu'elle n'existe pas déjà.
