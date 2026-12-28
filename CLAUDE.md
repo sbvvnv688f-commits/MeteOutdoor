@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v13 (affichée sous la carte dans « Aide, légende et réglages · v13 » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v14 (affichée dans le menu de la carte, « Aide, légende et réglages · v14 » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -24,9 +24,9 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 
 | Élément | Contenu |
 |---|---|
-| Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en haut à droite : menu (couches) et « Ma position » |
+| Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en bas à droite, au-dessus du bandeau horaire : menu (couches) et « Ma position » |
 | Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Balises, Sites, Webcams), favoris, aide, clés API, zones, diagnostic |
-| Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
+| Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui ou un appui long sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
 
 Un appui simple sur la carte : altitude de la mer de nuages si la couche est affichée ; le zoom au double appui de Leaflet est désactivé. Couche BERA : massifs colorés selon le risque maximal (`loadBeraMap`, `drawBeraMap`), avec la clé Météo-France.
 
@@ -107,3 +107,7 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 - Vérifier chaque écran au format iPhone (390 × 844), en thème clair et sombre. Tests d'interface en headless, sans ouvrir de fenêtre sur l'écran de l'utilisateur.
 - Conserver les mentions des sources de données et des fonds de carte.
 - Fichiers en fins de ligne LF (le poste Windows a `core.autocrlf=true` en global ; le dépôt local est réglé sur `false`).
+
+## 8. Suite prévue
+
+Les propositions d'amélioration retenues par l'utilisateur sont dans `docs/propositions.md` (faites, à faire, plus tard). L'heure de la carte (`mapT`) et celle du panneau (`S.sel`) sont liées par `syncSel` ; de nuit (`is_day` à 0), `icoKey` remplace le soleil par la lune.

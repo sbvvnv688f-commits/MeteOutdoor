@@ -1,0 +1,55 @@
+# Propositions d'amélioration retenues
+
+Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 propositions).
+« Nouvelle source » : donnée externe à vérifier pendant l'audit des sources avant tout développement.
+
+## Fait
+
+| N° | Proposition | Version |
+|---|---|---|
+| 7 | Même heure sur la carte et dans le panneau du point | v14 |
+| 10 | Appui long sur la carte, en plus du double appui (le viseur central reste à faire) | v14 |
+| 12 | Correctifs iPhone : recherche en 16 px, flèches de 44 px, boutons de carte près du pouce | v14 |
+| 14 | Pictogrammes de nuit (lune) sur la carte, dans le détail et le météogramme | v14 |
+
+## À faire
+
+**Répondre à « où ki fé bo ? »**
+
+- 2. Bouton « Où ki fé bo ? » : un sport, un jour, les trois meilleurs endroits de la zone affichée avec leur créneau.
+- 3. Tableau des favoris sur 7 jours, une case colorée par jour.
+- 5. Phrase de synthèse en tête du panneau, écrite par des règles.
+
+**Ergonomie**
+
+- 6. Panneau à mi-hauteur, qu'on tire vers le haut ou qu'on balaie vers le bas.
+- 9. Préréglages par sport ; choix des sports et de la zone au premier lancement.
+- 10 (suite). Viseur au centre de la carte, valeurs en continu.
+- 11. Navigation dans le temps : lecture animée, balayage pour changer de jour, frise de 7 jours.
+- 13. Barre de progression libellée et état des sources.
+
+**Interface**
+
+- 15. Légende de la couche active sur la carte.
+
+**Contenu**
+
+- 21. Parapente : vent par altitude sur la carte, plafond des thermiques (variable à vérifier).
+- 23. Ski : couche des pentes (30°, 35°, 40°, 45°). Option orientations et altitudes du BERA : à décider.
+- 24. Ski : neige sur la carte (cumuls 24, 48, 72 h, limite pluie-neige, regel).
+- 27. Orages et pluie imminente : radar, foudre (nouvelles sources).
+- 28. Ombres du relief à l'heure choisie.
+- 29. Vérité terrain : image satellite récente, webcam la plus proche (nouvelle source).
+
+**Au-delà**
+
+- 33. Note du lever de soleil.
+- 34. Coupe verticale au point, puis le long d'une trace GPX.
+
+## Plus tard, à ne pas oublier
+
+- 38. Vue 3D du relief avec les nuages (nouvelle bibliothèque de carte à valider).
+
+## Non retenues pour l'instant
+
+1, 4, 8, 16, 17, 18, 19, 20, 22, 25, 26, 30, 31, 32, 35, 36, 37.

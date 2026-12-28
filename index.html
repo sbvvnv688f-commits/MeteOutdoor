@@ -30,7 +30,7 @@ header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1
 .brand svg{flex:0 0 auto;width:26px;height:26px}
 .brand .nm span{color:var(--accent)}
 .search{flex:1;position:relative}
-.search input{width:100%;padding:8px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
+.search input{width:100%;font-size:16px;padding:7px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
 .results{position:absolute;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--axis);border-radius:8px;margin-top:4px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .results button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid var(--grid);background:none;cursor:pointer}
 .results button small{color:var(--ink2)}
@@ -88,7 +88,7 @@ body.carte main > p{margin:10px 12px}
 .chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tbar b{flex:1;text-align:center;font-size:15px}
-.nav{width:40px;height:34px;border:1px solid var(--axis);border-radius:8px;background:none;font-size:20px;line-height:1;cursor:pointer}
+.nav{width:44px;height:44px;border:1px solid var(--axis);border-radius:8px;background:none;font-size:20px;line-height:1;cursor:pointer}
 .nav:disabled{opacity:.3;cursor:default}
 #mapHour{width:100%;margin:6px 0 0;accent-color:var(--accent)}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
@@ -125,7 +125,7 @@ button:active{transform:scale(.97)}
 @keyframes pop{from{opacity:0}to{opacity:1}}
 section{animation:pop .2s ease-out}
 .err{position:fixed;top:calc(var(--hdr, 57px) + 8px);left:8px;right:8px;z-index:1200;margin:0;max-width:640px;margin-inline:auto;cursor:pointer}
-.mapbtns{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mapbtns{position:absolute;bottom:calc(var(--tb, 110px) + 30px);right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
 .mapbtns button{width:44px;height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mapbtns button.on{color:var(--accent)}
 .sheet{position:fixed;left:0;right:0;top:var(--hdr, 57px);bottom:0;z-index:900;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px calc(16px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
@@ -310,8 +310,8 @@ section{animation:pop .2s ease-out}
     <div class="card"><h2>Favoris</h2><div class="favs" id="menuFavs"></div></div>
     <div class="card">
     <details id="helpBox">
-      <summary>Aide, légende et réglages · v13</summary>
-      <p class="muted">Touchez un pictogramme météo, ou touchez deux fois n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <summary>Aide, légende et réglages · v14</summary>
+      <p class="muted">Touchez un pictogramme météo, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
@@ -356,10 +356,13 @@ const WMO = {0:['sun','Ciel dégagé'],1:['part','Peu nuageux'],2:['part','Parti
 const wmo = c => WMO[c] || ['cloud','—'];
 /* pictogrammes dessinés (boîte 24 × 24), communs à la carte et au météogramme */
 const CL = 'M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z', CLU = 'M7 15h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7 6.5 4.25 4.25 0 0 0 7 15z';
+const MOON = 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z', moonF = '#dfe5f2', moonS = '#7f8aa3';
 const cF = '#e3e8ef', cS = '#6b7684', sunF = '#f6b400', sunS = '#c98a00', blu = '#257de0';
 const ICONS = {
   sun: [{d: 'M12 7.5a4.5 4.5 0 1 0 .001 0z', f: sunF, s: sunS}, {d: 'M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1', s: sunS, w: 1.8}],
   part: [{d: 'M8.5 3.5a4 4 0 1 0 .001 0z', f: sunF, s: sunS}, {d: CL, f: cF, s: cS}],
+  moon: [{d: MOON, f: moonF, s: moonS}],
+  partn: [{d: MOON, f: moonF, s: moonS, t: 'translate(1.5 -1.5) scale(.62)'}, {d: CL, f: cF, s: cS}],
   cloud: [{d: CL, f: cF, s: cS}],
   fog: [{d: 'M3.5 8h17M3.5 12h17M6 16h12', s: cS, w: 2.4}],
   rain1: [{d: CLU, f: cF, s: cS}, {d: 'M10 18l-1 3M15 18l-1 3', s: blu, w: 1.8}],
@@ -367,10 +370,12 @@ const ICONS = {
   snow: [{d: CLU, f: cF, s: cS}, {d: 'M8.5 19.5a1.2 1.2 0 1 0 .001 0zM12.5 21a1.2 1.2 0 1 0 .001 0zM16.5 19.5a1.2 1.2 0 1 0 .001 0z', f: '#fff', s: blu, w: 1}],
   storm: [{d: CLU, f: '#aab3c0', s: '#4a5360'}, {d: 'M13 14.5l-3.5 4.5h3l-1 4 4.5-5.5h-3l2-3z', f: sunF, s: sunS, w: 1}]
 };
-const ico = (code, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:-.2em">` + ICONS[wmo(code)[0]].map(p => `<path d="${p.d}" fill="${p.f || 'none'}" stroke="${p.s || 'none'}" stroke-width="${p.w || 1.3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + '</svg>';
-function drawIcon(ctx, code, x, y, size){
+/* de nuit, la lune remplace le soleil (ciel dégagé ou peu nuageux) */
+const icoKey = (code, night) => { const k = wmo(code)[0]; return night ? (k === 'sun' ? 'moon' : k === 'part' ? 'partn' : k) : k; };
+const ico = (code, size, night) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="vertical-align:-.2em">` + ICONS[icoKey(code, night)].map(p => `<path d="${p.d}"${p.t ? ` transform="${p.t}"` : ''} fill="${p.f || 'none'}" stroke="${p.s || 'none'}" stroke-width="${p.w || 1.3}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + '</svg>';
+function drawIcon(ctx, code, x, y, size, night){
   ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ICONS[wmo(code)[0]].forEach(p => { const q = new Path2D(p.d); if(p.f){ ctx.fillStyle = p.f; ctx.fill(q); } if(p.s){ ctx.strokeStyle = p.s; ctx.lineWidth = p.w || 1.3; ctx.stroke(q); } });
+  ICONS[icoKey(code, night)].forEach(p => { let q = new Path2D(p.d); if(p.t){ const m = new Path2D(); m.addPath(q, new DOMMatrix(p.t)); q = m; } if(p.f){ ctx.fillStyle = p.f; ctx.fill(q); } if(p.s){ ctx.strokeStyle = p.s; ctx.lineWidth = p.w || 1.3; ctx.stroke(q); } });
   ctx.restore();
 }
 const REGIONS = {
@@ -566,7 +571,7 @@ function renderNow(){
   const P = S.P, i = S.sel, s = P.s, L = P.layers[i][0];
   $('#nowTitle').textContent = i === P.now ? 'Maintenant' : dayLabel(P.time[i].slice(0,10)) + ' · ' + (+P.time[i].slice(11,13)) + ' h';
   const tiles = [
-    [ico(s.weather_code[i], 24) + ' ' + r0(s.temperature_2m[i]) + ' °C', wmo(s.weather_code[i])[1] + ' · ressenti ' + r0(s.apparent_temperature[i]) + ' °C'],
+    [ico(s.weather_code[i], 24, s.is_day[i] === 0) + ' ' + r0(s.temperature_2m[i]) + ' °C', wmo(s.weather_code[i])[1] + ' · ressenti ' + r0(s.apparent_temperature[i]) + ' °C'],
     [r0(s.wind_speed_10m[i]) + ' km/h ' + cardinal(s.wind_direction_10m[i]), 'Rafales ' + r0(s.wind_gusts_10m[i]) + ' km/h'],
     [fmtIso(P.iso[i], P.elev), 'Isotherme 0 °C'],
     [L ? r0(L.base/50)*50 + ' m' : 'Aucune', L ? 'Base des nuages · épaisseur ' + r0((L.top - L.base)/50)*50 + ' m' : 'Couche nuageuse ≥ 50 %'],
@@ -621,7 +626,7 @@ function renderMeteo(){
   ctx.textAlign = 'center';
   for(let i = 1; i < n; i += 3){
     const x = i*PXH + PXH/2;
-    drawIcon(ctx, s.weather_code[i], x - 10, Y.ico + 2, 20); ctx.fillStyle = ink;
+    drawIcon(ctx, s.weather_code[i], x - 10, Y.ico + 2, 20, s.is_day[i] === 0); ctx.fillStyle = ink;
     ctx.font = '11px system-ui,sans-serif'; ctx.fillText(r0(s.temperature_2m[i]) + '°', x, Y.t + 9);
     if(s.wind_direction_10m[i] != null){ ctx.strokeStyle = ink; arrow(ctx, x, Y.w + 7, s.wind_direction_10m[i], 12); }
     ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.fillText(r0(s.wind_gusts_10m[i]), x, Y.w + 23);
@@ -988,6 +993,8 @@ function initMap(){
   map.on('click', e => { clearTimeout(clickT); if(e.originalEvent && e.originalEvent._bera) return;
     clickT = setTimeout(() => { if(LAY.sea && seaPts.length) pickPopup(e.latlng.lat, e.latlng.lng); }, 320); });
   map.on('dblclick', e => { clearTimeout(clickT); map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng); });
+  /* appui long (ou clic droit) : même effet que le double appui */
+  map.on('contextmenu', e => { clearTimeout(clickT); map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng); });
   refreshLayers();
 }
 function setBase(name){
@@ -1027,8 +1034,15 @@ function renderTime(){
   $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
 }
 let tRaf = 0;
+/* même heure sur la carte et dans le panneau du point */
+function syncSel(){
+  if(!S.P || !mapTimes) return false;
+  const k = S.P.time.findIndex(t => t.slice(0,13) === mapTimes[mapT].slice(0,13));
+  if(k < 0 || k === S.sel) return false; S.sel = k; return true;
+}
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
+  if(syncSel() && sheetOpen()) renderDetail();
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); drawSea(); });
 }
 function refreshLayers(){
@@ -1048,7 +1062,7 @@ async function loadWx(){
   const pts = lattice(76, 8, false, 80), need = pts.filter(p => !gridCache.has(p.lat + ',' + p.lon));
   try{
     if(need.length){
-      const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,snowfall&timezone=Europe%2FParis&forecast_days=7`);
+      const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,snowfall,is_day&timezone=Europe%2FParis&forecast_days=7`);
       (Array.isArray(j) ? j : [j]).forEach((r, k) => { gridCache.set(need[k].lat + ',' + need[k].lon, r.hourly); setTimes(r.hourly.time, r.utc_offset_seconds); });
     }
     setInfo('wx', '');
@@ -1062,7 +1076,7 @@ function wxHtml(h, par){
   if(h.temperature_2m[mapT] == null) return '';
   if(par === 'wind') return `<div class="bz" style="border-color:${windCol(h.wind_speed_10m[mapT])}">${arrowSvg(h.wind_direction_10m[mapT], 18)}${r0(h.wind_speed_10m[mapT])}/${r0(h.wind_gusts_10m[mapT])}</div>`;
   if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${r1(pr)} mm</div>` : '<div class="t" style="opacity:.6">0</div>'; }
-  return `<div class="e">${ico(h.weather_code[mapT], 30)}</div><div class="t">${r0(h.temperature_2m[mapT])}°</div>`;
+  return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°</div>`;
 }
 function drawWx(rebuild){
   if(!map || !G.wx) return;
@@ -1324,7 +1338,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v13 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v14 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -1364,9 +1378,9 @@ function renderPlace(){
 async function refresh(){
   renderPlace(); showErr('');
   try{
-    S.P = await loadProfile(); S.sel = S.P.now;
+    S.P = await loadProfile(); S.sel = S.P.now; syncSel();
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow();
-    $('#scroll').scrollLeft = Math.max(0, S.P.now * PXH - 40);
+    $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
     refreshBera();
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ showErr(e.message); }
@@ -1471,7 +1485,8 @@ function selectAt(e){
   S.sel = clamp(Math.floor((e.clientX - r.left) / PXH), 0, S.P.n - 1); renderDetail();
 }
 $('#cv').addEventListener('pointermove', e => { if(e.pointerType === 'mouse') selectAt(e); });
-$('#cv').addEventListener('click', selectAt);
+$('#cv').addEventListener('click', e => { selectAt(e); if(!S.P || !mapTimes) return;
+  const k = mapTimes.findIndex(t => t.slice(0,13) === S.P.time[S.sel].slice(0,13)); if(k >= 0 && k !== mapT) setMapT(k); });
 function cmpAt(e){ const cv = $('#cc'); if(!cv._x) return; S.cmpSel = cv._x(e.clientX - cv.getBoundingClientRect().left); renderCompare(); }
 $('#cc').addEventListener('pointermove', e => { if(e.pointerType === 'mouse' || e.buttons) cmpAt(e); });
 $('#cc').addEventListener('pointerdown', cmpAt);
