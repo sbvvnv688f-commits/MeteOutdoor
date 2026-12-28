@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v21 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v22 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -37,7 +37,8 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `openSettings`, `closeMenu` (ferme les deux), `syncMenu`
 - Sport choisi (`S.sport`, clé `mm_sport`, `setSport`) : il commande le score, les tuiles (`renderNow`), la ligne unique du météogramme et les créneaux du volet, ainsi que le classement
 - Synthèse du jour par règles : `synthDay`, `renderSynth`
-- « Où ki fé bo ? » (`#board`) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 30 min)
+- Zones « Où ki fé bo ? » (bouton `#btnWhere`, barre `#zbar`) : `setZones`, `zoneGrid` (maille la plus fine tenant en 35 points sur l'étendue visible), `loadZones`, `zoneVal` (meilleure moyenne sur 3 h de jour), `drawZones`, état `ZN`, volet Leaflet `zone`
+- Classement « Où ki fé bo ? » (`#board`, ouvert depuis la barre des zones) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 30 min)
 - Configurations d'affichage : `CFGS` (clé `mm_configs`), `CFG_DEF`, `cfgNow`, `cfgOn`, `cfgApply`, `cfgSave`, `cfgRename`, `renderCfg` ; `setPreset(sport)` applique celle du sport (accueil)
 - Thème : `applyTheme` (attribut `data-theme` sur `<html>`, posé avant l'affichage par un petit script dans l'en-tête)
 - Vent en altitude sur la carte : choix `alt`, variables `ALTV` chargées à la demande et rangées dans `gridCache`

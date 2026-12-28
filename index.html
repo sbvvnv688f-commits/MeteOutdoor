@@ -186,6 +186,14 @@ section{animation:pop .2s ease-out}
 .aim svg{display:block;margin:0 auto;filter:drop-shadow(0 0 2px #fff)}
 .aim button{pointer-events:auto;margin-top:4px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:600;padding:5px 11px;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;cursor:pointer}
 .aim button:empty{display:none}
+.wherebtn[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 1px 5px rgba(0,0,0,.4)}
+.zbar{position:absolute;left:10px;bottom:calc(var(--tb, 110px) + 60px);z-index:500;max-width:calc(100% - 74px);background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:8px 10px}
+.zbar .chips{margin-bottom:6px;gap:5px}
+.zbar .chips button{padding:5px 10px}
+.zbar p{margin:0 0 6px;font-size:12.5px;color:var(--ink2)}
+.zbar .btn{font-size:13px;padding:5px 10px}
+.zlab{font-size:11px;font-weight:700;color:#111;text-align:center;line-height:18px;background:rgba(255,255,255,.7);border-radius:6px}
+.mapleg i.zgrad{display:inline-block;width:90px;height:9px;border-radius:5px;vertical-align:middle;margin:0 5px;background:linear-gradient(90deg,#dc3c3d,#fbb315,#0aac23)}
 .wherebtn{position:absolute;left:10px;bottom:calc(var(--tb, 110px) + 8px);z-index:500;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;letter-spacing:.01em;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer}
 #boardT th,#boardT td{text-align:center;padding:6px 5px}
 #boardT td:first-child,#boardT th:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:42vw;overflow:hidden;text-overflow:ellipsis}
@@ -268,7 +276,8 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <button id="btnSet" aria-label="Paramètres" title="Paramètres"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <div class="aim hide" id="aim"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="17" r="7"/><path d="M17 2v8M17 24v8M2 17h8M24 17h8"/></svg><button id="aimTxt" aria-label="Prévisions au centre de la carte"></button></div>
-      <button class="wherebtn" id="btnWhere">Où ki fé bo ?</button>
+      <div class="zbar hide" id="zbar"><div class="chips" id="zSport" role="group" aria-label="Sport des zones"></div><p id="zTxt" role="status"></p><button class="btn" id="zBoard">Classement des lieux</button></div>
+      <button class="wherebtn" id="btnWhere" aria-pressed="false">Où ki fé bo ?</button>
       <div class="mapleg" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
       <div class="tbar">
@@ -486,13 +495,13 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
     </div>
     <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
-      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » classe vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v21</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v22</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1206,6 +1215,7 @@ const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa',
 let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, shade: false, radar: false, sat: false, flash: false}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
+const ZN = {on: false, g: null, Ps: null, seq: 0};
 const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
 const info = {};
 function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); }
@@ -1223,7 +1233,8 @@ function initMap(){
   BASES = {'Plan': osm, 'Topographique': topo, 'Satellite': sat};
   if(!store.get('mm_basev', 0)){ store.set('mm_base', 'Plan'); store.set('mm_basev', 2); }
   setBase(store.get('mm_base', 'Plan'));
-  ['bera', 'sea', 'sites', 'cam', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
+  map.createPane('zone').style.zIndex = 350;
+  ['zone', 'bera', 'sea', 'sites', 'cam', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
   map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 220); });
   /* un appui : altitude de la mer de nuages si elle est affichée ; attendre de savoir si un second appui suit */
   map.on('click', e => { clearTimeout(clickT); if(e.originalEvent && e.originalEvent._bera) return;
@@ -1300,6 +1311,7 @@ function syncSel(){
 }
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
+  if(ZN.on && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day) drawZones();
   if(syncSel() && sheetOpen()) renderDetail();
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); drawSea(); if(LAY.aim) aimShow(); });
   if(LAY.shade){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
@@ -1406,6 +1418,7 @@ async function loadLive(){
 /* légende des couches affichées, en haut à droite de la carte */
 function renderLegend(){
   const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, out = [];
+  if(ZN.on) out.push('<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>score du meilleur créneau de 3 h de jour, au centre de chaque case');
   if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
   if(LAY.wx && mapParam === 'rain') out.push('<b>Précipitations sur l\'heure, mm</b>pluie ou neige selon le pictogramme');
   if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + {850: 'vers 1 500 m', 800: 'vers 2 000 m', 700: 'vers 3 000 m'}[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
@@ -1441,7 +1454,7 @@ function aimLoad(){
 $('#aimTxt').addEventListener('click', () => { if(aimCur) openPoint(aimCur.lat, aimCur.lon); });
 function refreshLayers(){
   if(!map) return;
-  renderLegend(); aimLoad();
+  renderLegend(); aimLoad(); if(ZN.on) loadZones();
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
   LAY.bera ? loadBeraMap() : (beraSeq++, G.bera.clearLayers());
   LAY.wx ? loadWx() : G.wx.clearLayers();
@@ -1771,7 +1784,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v21 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v22 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -1834,7 +1847,7 @@ function renderSynth(){
 }
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
 function setSport(k){
-  S.sport = k; store.set('mm_sport', k); renderSynth();
+  S.sport = k; store.set('mm_sport', k); renderSynth(); if(ZN.on){ renderLegend(); drawZones(); }
   if(S.P){ renderGutter(); renderMeteo(); renderDetail(); renderWindows(); }
 }
 function renderPlace(){
@@ -1999,11 +2012,52 @@ function renderBoard(){
       return `<tr><td><button data-n="${r.n}">${rk >= 0 && rk < 3 ? `<span class="medal">${rk + 1}</span>` : ''}${esc(r.q.name)}</button></td>` +
         r.st.map((st, j) => `<td class="${j === di ? 'sel' : ''}">` + (st ? `<button data-n="${r.n}" data-t="${st.t0}" aria-label="${esc(r.q.name)}, ${dl(days[j])} : ${clsName(st.mx)}, créneau ${st.txt}"><span class="dot" style="background:var(${cls(st.mx)});margin:0"></span><span class="wn">${st.txt}</span></button>` : '—') + '</td>').join('') + '</tr>'; }).join('');
 }
-$('#btnWhere').addEventListener('click', openBoard);
+/* zones « Où ki fé bo ? » : cases colorées sur l'étendue visible, maille la plus fine qui tient en 35 points (elle s'affine donc au zoom) */
+function zoneGrid(){
+  const b = map.getBounds(), w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth(), fl = Math.floor;
+  const step = [.05, .1, .15, .25, .35, .5, .75, 1, 1.5, 2, 3].find(st => (fl(e / st) - fl(w / st) + 1) * (fl(n / (st * .7)) - fl(s / (st * .7)) + 1) <= 35) || 3, ls = step * .7, pts = [];
+  for(let a = fl(s / ls); a <= fl(n / ls); a++) for(let o = fl(w / step); o <= fl(e / step); o++) pts.push({lat: +((a + .5) * ls).toFixed(3), lon: +((o + .5) * step).toFixed(3), la0: a * ls, lo0: o * step});
+  return {step, ls, pts: pts.slice(0, 48)};
+}
+/* score d'une case : meilleure moyenne sur 3 h de jour consécutives, parmi les heures restantes de la journée ; -1 si la journée est finie, null hors échéance */
+function zoneVal(P, k, date){
+  const d = P.days.find(x => x.d === date); if(!d) return null;
+  const v = []; for(let i = Math.max(d.i0, P.now); i <= d.i1; i++) if(P.s.is_day[i] !== 0) v.push(P.score[k][i]);
+  if(!v.length) return -1; if(v.length < 3) return Math.round(v.reduce((a, x) => a + x, 0) / v.length);
+  let best = 0; for(let i = 0; i + 2 < v.length; i++) best = Math.max(best, (v[i] + v[i + 1] + v[i + 2]) / 3);
+  return Math.round(best);
+}
+const zoneCol = v => { const m = (a, b, t) => Math.round(a + (b - a) * t), A = [220, 60, 61], B = [251, 179, 21], C = [10, 172, 35], t = clamp(v, 0, 100) / 50, x = t < 1 ? [A, B, t] : [B, C, t - 1]; return `rgb(${m(x[0][0], x[1][0], x[2])},${m(x[0][1], x[1][1], x[2])},${m(x[0][2], x[1][2], x[2])})`; };
+function zoneBar(txt){
+  $('#zSport').innerHTML = SPORTS.map(([k, , short]) => `<button data-k="${k}" aria-pressed="${k === S.sport}">${short}</button>`).join(''); $('#zTxt').textContent = txt;
+}
+async function loadZones(){
+  if(!ZN.on || !map) return; const g = zoneGrid(), seq = ++ZN.seq;
+  zoneBar('Calcul des zones (' + g.pts.length + ' points)…');
+  try{ const Ps = await loadProfiles(g.pts); if(seq !== ZN.seq || !ZN.on) return; ZN.g = g; ZN.Ps = Ps; drawZones(); }
+  catch(e){ if(seq === ZN.seq){ G.zone.clearLayers(); ZN.Ps = null; zoneBar('Zones indisponibles : ' + e.message); } }
+}
+function drawZones(){
+  if(!G.zone) return; G.zone.clearLayers(); if(!ZN.on || !ZN.Ps) return;
+  const P0 = ZN.Ps.find(Boolean), date = mapTimes ? mapTimes[mapT].slice(0, 10) : P0 && P0.time[P0.now].slice(0, 10), k = S.sport, g = ZN.g; let n = 0, past = 0; ZN.day = date;
+  g.pts.forEach((q, i) => { const P = ZN.Ps[i], v = P ? zoneVal(P, k, date) : null; if(v == null) return; if(v < 0){ past++; return; }
+    n++; const c = zoneCol(v);
+    L.rectangle([[q.la0, q.lo0], [q.la0 + g.ls, q.lo0 + g.step]], {pane: 'zone', color: c, weight: 1, opacity: .55, fillColor: c, fillOpacity: .36}).on('click', () => openPoint(q.lat, q.lon)).addTo(G.zone);
+    L.marker([q.lat, q.lon], {pane: 'zone', interactive: false, keyboard: false, icon: L.divIcon({className: 'zlab', iconSize: [28, 18], html: String(v)})}).addTo(G.zone); });
+  const km = Math.round(g.step * 111 * Math.cos(map.getCenter().lat * Math.PI / 180));
+  zoneBar(n ? dayLabel(date) + ' · cases d\u2019environ ' + (km < 10 ? (g.step * 111 * Math.cos(map.getCenter().lat * Math.PI / 180)).toFixed(0) : km) + ' km · touchez une case pour ses prévisions' : past ? 'Journée terminée : passez au jour suivant avec la flèche.' : 'Ce jour dépasse l\u2019échéance du modèle choisi.');
+}
+function setZones(on){
+  ZN.on = on; $('#btnWhere').setAttribute('aria-pressed', on); $('#zbar').classList.toggle('hide', !on); renderLegend();
+  if(on){ closeSheet(); closeMenu(); favList(false); loadZones(); } else { ZN.seq++; ZN.Ps = null; if(G.zone) G.zone.clearLayers(); }
+}
+$('#btnWhere').addEventListener('click', () => setZones(!ZN.on));
+$('#zSport').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setSport(b.dataset.k); });
+$('#zBoard').addEventListener('click', openBoard);
 $('#ptSport').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setSport(b.dataset.k); });
 $('#boardClose').addEventListener('click', closeBoard);
 $('#boardSport').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.sport = b.dataset.k; store.set('mm_sport', S.sport);
-  document.querySelectorAll('#boardSport button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBoard(); });
+  document.querySelectorAll('#boardSport button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBoard(); if(ZN.on){ renderLegend(); drawZones(); } });
 $('#boardSrc').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; BD.src = b.dataset.src; store.set('mm_boardsrc', BD.src); openBoard(); });
 $('#boardT').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.day){ BD.day = b.dataset.day; renderBoard(); return; }
