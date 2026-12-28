@@ -25,7 +25,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 | Élément | Contenu |
 |---|---|
 | Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en bas à droite, au-dessus du bandeau horaire : menu (couches) et « Ma position » |
-| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Balises, Sites, Webcams), aide, clés API, zones, diagnostic |
+| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Pentes, Ombres du relief, Balises, Sites, Webcams, Viseur), aide, clés API, zones, diagnostic |
 | Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui ou un appui long sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
 
 Un appui simple sur la carte : altitude de la mer de nuages si la couche est affichée ; le zoom au double appui de Leaflet est désactivé. Couche BERA : massifs colorés selon le risque maximal (`loadBeraMap`, `drawBeraMap`), avec la clé Météo-France.
@@ -41,6 +41,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Thème : `applyTheme` (attribut `data-theme` sur `<html>`, posé avant l'affichage par un petit script dans l'en-tête)
 - Vent en altitude sur la carte : choix `alt`, variables `ALTV` chargées à la demande et rangées dans `gridCache`
 - Viseur central : `aimLoad`, `aimShow` (un appel léger par déplacement, cache `aimCache`)
+- Relief calculé dans le navigateur (tuiles terrarium, tuile et huit voisines : `demTile`, `demMosaic`) : pentes `paintSlope` (zoom ≥ 11), ombres portées `paintShade` et `shaded` (zoom ≥ 9, retracées au changement d'heure), position du soleil `sunPos` (contrôlée contre les heures de lever et coucher d'Open-Meteo), ensoleillement direct du point `sunSpans`
 - Lever et coucher du soleil : `sunNote`, `renderSun` (`daily=sunrise,sunset`, nuages bas, moyens et hauts)
 - Favoris : bouton étoile `#btnFavs` à droite de la recherche, `favList`, `favRename`
 - Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`

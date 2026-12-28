@@ -318,6 +318,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <h2 id="winTitle">Meilleurs créneaux</h2>
       <div class="tw"><table id="win"></table></div>
       <div class="tw" style="margin-top:10px"><table id="sunT"></table></div>
+      <p class="muted" id="sunDirect" style="margin:8px 0 0"></p>
       <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
     </div>
   </section>
@@ -424,6 +425,8 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <div class="opts" id="optLay">
           <label><input type="checkbox" name="lay" value="sea"> Mer de nuages</label>
           <label><input type="checkbox" name="lay" value="bera"> BERA (risque d'avalanche par massif)</label>
+          <label><input type="checkbox" name="lay" value="slope"> Pentes de 30° et plus</label>
+          <label><input type="checkbox" name="lay" value="shade"> Ombres du relief à l'heure choisie</label>
           <label><input type="checkbox" name="lay" value="bal"> Balises de vent</label>
           <label><input type="checkbox" name="lay" value="sites"> Sites de parapente</label>
           <label><input type="checkbox" name="lay" value="cam"> Webcams</label>
@@ -432,7 +435,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <div class="card">
     <details id="helpBox">
       <summary>Aide, légende et réglages · v19</summary>
-      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Le bouton « Où ki fé bo ? » classe vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » classe vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
@@ -889,8 +892,12 @@ function sunNote(P, iso){
   if(lo >= 40) return ['--warn', 'horizon encombré'];
   return ['--warn', 'ciel pur, peu de couleurs'];
 }
+let sunSeq = 0;
 function renderSun(){
-  const P = S.P, t = $('#sunT'); if(!P || !P.sun){ t.innerHTML = ''; return; }
+  const P = S.P, t = $('#sunT'); $('#sunDirect').textContent = ''; if(!P || !P.sun){ t.innerHTML = ''; return; }
+  const dsel = P.time[S.sel].slice(0, 10), place = S.place, seq = ++sunSeq, f = mn => Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0');
+  sunSpans(place.lat, place.lon, dsel, P.off).then(sp => { if(seq !== sunSeq || !sp) return;
+    $('#sunDirect').textContent = 'Soleil direct au point le ' + dayLabel(dsel) + ', d\'après le relief seul (ciel supposé dégagé) : ' + (sp.length ? sp.map(a => f(a[0]) + ' à ' + f(a[1])).join(', puis ') : 'aucun, le point reste à l\'ombre') + '.'; }).catch(() => {});
   const hm2 = iso => (+iso.slice(11, 13)) + ' h ' + iso.slice(14, 16), cell = iso => { const n = iso && sunNote(P, iso); return '<td>' + (iso ? hm2(iso) : '—') + (n ? `<br><span class="dot" style="background:var(${n[0]})"></span>${n[1]}` : '') + '</td>'; };
   t.innerHTML = '<tr><th></th><th>Lever du soleil</th><th>Coucher du soleil</th></tr>' + P.days.map(d => { const k = P.sun.time.indexOf(d.d); return k < 0 ? '' : `<tr><td>${dayLabel(d.d)}</td>${cell(P.sun.sunrise[k])}${cell(P.sun.sunset[k])}</tr>`; }).join('');
 }
@@ -1154,7 +1161,7 @@ function renderCompare(){
 let mapParam = store.get('mm_param', 'wx'), altLv = store.get('mm_altlv', 800);
 const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa', 'wind_direction_800hPa', 'wind_speed_700hPa', 'wind_direction_700hPa', 'boundary_layer_height'];
 let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
-const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false}, store.get('mm_layers', {}));
+const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, shade: false}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
 const info = {};
@@ -1209,6 +1216,7 @@ function inView(lat, lon){ return map.getBounds().contains([lat, lon]); }
 function setTimes(times, off){
   if(mapTimes && mapTimes.length >= times.length) return;
   const first = !mapTimes; mapTimes = times;
+  mapOff = off || 0;
   if(first){ const nowS = new Date(Date.now() + (off || 0)*1000).toISOString().slice(0,13); mapT = Math.max(0, times.findIndex(t => t.slice(0,13) === nowS)); }
   renderTime();
 }
@@ -1240,7 +1248,7 @@ function play(on){
     playT = setInterval(() => mapT >= mapTimes.length - 1 ? play(false) : setMapT(mapT + 1), 700); }
   const b = $('#playBtn'); b.innerHTML = playT ? PAUSE_I : PLAY_I; b.setAttribute('aria-pressed', !!playT); b.title = playT ? 'Arrêter le défilement' : 'Faire défiler les heures';
 }
-let tRaf = 0;
+let tRaf = 0, mapOff = 3600;
 /* même heure sur la carte et dans le panneau du point */
 function syncSel(){
   if(!S.P || !mapTimes) return false;
@@ -1251,6 +1259,86 @@ function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
   if(syncSel() && sheetOpen()) renderDetail();
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); drawSea(); if(LAY.aim) aimShow(); });
+  if(LAY.shade){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
+}
+/* ---------- relief : pentes et ombres portées, calculées dans le navigateur à partir des tuiles d'altitude ---------- */
+const SLOPE_C = [[30, '#f5e663', '30 à 35°'], [35, '#f29a2e', '35 à 40°'], [40, '#e0312a', '40 à 45°'], [45, '#b05ad4', '45° et plus']];
+const demP = new Map();
+function demTile(z, x, y){
+  const n = 1 << z; if(y < 0 || y >= n) return Promise.resolve(null); x = ((x % n) + n) % n;
+  const key = z + '/' + x + '/' + y; if(demP.has(key)) return demP.get(key);
+  const pr = new Promise(res => { const img = new Image(); img.crossOrigin = 'anonymous'; let tried = 0;
+    img.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, 256, 256);
+      const d = g.getImageData(0, 0, 256, 256).data, el = new Float32Array(65536); for(let i = 0; i < 65536; i++) el[i] = d[i*4] * 256 + d[i*4+1] + d[i*4+2] / 256 - 32768; res(el); }catch(e){ res(null); } };
+    img.onerror = () => { if(tried++){ demP.delete(key); res(null); return; } img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`; };
+    img.src = `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${z}/${x}/${y}.png`; });
+  demP.set(key, pr); if(demP.size > 150) demP.delete(demP.keys().next().value); return pr;
+}
+/* la tuile et ses huit voisines réunies (768 × 768) : pentes sans couture, ombres venues des montagnes voisines */
+async function demMosaic(z, x, y){
+  const t = await Promise.all([-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx => demTile(z, x + dx, y + dy)))); if(!t[4]) return null;
+  const m = new Float32Array(768 * 768).fill(-1e4);
+  t.forEach((el, k) => { if(!el) return; const ox = (k % 3) * 256, oy = Math.floor(k / 3) * 256; for(let r = 0; r < 256; r++) m.set(el.subarray(r * 256, r * 256 + 256), (oy + r) * 768 + ox); });
+  return m;
+}
+const tileLL = (z, x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (1 << z)))) * 180 / Math.PI, x / (1 << z) * 360 - 180];
+const tileRes = (z, lat) => 40075016.686 * Math.cos(lat * Math.PI / 180) / (1 << z) / 256;
+/* position du soleil (formules astronomiques usuelles) : hauteur et azimut compté depuis le nord, en radians */
+function sunPos(ms, lat, lon){
+  const r = Math.PI / 180, d = ms / 864e5 - .5 + 2440588 - 2451545, M = r * (357.5291 + .98560028 * d), C = r * (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) + .0003 * Math.sin(3 * M)),
+    Ls = M + C + r * 102.9372 + Math.PI, e = r * 23.4397, dec = Math.asin(Math.sin(Ls) * Math.sin(e)), ra = Math.atan2(Math.sin(Ls) * Math.cos(e), Math.cos(Ls)), H = r * (280.16 + 360.9856235 * d) + r * lon - ra, ph = r * lat;
+  return {alt: Math.asin(Math.sin(ph) * Math.sin(dec) + Math.cos(ph) * Math.cos(dec) * Math.cos(H)), az: Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(ph) - Math.tan(dec) * Math.cos(ph)) + Math.PI};
+}
+const mapMs = () => mapTimes ? Date.parse(mapTimes[mapT] + ':00Z') - mapOff * 1000 : Date.now();
+/* le pixel (px, py) de la mosaïque est-il à l'ombre ? rayon lancé vers le soleil, relief seul */
+function shaded(m, px, py, res, sun, hmax){
+  const dx = Math.sin(sun.az) * 1.5, dy = -Math.cos(sun.az) * 1.5, rise = 1.5 * res * Math.tan(sun.alt); let x = px, y = py, h = m[py * 768 + px] + 4;
+  for(let k = 0; k < 340; k++){ x += dx; y += dy; h += rise; if(h > hmax || x < 0 || y < 0 || x >= 767 || y >= 767) return false; if(m[Math.round(y) * 768 + Math.round(x)] > h) return true; }
+  return false;
+}
+function paintSlope(cv, m, c){
+  const g = cv.getContext('2d'), im = g.createImageData(256, 256), d = im.data, res = tileRes(c.z, tileLL(c.z, c.x + .5, c.y + .5)[0]) * 2;
+  const rgb = SLOPE_C.map(a => [parseInt(a[1].slice(1, 3), 16), parseInt(a[1].slice(3, 5), 16), parseInt(a[1].slice(5, 7), 16)]);
+  for(let y = 0; y < 256; y++) for(let x = 0; x < 256; x++){
+    const i = (y + 256) * 768 + x + 256, gx = (m[i + 1] - m[i - 1]) / res, gy = (m[i + 768] - m[i - 768]) / res, sl = Math.atan(Math.sqrt(gx * gx + gy * gy)) * 57.29578;
+    if(sl < 30 || m[i] < -500) continue; const q = rgb[sl >= 45 ? 3 : sl >= 40 ? 2 : sl >= 35 ? 1 : 0], o = (y * 256 + x) * 4; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 150;
+  }
+  g.putImageData(im, 0, 0);
+}
+function paintShade(cv, m, c){
+  const g = cv.getContext('2d'), ll = tileLL(c.z, c.x + .5, c.y + .5), sun = sunPos(mapMs(), ll[0], ll[1]); g.clearRect(0, 0, 256, 256);
+  if(sun.alt <= 0){ g.fillStyle = 'rgba(20,30,70,.45)'; g.fillRect(0, 0, 256, 256); return; }
+  const im = g.createImageData(256, 256), d = im.data, res = tileRes(c.z, ll[0]); let hmax = -1e4; for(let i = 0; i < m.length; i++) if(m[i] > hmax) hmax = m[i];
+  for(let y = 0; y < 256; y++) for(let x = 0; x < 256; x++){ if(!shaded(m, x + 256, y + 256, res, sun, hmax)) continue; const o = (y * 256 + x) * 4; d[o] = 20; d[o + 1] = 30; d[o + 2] = 70; d[o + 3] = 115; }
+  g.putImageData(im, 0, 0);
+}
+const ReliefTiles = L.GridLayer.extend({createTile(coords, done){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  demMosaic(coords.z, coords.x, coords.y).then(m => { if(m) (this.options.mode === 'slope' ? paintSlope : paintShade)(cv, m, coords); else setInfo(this.options.mode, 'Relief inaccessible : ' + (this.options.mode === 'slope' ? 'pentes' : 'ombres') + ' non tracées.'); done(null, cv); })
+    .catch(e => done(e, cv));
+  return cv;
+}});
+let slopeL = null, shadeL = null, shadeT = 0, shadeAt = -1;
+function loadRelief(){
+  if(!map) return;
+  if(LAY.slope){ if(!slopeL) slopeL = new ReliefTiles({mode: 'slope', minZoom: 11, maxNativeZoom: 13, opacity: .75, zIndex: 340, attribution: 'Relief : Mapzen / AWS Terrain Tiles'});
+    if(!map.hasLayer(slopeL)) slopeL.addTo(map); setInfo('slope', map.getZoom() < 11 ? 'Pentes : zoomez pour les afficher.' : ''); }
+  else if(slopeL && map.hasLayer(slopeL)) map.removeLayer(slopeL);
+  if(LAY.shade){ if(!shadeL) shadeL = new ReliefTiles({mode: 'shade', minZoom: 9, maxNativeZoom: 11, opacity: 1, zIndex: 345, attribution: 'Relief : Mapzen / AWS Terrain Tiles'});
+    if(!map.hasLayer(shadeL)){ shadeL.addTo(map); shadeAt = mapT; } else if(shadeAt !== mapT){ shadeAt = mapT; shadeL.redraw(); }
+    const c = map.getCenter(), sun = sunPos(mapMs(), c.lat, c.lng);
+    setInfo('shade', map.getZoom() < 9 ? 'Ombres : zoomez pour les afficher.' : sun.alt <= 0 ? 'Ombres : il fait nuit à l\'heure choisie.' : 'Ombres du relief : soleil à ' + r0(sun.alt * 57.29578) + '° au-dessus de l\'horizon, vers le ' + cardinal((sun.az * 57.29578 + 360) % 360) + '.'); }
+  else if(shadeL && map.hasLayer(shadeL)) map.removeLayer(shadeL);
+}
+/* ensoleillement direct d'un point au fil d'une journée (relief seul, pas de 10 minutes) : intervalles [début, fin] en minutes locales */
+async function sunSpans(lat, lon, dateIso, off){
+  const z = 11, n = 1 << z, fx = (lon + 180) / 360 * n, fy = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n, tx = Math.floor(fx), ty = Math.floor(fy);
+  const m = await demMosaic(z, tx, ty); if(!m) return null;
+  const px = 256 + Math.floor((fx - tx) * 256), py = 256 + Math.floor((fy - ty) * 256), res = tileRes(z, lat); let hmax = -1e4; for(let i = 0; i < m.length; i++) if(m[i] > hmax) hmax = m[i];
+  const t0 = Date.parse(dateIso + 'T00:00:00Z') - off * 1000, out = []; let cur = null;
+  for(let mn = 0; mn <= 1440; mn += 10){ const sun = sunPos(t0 + mn * 6e4, lat, lon), lit = mn < 1440 && sun.alt > 0 && !shaded(m, px, py, res, sun, hmax);
+    if(lit){ if(!cur) cur = [mn, mn]; cur[1] = mn + 10; } else if(cur){ out.push(cur); cur = null; } }
+  return out;
 }
 /* légende des couches affichées, en haut à droite de la carte */
 function renderLegend(){
@@ -1261,6 +1349,8 @@ function renderLegend(){
   if(LAY.wx && mapParam === 'snow') out.push('<b>Neige fraîche prévue, cm</b>cumul des 72 h avant l\'heure choisie ; dessous, isotherme 0 °C');
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join(''));
   if(LAY.sea) out.push('<b>Mer de nuages</b>' + sw('rgba(255,255,255,.9)', 'voile blanc : vallées sous les nuages'));
+  if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join(''));
+  if(LAY.shade) out.push('<b>Ombres du relief</b>' + sw('rgba(20,30,70,.55)', 'à l\'ombre à l\'heure choisie, par ciel dégagé'));
   if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
   const el = $('#legend'), min = store.get('mm_legend', true) === false; el.classList.toggle('min', min && out.length > 0);
   el.title = 'Toucher pour ' + (min ? 'déplier' : 'replier') + ' la légende'; el.setAttribute('aria-expanded', !min);
@@ -1294,6 +1384,7 @@ function refreshLayers(){
   LAY.bal ? loadBal() : G.bal.clearLayers();
   LAY.cam ? loadCam() : G.cam.clearLayers();
   LAY.sites ? loadSites() : G.sites.clearLayers();
+  loadRelief();
   setInfo('', '');
 }
 
@@ -1791,10 +1882,10 @@ function openMenu(){
 }
 function closeMenu(){ $('#menu').classList.add('hide'); }
 /* préréglages : ce qu'on regarde d'abord pour chaque sport */
-const PRESETS = {trail: {wx: 'wx', lay: []}, alpi: {wx: 'wx', lay: ['sea']}, ski: {wx: 'snow', lay: ['bera']}, vol: {wx: 'wind', lay: ['bal', 'sites']}};
-const presetOn = k => { const q = PRESETS[k]; return LAY.wx && mapParam === q.wx && ['sea', 'bera', 'bal', 'sites', 'cam'].every(l => !!LAY[l] === q.lay.includes(l)); };
+const PRESETS = {trail: {wx: 'wx', lay: []}, alpi: {wx: 'wx', lay: ['sea']}, ski: {wx: 'snow', lay: ['bera', 'slope']}, vol: {wx: 'wind', lay: ['bal', 'sites']}};
+const presetOn = k => { const q = PRESETS[k]; return LAY.wx && mapParam === q.wx && ['sea', 'bera', 'bal', 'sites', 'cam', 'slope', 'shade'].every(l => !!LAY[l] === q.lay.includes(l)); };
 function setPreset(k){
-  const q = PRESETS[k]; LAY.wx = true; mapParam = q.wx; ['sea', 'bera', 'bal', 'sites', 'cam'].forEach(l => LAY[l] = q.lay.includes(l));
+  const q = PRESETS[k]; LAY.wx = true; mapParam = q.wx; ['sea', 'bera', 'bal', 'sites', 'cam', 'slope', 'shade'].forEach(l => LAY[l] = q.lay.includes(l));
   store.set('mm_layers', LAY); store.set('mm_param', mapParam); S.sport = k; store.set('mm_sport', k); syncMenu(); refreshLayers();
 }
 function syncMenu(){

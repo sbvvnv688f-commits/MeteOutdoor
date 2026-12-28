@@ -18,9 +18,11 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 14 | Pictogrammes de nuit (lune) sur la carte, dans le détail et le météogramme | v14 |
 | 13 | Barre de chargement libellée (source, avancement) et état des sources dans le menu | v15 |
 | 21 | Vent en altitude sur la carte (vers 1 500, 2 000 ou 3 000 m) et plafond approximatif des thermiques (sommet de la couche brassée) | v19 |
+| 23 | Couche des pentes (30, 35, 40, 45°) calculée à partir du relief ; l'option orientations et altitudes du BERA reste à décider | v19 |
 | 24 | Neige fraîche prévue sur 72 h et isotherme 0 °C sur la carte (regel et heure de dégel restent à faire) | v18 |
 | 11 | Navigation dans le temps : frise des jours avec pictogrammes, lecture animée, balayage pour changer de jour | v15 |
 | 15 | Légende des couches affichées, repliable | v15 |
+| 28 | Ombres du relief à l'heure choisie sur la carte, et plages de soleil direct au point dans le volet | v19 |
 | 33 | Lever et coucher du soleil : heure et appréciation du ciel, dans le volet du point | v19 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
@@ -43,9 +45,8 @@ Demande du 28/12, faite en v19 : choix du thème (automatique, clair, sombre) da
 
 **Contenu**
 
-- 23. Ski : couche des pentes (30°, 35°, 40°, 45°). Option orientations et altitudes du BERA : à décider.
+- 23 (suite). Surligner les pentes dans les orientations et altitudes citées par le BERA : à décider par l'utilisateur.
 - 27. Orages et pluie imminente : radar, foudre (nouvelles sources).
-- 28. Ombres du relief à l'heure choisie.
 - 29. Vérité terrain : image satellite récente, webcam la plus proche (nouvelle source).
 
 **Au-delà**
