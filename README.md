@@ -1,6 +1,6 @@
-# MeteOutdoor : Météo Montagne
+# OÙKIFÉBO
 
-Application web de météo pour la montagne (trail, randonnée, alpinisme, escalade, ski de randonnée, parapente), centrée sur une carte et sur les modèles français AROME et ARPEGE.
+OÙKIFÉBO (anciennement Météo Montagne) est une application web de météo pour la montagne (trail, randonnée, alpinisme, escalade, ski de randonnée, parapente), centrée sur une carte et sur les modèles français AROME et ARPEGE.
 
 **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/
 
