@@ -36,6 +36,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Panneau et menu : `openPoint`, `openSheet`, `setPane`, `openMenu`, `syncMenu`
 - Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`
 - Légende des couches : `renderLegend`
+- Temps : `renderTime`, `renderDays` (frise des jours, temps de 13 h à la ville affichée la plus proche du centre), `play` (défilement des heures), balayage du bandeau pour changer de jour
 - Prévisions : `loadWx`, `drawWx`, `wxHtml`
 - Mer de nuages : `loadSea`, `seaLayer`, `drawSea`, `summitNear`, `seaAt`, `paintSea`, `seaDiag`
 - Autres couches : `loadBal`, `loadCam`, `loadSites`

@@ -90,6 +90,12 @@ body.carte main > p{margin:10px 12px}
 .tbar b{flex:1;text-align:center;font-size:15px}
 .nav{width:44px;height:44px;border:1px solid var(--axis);border-radius:8px;background:none;font-size:20px;line-height:1;cursor:pointer}
 .nav:disabled{opacity:.3;cursor:default}
+.nav svg{display:block;margin:auto}
+.tbar{touch-action:pan-y}
+.days{display:flex;gap:4px;margin-top:6px;touch-action:pan-y}
+.days:empty{display:none}
+.days button{flex:1;min-width:0;min-height:44px;border:1px solid var(--grid);background:none;border-radius:8px;padding:2px 0;font-size:11px;line-height:1.25;cursor:pointer;color:var(--ink2);white-space:nowrap;overflow:hidden}
+.days button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
 #mapHour{width:100%;margin:6px 0 0;accent-color:var(--accent)}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2)}
 #layInfo,#seaInfo{margin:4px 0 0;font-size:11.5px;line-height:1.3;color:var(--ink2)}
@@ -187,8 +193,10 @@ section{animation:pop .2s ease-out}
       <div class="tbar">
         <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
         <b id="mapTime">—</b>
+        <button class="nav" id="playBtn" aria-label="Faire défiler les heures" aria-pressed="false"></button>
         <button class="nav" id="dayNext" aria-label="Jour suivant">›</button>
       </div>
+      <div class="days" id="days"></div>
       <input id="mapHour" type="range" min="0" max="23" value="0" aria-label="Heure">
       <div class="ticks"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
       <p id="layInfo"></p>
@@ -328,7 +336,7 @@ section{animation:pop .2s ease-out}
     <div class="card">
     <details id="helpBox">
       <summary>Aide, légende et réglages · v15</summary>
-      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
@@ -1066,6 +1074,27 @@ function renderTime(){
   $('#mapHour').max = Math.min(23, mapTimes.length - 1 - d * 24); $('#mapHour').value = mapT % 24;
   $('#mapTime').textContent = new Date(mapTimes[mapT].slice(0,10) + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'}) + ' · ' + (mapT % 24) + ' h';
   $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
+  const ch = $('#days').children; if(ch.length !== nd) renderDays(); else for(let k = 0; k < nd; k++) ch[k].setAttribute('aria-pressed', k === d);
+}
+/* frise des jours : un bouton par jour, avec le temps de 13 h à la ville affichée la plus proche du centre de la carte */
+function renderDays(){
+  if(!mapTimes || !map) return;
+  const nd = Math.ceil(mapTimes.length / 24), d0 = Math.floor(mapT / 24), c = map.getCenter();
+  let ref = null, best = Infinity;
+  wxM.forEach(o => { const ll = o.m.getLatLng(), k = (ll.lat - c.lat) ** 2 + ((ll.lng - c.lng) * .7) ** 2; if(k < best){ best = k; ref = o; } });
+  $('#days').innerHTML = Array.from({length: nd}, (_, d) => {
+    const i = Math.min(d * 24 + 13, mapTimes.length - 1), dt = new Date(mapTimes[d * 24].slice(0, 10) + 'T12:00'), wc = ref && ref.h.weather_code[i];
+    return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}</button>`; }).join('');
+  $('#days').title = ref ? 'Temps à 13 h à ' + ref.m.options.title : '';
+}
+/* lecture animée des heures */
+const PLAY_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>', PAUSE_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>';
+let playT = 0;
+function play(on){
+  clearInterval(playT); playT = 0;
+  if(on && mapTimes){ if(mapT >= mapTimes.length - 1) setMapT(Math.floor(mapT / 24) * 24);
+    playT = setInterval(() => mapT >= mapTimes.length - 1 ? play(false) : setMapT(mapT + 1), 700); }
+  const b = $('#playBtn'); b.innerHTML = playT ? PAUSE_I : PLAY_I; b.setAttribute('aria-pressed', !!playT); b.title = playT ? 'Arrêter le défilement' : 'Faire défiler les heures';
 }
 let tRaf = 0;
 /* même heure sur la carte et dans le panneau du point */
@@ -1151,6 +1180,7 @@ function drawWx(rebuild){
     const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : [64, 46], html: wxHtml(h, mapParam)}), title: p.name}).on('click', () => openPoint(p.lat, p.lon, p.name, p.elev)).addTo(G.wx);
     wxM.push({m, h});
   });
+  renderDays();
 }
 
 /* ---------- couche mer de nuages ---------- */
@@ -1559,9 +1589,19 @@ $('#massif').innerHTML = '<option value="auto">Massif du point (auto)</option>' 
 $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
 $('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif); refreshBera(); });
 $('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); if(S.P) refreshBera(); if(LAY.bera && map) loadBeraMap(); });
-$('#mapHour').addEventListener('input', e => setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)));
-$('#dayPrev').addEventListener('click', () => setMapT(mapT - 24));
-$('#dayNext').addEventListener('click', () => setMapT(mapT + 24));
+$('#mapHour').addEventListener('input', e => { play(false); setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)); });
+$('#dayPrev').addEventListener('click', () => { play(false); setMapT(mapT - 24); });
+$('#dayNext').addEventListener('click', () => { play(false); setMapT(mapT + 24); });
+$('#playBtn').addEventListener('click', () => play(!playT)); play(false);
+$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !mapTimes) return; play(false); setMapT(Math.min(+b.dataset.d * 24 + mapT % 24, mapTimes.length - 1)); });
+/* balayage horizontal du bandeau (titre ou frise) : jour suivant ou précédent */
+let swX = null;
+['.tbar', '#days'].forEach(q => { const el = $(q);
+  el.addEventListener('pointerdown', e => { swX = e.clientX; });
+  el.addEventListener('pointerup', e => { if(swX == null) return; const dx = e.clientX - swX; swX = null;
+    if(Math.abs(dx) > 45 && mapTimes){ play(false); el._sw = Date.now(); setMapT(clamp(mapT - Math.sign(dx) * 24, mapT % 24, mapTimes.length - 1)); } });
+  el.addEventListener('click', e => { if(Date.now() - (el._sw || 0) < 350){ e.stopPropagation(); e.preventDefault(); } }, true);
+});
 $('#diagBtn').addEventListener('click', () => { const t = $('#diag'); t.value = seaDiag(); t.classList.remove('hide'); $('#diagCopy').classList.remove('hide'); });
 $('#diagCopy').addEventListener('click', () => { const t = $('#diag'); t.select(); try{ navigator.clipboard.writeText(t.value).then(() => { $('#diagCopy').textContent = 'Copié'; }, () => document.execCommand('copy')); }catch(e){ document.execCommand('copy'); } });
 $('#region').innerHTML = '<option value="">Aller à…</option>' + Object.keys(REGIONS).map(r => `<option>${r}</option>`).join('');
