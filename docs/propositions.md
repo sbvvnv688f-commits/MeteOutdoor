@@ -12,6 +12,8 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 12 | Correctifs iPhone : recherche en 16 px, flèches de 44 px, boutons de carte près du pouce | v14 |
 | 14 | Pictogrammes de nuit (lune) sur la carte, dans le détail et le météogramme | v14 |
 
+Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14.
+
 ## À faire
 
 **Répondre à « où ki fé bo ? »**

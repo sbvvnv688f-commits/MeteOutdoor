@@ -32,7 +32,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 
 **Fonctions principales**
 
-- Carte : `initMap`, `setBase`, `lattice` (grille de points selon le zoom), `setMapT`, `refreshLayers`
+- Carte : `initMap`, `setBase`, `wxPoints` (pictogrammes météo : favoris puis villes de `VILLES`, sans chevauchement, jamais de quadrillage), `lattice` (grille de la mer de nuages), `setMapT`, `refreshLayers`
 - Panneau et menu : `openPoint`, `openSheet`, `setPane`, `openMenu`, `syncMenu`
 - Prévisions : `loadWx`, `drawWx`, `wxHtml`
 - Mer de nuages : `loadSea`, `seaLayer`, `drawSea`, `summitNear`, `seaAt`, `paintSea`, `seaDiag`
@@ -47,6 +47,7 @@ Le code a été écrit sans accès à ces API et testé avec des réponses simul
 | Source | Usage | À vérifier |
 |---|---|---|
 | `api.open-meteo.com/v1/forecast` | Prévisions, profils verticaux | Identifiants de modèles, variables nulles, quota gratuit |
+| `geo.api.gouv.fr/communes` | Liste `VILLES` (15 communes les plus peuplées par département, position des mairies), relevée une fois le 28/12/2026 et figée dans le code : aucun appel depuis l'appli | Rien (réponse réelle constatée) |
 | `geocoding-api.open-meteo.com` | Recherche de lieux | Fonctionnement réel |
 | `elevation-tiles-prod` (AWS, format terrarium) | Relief de la mer de nuages | CORS sur les deux adresses utilisées |
 | `public-api.meteofrance.fr/public/DPBRA/v1` | BERA | En-tête `apikey`, CORS, structure XML |
