@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v23 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v24 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -77,7 +77,7 @@ Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pi
 | `elevation-tiles-prod` (AWS, format terrarium) | Relief de la mer de nuages | CORS sur les deux adresses utilisées |
 | `public-api.meteofrance.fr/public/DPBRA/v1` | BERA | En-tête `apikey`, CORS, structure XML |
 | `data.ffvl.fr/json/` : `balises`, `relevesmeteo`, `sites` | Balises et sites | Adresses, CORS, noms des champs, unités |
-| `api.pioupiou.fr/v1/live-with-meta/all` | Balises | CORS, unités |
+| `api.openwindmap.org/v1/live-with-meta/all` | Balises Pioupiou (l'ancienne adresse `api.pioupiou.fr` renvoie une erreur depuis fin décembre 2026 et ferme le 31/01/2027) | Rien : même format, CORS ouvert, 721 stations (appel réel du 29/12) |
 | `overpass-api.de` | Sites, en secours de la FFVL | Étiquettes `free_flying` |
 | `api.windy.com/webcams/api/v3` | Webcams | CORS, durée de vie des images |
 | `api.rainviewer.com/public/weather-maps.json` | Radar de pluie (images passées seulement, pas de prévision) | Rien (réponse réelle, CORS ouvert) ; couverture inégale en montagne |

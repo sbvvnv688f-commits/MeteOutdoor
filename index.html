@@ -516,10 +516,10 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
-      <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
+      <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v23</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v24</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -614,7 +614,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['meteofrance.fr', 'BERA (Météo-France)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['pioupiou.fr', 'Balises (Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['meteofrance.fr', 'BERA (Météo-France)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 let busyAct = [], busyTot = 0, busyDone = 0;
@@ -1802,7 +1802,7 @@ let balData = null, balAt = 0, balMiss = [];
 async function loadBal(){
   if(map.getZoom() < 7){ G.bal.clearLayers(); setInfo('bal', 'Balises : zoomez pour les afficher.'); return; }
   if(!balData || Date.now() - balAt > 3e5){
-    const res = await Promise.allSettled([getJSON('https://data.ffvl.fr/json/balises.json'), getJSON('https://data.ffvl.fr/json/relevesmeteo.json'), getJSON('https://api.pioupiou.fr/v1/live-with-meta/all')]);
+    const res = await Promise.allSettled([getJSON('https://data.ffvl.fr/json/balises.json'), getJSON('https://data.ffvl.fr/json/relevesmeteo.json'), getJSON('https://api.openwindmap.org/v1/live-with-meta/all')]);
     const out = [], miss = [], num = v => v == null || v === '' || isNaN(+v) ? null : +v;
     if(res[0].status === 'fulfilled' && res[1].status === 'fulfilled'){
       const rel = {}; (res[1].value || []).forEach(r => rel[r.idbalise] = r);
@@ -1907,7 +1907,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v23 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v24 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
