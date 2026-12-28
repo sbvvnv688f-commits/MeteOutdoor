@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v14 (affichée dans le menu de la carte, « Aide, légende et réglages · v14 » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v15 sur les branches de travail, v14 en ligne (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -18,7 +18,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`.
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée).
 
 **Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
@@ -34,6 +34,8 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 
 - Carte : `initMap`, `setBase`, `wxPoints` (pictogrammes météo : favoris puis villes de `VILLES`, sans chevauchement, jamais de quadrillage), `lattice` (grille de la mer de nuages), `setMapT`, `refreshLayers`
 - Panneau et menu : `openPoint`, `openSheet`, `setPane`, `openMenu`, `syncMenu`
+- Réseau : `tfetch` (tout appel passe par lui : barre de chargement libellée `busyOn`/`busyOff`, état des sources `srcMark`/`renderSources` affiché dans le menu), `getJSON`
+- Légende des couches : `renderLegend`
 - Prévisions : `loadWx`, `drawWx`, `wxHtml`
 - Mer de nuages : `loadSea`, `seaLayer`, `drawSea`, `summitNear`, `seaAt`, `paintSea`, `seaDiag`
 - Autres couches : `loadBal`, `loadCam`, `loadSites`
@@ -43,6 +45,8 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 ## 3. Sources de données et niveau de confiance
 
 Le code a été écrit sans accès à ces API et testé avec des réponses simulées. Seul le chargement des prévisions sur la carte a été constaté en réel. **Tout le reste est à vérifier** (audit prévu à l'étape 2).
+
+Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pioupiou répond ; `data.ffvl.fr` est injoignable depuis le navigateur (cause non établie : CORS ou adresse) ; Open-Meteo a répondu « Minutely API request limit exceeded » quand la mer de nuages, les prévisions et un profil ont chargé ensemble ; le voile de mer de nuages se dessine bien avec de vraies données.
 
 | Source | Usage | À vérifier |
 |---|---|---|

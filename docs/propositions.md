@@ -11,6 +11,8 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 10 | Appui long sur la carte, en plus du double appui (le viseur central reste à faire) | v14 |
 | 12 | Correctifs iPhone : recherche en 16 px, flèches de 44 px, boutons de carte près du pouce | v14 |
 | 14 | Pictogrammes de nuit (lune) sur la carte, dans le détail et le météogramme | v14 |
+| 13 | Barre de chargement libellée (source, avancement) et état des sources dans le menu | v15 |
+| 15 | Légende des couches affichées, repliable | v15 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14.
 
@@ -28,11 +30,6 @@ Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les vill
 - 9. Préréglages par sport ; choix des sports et de la zone au premier lancement.
 - 10 (suite). Viseur au centre de la carte, valeurs en continu.
 - 11. Navigation dans le temps : lecture animée, balayage pour changer de jour, frise de 7 jours.
-- 13. Barre de progression libellée et état des sources.
-
-**Interface**
-
-- 15. Légende de la couche active sur la carte.
 
 **Contenu**
 

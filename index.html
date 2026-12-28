@@ -117,6 +117,21 @@ body.carte main > p{margin:10px 12px}
 details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 #busy{position:absolute;left:0;right:0;bottom:-3px;height:3px;overflow:hidden;opacity:0;transition:opacity .2s}
 #busy.on{opacity:1}
+#busyTxt{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);color:var(--ink2);border-radius:999px;padding:3px 12px;font-size:11.5px;box-shadow:0 1px 4px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s}
+#busy.on + #busyTxt{opacity:1;transition-delay:.3s}
+#busy i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.35;transition:width .2s}
+.legend{position:absolute;top:10px;right:10px;z-index:500;max-width:62%;background:var(--card);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.35;color:var(--ink2);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.legend{cursor:pointer}
+.legend:empty{display:none}
+.legend.min{padding:4px 10px}
+.legend b{display:block;color:var(--ink);font-weight:600}
+.legend div + div{margin-top:5px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 0;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.legend span{white-space:nowrap;margin-right:7px}
+.srcst{margin:10px 0 0;font-size:12.5px;color:var(--ink2)}
+.srcst div{margin-top:3px}
+.srcst i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--axis)}
+.srcst i.ok{background:#0aac23}.srcst i.ko{background:#dc3c3d}
 #busy::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);border-radius:2px;animation:slide 1s ease-in-out infinite}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 button,.chips button,.ptabs button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
@@ -154,7 +169,8 @@ section{animation:pop .2s ease-out}
       <div id="results" class="results hide"></div>
     </div>
   </div>
-  <div id="busy"></div>
+  <div id="busy"><i></i></div>
+  <div id="busyTxt" role="status" aria-live="polite"></div>
 </header>
 <main>
   <div id="err" class="err hide" role="alert"></div>
@@ -166,6 +182,7 @@ section{animation:pop .2s ease-out}
         <button id="btnMenu" aria-label="Fonds de carte, couches et réglages" title="Fonds, couches et réglages"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
         <button id="btnLocate" aria-label="Aller à ma position" title="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
       </div>
+      <div class="legend" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
       <div class="tbar">
         <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
@@ -310,7 +327,7 @@ section{animation:pop .2s ease-out}
     <div class="card"><h2>Favoris</h2><div class="favs" id="menuFavs"></div></div>
     <div class="card">
     <details id="helpBox">
-      <summary>Aide, légende et réglages · v14</summary>
+      <summary>Aide, légende et réglages · v15</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
@@ -321,6 +338,7 @@ section{animation:pop .2s ease-out}
       <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API Météo-France (BERA)" aria-label="Clé API Météo-France" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
       <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy (webcams)" aria-label="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
       <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
+      <div class="srcst" id="srcState"></div>
       <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
       <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
     </details>
@@ -417,19 +435,35 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short', day:'numeric'});
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
-let busyN = 0;
-function busy(d){ busyN = Math.max(0, busyN + d); $('#busy').classList.toggle('on', busyN > 0); }
+/* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['meteofrance.fr', 'BERA (Météo-France)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['pioupiou.fr', 'Balises (Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)']];
+const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
+const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
+let busyAct = [], busyTot = 0, busyDone = 0;
+function busyShow(){
+  const on = busyAct.length > 0; if(!on) busyTot = busyDone = 0;
+  $('#busy').classList.toggle('on', on); $('#busy i').style.width = on && busyTot > 1 ? (busyDone / busyTot * 100) + '%' : '0';
+  if(on) $('#busyTxt').textContent = 'Chargement' + (busyTot > 1 ? ' ' + Math.min(busyDone + 1, busyTot) + '/' + busyTot : '') + ' · ' + [...new Set(busyAct)].join(', ');
+}
+function busyOn(n){ busyAct.push(n); busyTot++; busyShow(); }
+function busyOff(n){ const k = busyAct.indexOf(n); if(k >= 0) busyAct.splice(k, 1); busyDone++; busyShow(); }
+function srcMark(n, err){ const o = SRC[n] || (SRC[n] = {}); o.t = Date.now(); o.err = err || ''; if(!err) o.ok = o.t; if(!$('#menu').classList.contains('hide')) renderSources(); }
+function renderSources(){
+  $('#srcState').innerHTML = '<b>État des sources</b>' + SRCN.map(a => { const o = SRC[a[1]];
+    return `<div><i class="${!o ? '' : o.err ? 'ko' : 'ok'}"></i>${a[1]} : ${!o ? 'pas encore appelée' : o.err ? 'échec à ' + hm(o.t) + ' (' + esc(o.err) + ')' + (o.ok ? ', dernier succès à ' + hm(o.ok) : '') : 'reçue à ' + hm(o.ok)}</div>`; }).join('');
+}
+/* tout appel réseau passe par ici : il est annoncé dans la barre et consigné dans l'état des sources */
+async function tfetch(url, opt){
+  const n = srcName(url); let r; busyOn(n);
+  try{ r = await fetch(url, opt); }catch(e){ srcMark(n, 'injoignable'); throw e; }finally{ busyOff(n); }
+  srcMark(n, r.ok ? '' : 'erreur ' + r.status); return r;
+}
 async function getJSON(url){
   let r;
-  busy(1);
-  try{ return await getJSON0(url); } finally { busy(-1); }
-}
-async function getJSON0(url){
-  let r;
-  try{ r = await fetch(url); }
-  catch(e){ throw new Error("Appel réseau impossible. Ouvrez ce fichier dans un navigateur (ou hébergez-le, par exemple sur GitHub Pages) avec une connexion active."); }
+  try{ r = await tfetch(url); }
+  catch(e){ throw new Error(srcName(url) + ' : source injoignable (connexion absente, ou appel refusé par le navigateur).'); }
   const j = await r.json().catch(() => ({}));
-  if(!r.ok || j.error) throw new Error(j.reason || ('Erreur API ' + r.status));
+  if(!r.ok || j.error){ const m = j.reason || ('Erreur API ' + r.status); srcMark(srcName(url), m); throw new Error(m); }
   return j;
 }
 function niceStep(range, n){
@@ -746,7 +780,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;
 const beraCache = {};
 async function mfGet(path, json){
   let r;
-  try{ r = await fetch(MF + path, {headers: {apikey: S.mfKey}}); }
+  try{ r = await tfetch(MF + path, {headers: {apikey: S.mfKey}}); }
   catch(e){ throw new Error("L'appel à l'API Météo-France n'a pas abouti : réseau indisponible, ou requête refusée par le navigateur (CORS)."); }
   if(r.status === 401 || r.status === 403) throw new Error('Clé refusée par Météo-France : vérifiez la clé et la souscription à l\'API « Données Publiques BRA ».');
   if(!r.ok) throw new Error('Bulletin indisponible (erreur ' + r.status + '). Hors saison, aucun BERA n\'est publié.');
@@ -1045,8 +1079,22 @@ function setMapT(t){
   if(syncSel() && sheetOpen()) renderDetail();
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); drawSea(); });
 }
+/* légende des couches affichées, en haut à droite de la carte */
+function renderLegend(){
+  const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, out = [];
+  if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
+  if(LAY.wx && mapParam === 'rain') out.push('<b>Précipitations sur l\'heure, mm</b>pluie ou neige selon le pictogramme');
+  if(LAY.bera) out.push('<b>BERA : risque maximal du jour</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join(''));
+  if(LAY.sea) out.push('<b>Mer de nuages</b>' + sw('rgba(255,255,255,.9)', 'voile blanc : vallées sous les nuages'));
+  if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
+  const el = $('#legend'), min = store.get('mm_legend', true) === false; el.classList.toggle('min', min && out.length > 0);
+  el.title = 'Toucher pour ' + (min ? 'déplier' : 'replier') + ' la légende'; el.setAttribute('aria-expanded', !min);
+  el.innerHTML = !out.length ? '' : min ? 'Légende ▾' : out.map(t => '<div>' + t + '</div>').join('');
+}
+$('#legend').addEventListener('click', () => { store.set('mm_legend', store.get('mm_legend', true) === false); renderLegend(); });
 function refreshLayers(){
   if(!map) return;
+  renderLegend();
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
   LAY.bera ? loadBeraMap() : (beraSeq++, G.bera.clearLayers());
   LAY.wx ? loadWx() : G.wx.clearLayers();
@@ -1289,7 +1337,7 @@ async function loadCam(){
   const c = map.getCenter(), rad = clamp(Math.round(c.distanceTo(map.getBounds().getNorthEast()) / 1000), 5, 250);
   try{
     let r;
-    try{ r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${c.lat.toFixed(4)},${c.lng.toFixed(4)},${rad}&limit=50&include=images,location,urls`, {headers: {'x-windy-api-key': S.windyKey}}); }
+    try{ r = await tfetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${c.lat.toFixed(4)},${c.lng.toFixed(4)},${rad}&limit=50&include=images,location,urls`, {headers: {'x-windy-api-key': S.windyKey}}); }
     catch(e){ throw new Error('appel à l\'API Windy impossible (réseau ou restriction de domaine de la clé).'); }
     if(r.status === 401 || r.status === 403) throw new Error('clé Windy refusée.');
     if(!r.ok) throw new Error('erreur ' + r.status + '.');
@@ -1353,7 +1401,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v14 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v15 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -1424,7 +1472,7 @@ async function setPane(t){
   if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
 function openMenu(){
-  closeSheet(); syncMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
+  closeSheet(); syncMenu(); renderSources(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
 }
 function closeMenu(){ $('#menu').classList.add('hide'); }
 function syncMenu(){
@@ -1453,15 +1501,15 @@ $('#menuFavs').addEventListener('click', e => { const b = e.target.closest('butt
 $('#btnLocate').addEventListener('click', () => {
   const btn = $('#btnLocate');
   if(!navigator.geolocation || !window.isSecureContext){ showErr('Localisation indisponible : elle demande une connexion sécurisée (https) et un appareil qui la propose.'); return; }
-  btn.classList.add('on'); busy(1);
+  btn.classList.add('on'); busyOn('Ma position');
   navigator.geolocation.getCurrentPosition(pos => {
-    busy(-1); const ll = [pos.coords.latitude, pos.coords.longitude];
+    busyOff('Ma position'); const ll = [pos.coords.latitude, pos.coords.longitude];
     map.setView(ll, Math.max(map.getZoom(), 12));
     if(!meM){ meM = L.marker(ll, {title: 'Ma position', icon: L.divIcon({className: '', iconSize: [16, 16], html: '<div class="me"></div>'})}).addTo(map);
       meM.on('click', () => { const p = meM.getLatLng(); openPoint(p.lat, p.lng, 'Ma position'); }); }
     else meM.setLatLng(ll);
   }, err => {
-    busy(-1); btn.classList.remove('on');
+    busyOff('Ma position'); btn.classList.remove('on');
     showErr(err.code === 1 ? 'Localisation refusée. Sur iPhone : Réglages › Confidentialité et sécurité › Service de localisation › Sites web Safari, puis autorisez.' : 'Position introuvable pour le moment, réessayez dans un instant.');
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 });
