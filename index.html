@@ -359,6 +359,13 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     </div>
   </div>
     <div class="card">
+      <h2>Coupe verticale</h2>
+      <div class="chips" id="xsMode" role="group" aria-label="Axe de la coupe"><button data-m="we">Ouest → Est</button><button data-m="sn">Sud → Nord</button><button data-m="gpx">Trace GPX…</button></div>
+      <input type="file" id="xsFile" accept=".gpx,application/gpx+xml,text/xml" class="hide" aria-label="Fichier de trace GPX">
+      <canvas id="xs" class="hide" style="width:100%;height:300px;display:block"></canvas>
+      <p class="muted" id="xsNote" style="margin:8px 0 0">Le relief en silhouette, avec les nuages, l'isotherme 0 °C et le vent par altitude à l'heure choisie : sur 24 km autour du point, ou le long d'une trace GPX (lue sur cet appareil, jamais envoyée).</p>
+    </div>
+    <div class="card">
       <div class="bar">
         <h2 style="margin:0;flex:1">Comparaison des modèles</h2>
         <select id="cvar">
@@ -863,7 +870,7 @@ function renderDetail(){
   $('#detail').innerHTML =
     `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
     `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>`;
-  renderNow(); renderSynth();
+  renderNow(); renderSynth(); if(S.pane === 'mod' && XS.data) drawXs();
 }
 function bestWindow(P, k, d){
   let best = null, cur = null;
@@ -1825,7 +1832,67 @@ async function refresh(){
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ showErr(e.message); }
 }
-function setPlace(p){ S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
+function setPlace(p){ if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
+  S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
+
+/* ---------- coupe verticale : relief, nuages, isotherme 0 °C et vent le long d'un axe ou d'une trace GPX ---------- */
+const XS = {mode: null, track: null, data: null, seq: 0};
+const hav = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+async function elevAt(lat, lon){
+  const z = 11, n = 1 << z, fx = (lon + 180) / 360 * n, fy = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n, el = await demTile(z, Math.floor(fx), Math.floor(fy));
+  return el ? el[Math.floor((fy % 1) * 256) * 256 + Math.floor((fx % 1) * 256)] : null;
+}
+function parseGpx(txt){
+  const doc = new DOMParser().parseFromString(txt, 'application/xml'), out = [];
+  doc.querySelectorAll('trkpt, rtept').forEach(n => { const lat = +n.getAttribute('lat'), lon = +n.getAttribute('lon'); if(isFinite(lat) && isFinite(lon)) out.push({lat, lon}); });
+  return out;
+}
+async function loadXs(mode){
+  const p = S.place, N = 80, seq = ++XS.seq, note = $('#xsNote'); XS.mode = mode;
+  document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  let pts = [];
+  if(mode === 'gpx'){ const tr = XS.track; if(!tr || tr.length < 2){ note.textContent = 'Trace illisible : aucun point trouvé dans ce fichier.'; return; }
+    const cum = [0]; for(let i = 1; i < tr.length; i++) cum.push(cum[i - 1] + hav(tr[i - 1], tr[i]));
+    let k = 0; for(let n = 0; n < N; n++){ const d = cum[cum.length - 1] * n / (N - 1); while(k < tr.length - 2 && cum[k + 1] < d) k++; const f = cum[k + 1] > cum[k] ? (d - cum[k]) / (cum[k + 1] - cum[k]) : 0; pts.push({lat: tr[k].lat + (tr[k + 1].lat - tr[k].lat) * f, lon: tr[k].lon + (tr[k + 1].lon - tr[k].lon) * f}); }
+  } else { const half = 12, dLat = half / 111.32, dLon = half / (111.32 * Math.cos(p.lat * Math.PI / 180));
+    for(let n = 0; n < N; n++){ const f = n / (N - 1) * 2 - 1; pts.push(mode === 'we' ? {lat: p.lat, lon: p.lon + f * dLon} : {lat: p.lat + f * dLat, lon: p.lon}); } }
+  note.textContent = 'Chargement de la coupe : relief et 5 profils du modèle…'; $('#xs').classList.add('hide');
+  try{
+    const elev = await Promise.all(pts.map(q => elevAt(q.lat, q.lon))); if(elev.some(v => v == null)) throw new Error('relief inaccessible');
+    const st = [8, 24, 40, 56, 72], Ps = await loadProfiles(st.map(k => ({lat: +pts[k].lat.toFixed(3), lon: +pts[k].lon.toFixed(3)}))); if(seq !== XS.seq) return;
+    const dist = [0]; for(let i = 1; i < N; i++) dist.push(dist[i - 1] + hav(pts[i - 1], pts[i]));
+    XS.data = {mode, pts, elev, dist, st, Ps, name: p.name}; drawXs();
+  }catch(e){ if(seq === XS.seq) note.textContent = 'Coupe indisponible : ' + e.message; }
+}
+function drawXs(){
+  const D = XS.data, cv = $('#xs'); if(!D || !S.P) return; cv.classList.remove('hide');
+  const W = Math.max(260, $('#xsNote').clientWidth), H = 300, ctx = setupCanvas(cv, W, H), L0 = 44, R0 = 8, T0 = 14, B0 = 24, iw = W - L0 - R0, ih = H - T0 - B0;
+  const ink = css('--ink'), ink2 = css('--ink2'), grid = css('--grid'), cloud = css('--cloud'), iso = S.P.time[S.sel].slice(0, 13);
+  const zmin = Math.max(0, Math.floor((Math.min(...D.elev) - 200) / 500) * 500), zmax = Math.max(Math.ceil((Math.max(...D.elev) + 1500) / 500) * 500, zmin + 3000), tot = D.dist[D.dist.length - 1];
+  const X = d => L0 + d / tot * iw, Yz = z => T0 + ih - (clamp(z, zmin, zmax) - zmin) / (zmax - zmin) * ih;
+  ctx.clearRect(0, 0, W, H); ctx.font = '10.5px system-ui,sans-serif'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = grid; ctx.fillStyle = ink2; ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for(let z = Math.ceil(zmin / 1000) * 1000; z <= zmax; z += 1000){ const y = Math.round(Yz(z)) + .5; ctx.beginPath(); ctx.moveTo(L0, y); ctx.lineTo(W - R0, y); ctx.stroke(); ctx.fillText(z + ' m', L0 - 5, y); }
+  const sx = D.st.map(k => X(D.dist[k])), bnd = k => [k ? (sx[k - 1] + sx[k]) / 2 : L0, k < sx.length - 1 ? (sx[k] + sx[k + 1]) / 2 : W - R0], isoPts = [];
+  D.Ps.forEach((P, k) => { const i = P ? P.time.findIndex(t => t.slice(0, 13) === iso) : -1; if(i < 0 || i >= P.n) return; const b = bnd(k);
+    for(const c of P.cols[i]){ if(c.cc < 5 || c.zb >= zmax || c.zt <= zmin) continue; ctx.fillStyle = `rgba(${cloud},${(c.cc / 100 * .85).toFixed(2)})`; ctx.fillRect(b[0], Yz(c.zt), b[1] - b[0] + .5, Yz(c.zb) - Yz(c.zt)); }
+    if(P.iso[i] != null && isFinite(P.iso[i]) && P.iso[i] < zmax) isoPts.push([sx[k], Yz(P.iso[i])]); });
+  /* relief par-dessus : il masque ce qui est sous le sol */
+  ctx.fillStyle = css('--ground'); ctx.beginPath(); ctx.moveTo(L0, T0 + ih); D.elev.forEach((z, i) => ctx.lineTo(X(D.dist[i]), Yz(z))); ctx.lineTo(W - R0, T0 + ih); ctx.closePath(); ctx.fill();
+  if(isoPts.length > 1){ ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath(); isoPts.forEach((q, n) => n ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.lineWidth = 1; }
+  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.lineWidth = 1.3;
+  D.Ps.forEach((P, k) => { const i = P ? P.time.findIndex(t => t.slice(0, 13) === iso) : -1; if(i < 0 || i >= P.n) return; const ground = D.elev[D.st[k]];
+    for(const c of P.cols[i]){ if(![850, 700, 600, 500].includes(c.l) || c.ws == null || c.z < ground + 150 || c.z > zmax - 100) continue; arrow(ctx, sx[k] - 8, Yz(c.z), c.wd, 13); ctx.fillText(Math.round(c.ws), sx[k] + 1, Yz(c.z)); } });
+  ctx.fillStyle = ink2; ctx.textBaseline = 'alphabetic'; const ends = D.mode === 'we' ? ['Ouest', 'Est'] : D.mode === 'sn' ? ['Sud', 'Nord'] : ['Départ', 'Arrivée'];
+  ctx.textAlign = 'left'; ctx.fillText(ends[0], L0, H - 6); ctx.textAlign = 'right'; ctx.fillText(ends[1] + ' · ' + r1(tot) + ' km', W - R0, H - 6);
+  if(D.mode !== 'gpx'){ const x = X(tot / 2); ctx.strokeStyle = ink; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x, T0); ctx.lineTo(x, T0 + ih); ctx.stroke(); ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.fillText(D.name.slice(0, 28), x, H - 6); }
+  const hh = +S.P.time[S.sel].slice(11, 13), missing = D.Ps.every(P => !P || P.time.findIndex(t => t.slice(0, 13) === iso) < 0);
+  $('#xsNote').textContent = (D.mode === 'gpx' ? 'Trace de ' + r1(tot) + ' km' : 'Coupe de ' + r1(tot) + ' km centrée sur le point') + ', le ' + dayLabel(iso.slice(0, 10)) + ' à ' + hh + ' h' + (D.mode === 'gpx' ? ' (toute la trace est montrée à la même heure)' : '') +
+    '. Nuages en gris, isotherme 0 °C en bleu, vent en km/h : cinq profils du modèle répartis le long de l\'axe. ' + (missing ? 'Aucune donnée du modèle à cette échéance.' : 'Relief à maille d\'environ 50 m, exagéré en hauteur.');
+}
+$('#xsMode').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.m === 'gpx'){ $('#xsFile').value = ''; $('#xsFile').click(); } else loadXs(b.dataset.m); });
+$('#xsFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const rd = new FileReader();
+  rd.onload = () => { try{ XS.track = parseGpx(String(rd.result)); }catch(err){ XS.track = null; } loadXs('gpx'); }; rd.onerror = () => { $('#xsNote').textContent = 'Lecture du fichier impossible.'; }; rd.readAsText(f); });
 
 /* ---------- panneau du point (Prévisions, Neige & BERA, Avancé) et menu de la carte ---------- */
 S.pane = 'prev';
@@ -1869,7 +1936,7 @@ async function setPane(t){
   S.pane = t;
   document.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === t));
   ['prev', 'neige', 'mod'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
-  if(t === 'mod'){ try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
+  if(t === 'mod'){ if(XS.data && S.P) drawXs(); try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
   if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
 /* ---------- « Où ki fé bo ? » : les lieux classés par sport et par jour (favoris ou lieux affichés sur la carte) ---------- */
