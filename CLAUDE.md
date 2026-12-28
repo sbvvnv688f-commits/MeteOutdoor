@@ -18,25 +18,27 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`.
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`.
 
-**Quatre onglets**
+**Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
-| Onglet | Contenu |
+| Élément | Contenu |
 |---|---|
-| Carte (accueil) | Carte plein écran, pastilles de couches, curseur 0-23 h, flèches de jour |
-| Point | Conditions, météogramme (nuages par altitude, isotherme 0 °C, vent), créneaux par sport |
-| Modèles | AROME HD, AROME, ARPEGE, ECMWF, ICON, GFS superposés, synthèse par jour |
-| Neige & BERA | Bulletin d'avalanche, cumuls de neige, limite pluie-neige, regel nocturne |
+| Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en haut à droite : menu (couches) et « Ma position » |
+| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Balises, Sites, Webcams), favoris, aide, clés API, zones, diagnostic |
+| Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
+
+Un appui simple sur la carte : altitude de la mer de nuages si la couche est affichée ; le zoom au double appui de Leaflet est désactivé. Couche BERA : massifs colorés selon le risque maximal (`loadBeraMap`, `drawBeraMap`), avec la clé Météo-France.
 
 **Fonctions principales**
 
-- Carte : `initMap`, `lattice` (grille de points selon le zoom), `setMapT`, `refreshLayers`
+- Carte : `initMap`, `setBase`, `lattice` (grille de points selon le zoom), `setMapT`, `refreshLayers`
+- Panneau et menu : `openPoint`, `openSheet`, `setPane`, `openMenu`, `syncMenu`
 - Prévisions : `loadWx`, `drawWx`, `wxHtml`
 - Mer de nuages : `loadSea`, `seaLayer`, `drawSea`, `summitNear`, `seaAt`, `paintSea`, `seaDiag`
 - Autres couches : `loadBal`, `loadCam`, `loadSites`
 - Point : `loadProfile`, `buildProfile`, `score`, `renderMeteo`, `bestWindow`
-- BERA : `findMassif`, `parseBera`, `renderBera`
+- BERA : `getMassifs`, `findMassif`, `getBera`, `parseBera`, `renderBera`, `loadBeraMap`, `drawBeraMap`
 
 ## 3. Sources de données et niveau de confiance
 
@@ -84,7 +86,8 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 - La carte est le cœur de l'application et occupe tout l'espace sous l'en-tête.
 - Interface épurée : textes d'aide et réglages dans le volet replié.
 - Curseur limité à 24 h, changement de jour par les flèches, heure conservée.
-- Couches affichables et masquables : Temps, Vent, Pluie, Mer de nuages, Balises, Sites parapente, Webcams.
+- Couches affichables et masquables depuis le menu de la carte : Temps, Vent, Pluie, Mer de nuages, BERA, Balises, Sites parapente, Webcams.
+- Pas de barre d'onglets : le détail d'un point s'ouvre depuis la carte (pictogramme ou double appui) ; « Avancé » contient la comparaison des modèles.
 - Pictogrammes météo dessinés en SVG (`ICONS`). Aucun émoji météo.
 - Sous la pluie, un sport n'est jamais « favorable » ni « moyen ».
 - Météogramme large, avec échelle des heures en haut et en bas.

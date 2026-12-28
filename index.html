@@ -24,7 +24,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1px solid var(--grid);padding:10px 12px 0}
+header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1px solid var(--grid);padding:10px 12px}
 .top{display:flex;gap:8px;align-items:center;max-width:1100px;margin:0 auto}
 .brand{font-weight:700;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;gap:5px}
 .brand svg{flex:0 0 auto;width:26px;height:26px}
@@ -34,9 +34,8 @@ header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1
 .results{position:absolute;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--axis);border-radius:8px;margin-top:4px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .results button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid var(--grid);background:none;cursor:pointer}
 .results button small{color:var(--ink2)}
-nav{display:flex;gap:2px;max-width:1100px;margin:8px auto 0;overflow-x:auto}
-nav button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+.ptabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
+.ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 8px}
@@ -78,15 +77,10 @@ th{color:var(--ink2);font-weight:500}
 .mleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 #map{height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0}
 body.carte main{padding:0;max-width:none}
-body.carte #err{margin:8px}
 body.carte main > p{margin:10px 12px}
 .mapcard{padding:0;border:0;border-radius:0;margin:0;background:none;position:relative}
-.mapcard details{margin:10px 12px}
-.mapcard .chips{position:absolute;top:8px;left:8px;right:8px;z-index:500;margin:0}
-.mapcard .chips button{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3);border-color:transparent;color:var(--ink)}
-.mapcard .chips button[aria-pressed=true]{background:var(--accent);color:#fff}
 .tpanel{position:absolute;left:8px;right:8px;top:calc(100dvh - var(--hdr, 101px) - var(--tb, 110px));z-index:500;background:var(--card);border-radius:12px;padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));box-shadow:0 2px 10px rgba(0,0,0,.35);max-width:560px;margin:0 auto}
-#map .leaflet-top{top:44px}
+#map .leaflet-top{top:0}
 #map .leaflet-bottom{bottom:var(--tb, 110px)}
 .chips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin-bottom:8px}
 .chips::-webkit-scrollbar{display:none}
@@ -125,16 +119,33 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 #busy.on{opacity:1}
 #busy::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);border-radius:2px;animation:slide 1s ease-in-out infinite}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-button,.chips button,nav button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
+button,.chips button,.ptabs button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
 button:active{transform:scale(.97)}
 .leaflet-marker-icon{animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0}to{opacity:1}}
 section{animation:pop .2s ease-out}
+.err{position:fixed;top:calc(var(--hdr, 57px) + 8px);left:8px;right:8px;z-index:1200;margin:0;max-width:640px;margin-inline:auto;cursor:pointer}
+.mapbtns{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{width:44px;height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mapbtns button.on{color:var(--accent)}
+.sheet{position:fixed;left:0;right:0;top:var(--hdr, 57px);bottom:0;z-index:900;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px calc(16px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:900px){.sheet{left:auto;width:560px;border-left:1px solid var(--grid);box-shadow:-8px 0 24px rgba(0,0,0,.18)}}
+.sheethead{position:sticky;top:0;z-index:2;background:var(--page);display:flex;align-items:center;gap:8px;padding:8px 0;margin-bottom:4px}
+.stitle{margin:0;flex:1;font-size:17px}
+.ptabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.x{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--axis);border-radius:10px;background:var(--card);font-size:24px;line-height:1;cursor:pointer}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;background:var(--page);border-radius:10px;cursor:pointer}
+.opts input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.src{text-align:center;margin:12px 4px}
+.rk{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.me{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,125,224,.35)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="carte">
 <header>
   <div class="top">
     <div class="brand"><svg viewBox="18 16 96 96" aria-hidden="true"><path d="M28 106V22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><polygon points="30,28 53,31.3 53,58.7 30,62" fill="#257de0"/><polygon points="53,31.3 76,34.6 76,55.4 53,58.7" fill="#fff"/><polygon points="76,34.6 100,38 100,52 76,55.4" fill="#257de0"/><polygon points="30,28 100,38 100,52 30,62" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="88" r="10" fill="#f6b400"/><path d="M86 72V66M102 88H108M70 88H64M97.3 76.7L101.5 72.5M74.7 76.7L70.5 72.5" fill="none" stroke="#f6b400" stroke-width="3.5" stroke-linecap="round"/></svg><span class="nm">OÙKI<span>FÉBO</span></span></div>
@@ -144,17 +155,41 @@ section{animation:pop .2s ease-out}
     </div>
   </div>
   <div id="busy"></div>
-  <nav role="tablist">
-    <button data-tab="carte" aria-selected="true">Carte</button>
-    <button data-tab="prev" aria-selected="false">Point</button>
-    <button data-tab="mod" aria-selected="false">Modèles</button>
-    <button data-tab="neige" aria-selected="false">Neige &amp; BERA</button>
-  </nav>
 </header>
 <main>
-  <div id="err" class="err hide"></div>
+  <div id="err" class="err hide" role="alert"></div>
 
-  <div class="card hide" id="placeCard">
+  <section id="tab-carte">
+    <div class="card mapcard">
+      <div id="map"></div>
+      <div class="mapbtns">
+        <button id="btnMenu" aria-label="Fonds de carte, couches et réglages" title="Fonds, couches et réglages"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
+        <button id="btnLocate" aria-label="Aller à ma position" title="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+      </div>
+      <div class="tpanel" id="tpanel">
+      <div class="tbar">
+        <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
+        <b id="mapTime">—</b>
+        <button class="nav" id="dayNext" aria-label="Jour suivant">›</button>
+      </div>
+      <input id="mapHour" type="range" min="0" max="23" value="0" aria-label="Heure">
+      <div class="ticks"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
+      <p id="layInfo"></p>
+      <p id="seaInfo" class="hide"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="sheet" class="sheet hide" role="dialog" aria-label="Prévisions du point">
+    <div class="sheethead">
+      <div class="ptabs" role="tablist">
+        <button data-pane="prev" role="tab" aria-selected="true">Prévisions</button>
+        <button data-pane="neige" role="tab" aria-selected="false">Neige &amp; BERA</button>
+        <button data-pane="mod" role="tab" aria-selected="false">Avancé</button>
+      </div>
+      <button class="x" id="sheetClose" aria-label="Fermer et revenir à la carte">×</button>
+    </div>
+  <div class="card" id="placeCard">
     <div class="place">
       <h1 id="pname">—</h1>
       <label>Altitude <input id="alt" type="number" step="10" inputmode="numeric" placeholder="auto"> m</label>
@@ -203,6 +238,26 @@ section{animation:pop .2s ease-out}
     </div>
   </section>
 
+  <section id="tab-neige" class="hide">
+    <div class="card">
+      <div class="bar">
+        <h2 style="margin:0;flex:1">Bulletin d'estimation du risque d'avalanche (BERA)</h2>
+        <select id="massif" aria-label="Massif"></select>
+      </div>
+      <div id="bera" class="muted">—</div>
+      <p class="muted" id="beraKeyHint">La clé API Météo-France se renseigne dans le menu de la carte (bouton en haut à droite), rubrique « Aide, légende et réglages ».</p>
+    </div>
+    <div class="card">
+      <h2>Cumuls de neige prévus au point</h2>
+      <div class="tiles" id="snowTiles"></div>
+    </div>
+    <div class="card">
+      <h2>Neige, limite pluie-neige et regel nocturne</h2>
+      <div class="tw"><table id="snow"></table></div>
+      <p class="muted">Limite pluie-neige estimée à 300 m sous l'isotherme 0 °C pendant les précipitations. Regel de la nuit suivante (18 h → 8 h) : « bon » si T min ≤ −2 °C avec ciel dégagé (≤ 40 %) ou T min ≤ −5 °C ; « moyen » si T min ≤ 0 °C, ou ≤ 3 °C par nuit claire et peu ventée ; « nul » sinon.</p>
+    </div>
+  </section>
+
   <section id="tab-mod" class="hide">
     <div class="card">
       <div class="bar">
@@ -226,70 +281,52 @@ section{animation:pop .2s ease-out}
       <p class="muted">AROME HD et AROME : 2 jours d'échéance. ARPEGE Europe : 4 jours. ECMWF, ICON, GFS : 7 jours. Un faible écart entre modèles indique une prévision plus fiable.</p>
     </div>
   </section>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  </div>
 
-  <section id="tab-neige" class="hide">
+  <div id="menu" class="sheet hide" role="dialog" aria-label="Fonds de carte, couches et réglages">
+    <div class="sheethead"><h2 class="stitle">Carte</h2><button class="x" id="menuClose" aria-label="Fermer le menu">×</button></div>
+    <div class="card"><h2>Fond de carte</h2>
+        <div class="opts" id="optBase">
+          <label><input type="radio" name="base" value="Topographique"> Topographique</label>
+          <label><input type="radio" name="base" value="Plan"> Plan</label>
+          <label><input type="radio" name="base" value="Satellite"> Satellite</label>
+        </div></div>
+    <div class="card"><h2>Météo sur la carte</h2>
+        <div class="opts" id="optWx">
+          <label><input type="radio" name="wx" value="wx"> Temps (pictogramme et température)</label>
+          <label><input type="radio" name="wx" value="wind"> Vent (moyen / rafales)</label>
+          <label><input type="radio" name="wx" value="rain"> Pluie et neige</label>
+          <label><input type="radio" name="wx" value="off"> Rien</label>
+        </div></div>
+    <div class="card"><h2>À afficher</h2>
+        <div class="opts" id="optLay">
+          <label><input type="checkbox" name="lay" value="sea"> Mer de nuages</label>
+          <label><input type="checkbox" name="lay" value="bera"> BERA (risque d'avalanche par massif)</label>
+          <label><input type="checkbox" name="lay" value="bal"> Balises de vent</label>
+          <label><input type="checkbox" name="lay" value="sites"> Sites de parapente</label>
+          <label><input type="checkbox" name="lay" value="cam"> Webcams</label>
+        </div></div>
+    <div class="card"><h2>Favoris</h2><div class="favs" id="menuFavs"></div></div>
     <div class="card">
-      <div class="bar">
-        <h2 style="margin:0;flex:1">Bulletin d'estimation du risque d'avalanche (BERA)</h2>
-        <select id="massif" aria-label="Massif"></select>
-      </div>
-      <div id="bera" class="muted">—</div>
-      <details id="beraSetup">
-        <summary>Clé API Météo-France</summary>
-        <p class="muted">Le BERA est diffusé par l'API « Données Publiques BRA » de Météo-France, gratuite mais soumise à une clé personnelle : créez un compte sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, souscrivez à cette API puis générez une clé de type « API Key » (pas un jeton OAuth2, limité à une heure). La clé reste enregistrée sur cet appareil uniquement.</p>
-        <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
-      </details>
+    <details id="helpBox">
+      <summary>Aide, légende et réglages · v13</summary>
+      <p class="muted">Touchez un pictogramme météo, ou touchez deux fois n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
+      <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
+      <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
+      <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
+      <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
+      <p class="muted">Le BERA est diffusé par l'API « Données Publiques BRA » de Météo-France, gratuite mais soumise à une clé personnelle : créez un compte sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, souscrivez à cette API puis générez une clé de type « API Key » (pas un jeton OAuth2, limité à une heure). La clé reste enregistrée sur cet appareil uniquement.</p>
+      <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API Météo-France (BERA)" aria-label="Clé API Météo-France" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
+      <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy (webcams)" aria-label="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
+      <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
+      <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
+      <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
+    </details>
     </div>
-    <div class="card">
-      <h2>Cumuls de neige prévus au point</h2>
-      <div class="tiles" id="snowTiles"></div>
-    </div>
-    <div class="card">
-      <h2>Neige, limite pluie-neige et regel nocturne</h2>
-      <div class="tw"><table id="snow"></table></div>
-      <p class="muted">Limite pluie-neige estimée à 300 m sous l'isotherme 0 °C pendant les précipitations. Regel de la nuit suivante (18 h → 8 h) : « bon » si T min ≤ −2 °C avec ciel dégagé (≤ 40 %) ou T min ≤ −5 °C ; « moyen » si T min ≤ 0 °C, ou ≤ 3 °C par nuit claire et peu ventée ; « nul » sinon.</p>
-    </div>
-  </section>
-
-  <section id="tab-carte">
-    <div class="card mapcard">
-      <div class="chips" id="layers">
-        <button data-wx="wx">Temps</button>
-        <button data-wx="wind">Vent</button>
-        <button data-wx="rain">Pluie</button>
-        <button data-lay="sea">Mer de nuages</button>
-        <button data-lay="bal">Balises</button>
-        <button data-lay="sites">Sites parapente</button>
-        <button data-lay="cam">Webcams</button>
-      </div>
-      <div id="map"></div>
-      <div class="tpanel" id="tpanel">
-      <div class="tbar">
-        <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
-        <b id="mapTime">—</b>
-        <button class="nav" id="dayNext" aria-label="Jour suivant">›</button>
-      </div>
-      <input id="mapHour" type="range" min="0" max="23" value="0" aria-label="Heure">
-      <div class="ticks"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
-      <p id="layInfo"></p>
-      <p id="seaInfo" class="hide"></p>
-      </div>
-      <details>
-        <summary>Aide, légende et réglages · v13</summary>
-        <p class="muted">Touchez la carte, une balise ou un site pour ouvrir les prévisions détaillées du point.</p>
-        <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-        <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
-        <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
-        <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
-        <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
-        <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
-        <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
-        <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
-      </details>
-    </div>
-  </section>
-
-  <p class="muted" style="text-align:center">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -718,15 +755,27 @@ function inRing(lon, lat, ring){
   }
   return ins;
 }
-async function findMassif(lat, lon){
+/* contours des massifs (GeoJSON Météo-France), gardés sur l'appareil */
+let massifsGeo = null;
+async function getMassifs(){
+  if(massifsGeo) return massifsGeo;
   let geo = store.get('mm_massifs', null);
   if(!geo || !geo.features){ geo = await mfGet('/liste-massifs', true); store.set('mm_massifs', geo); }
-  for(const f of geo.features || []){
-    const g = f.geometry; if(!g) continue;
-    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-    if(polys.some(p => p[0] && inRing(lon, lat, p[0]))){ const pr = f.properties || {}; return +(pr.code != null ? pr.code : pr.id != null ? pr.id : f.id); }
-  }
+  return (massifsGeo = geo);
+}
+const massifId = f => { const pr = f.properties || {}; return +(pr.code != null ? pr.code : pr.id != null ? pr.id : f.id); };
+const polysOf = f => { const g = f.geometry; return !g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []; };
+async function findMassif(lat, lon){
+  const geo = await getMassifs();
+  for(const f of geo.features || []) if(polysOf(f).some(p => p[0] && inRing(lon, lat, p[0]))) return massifId(f);
   return null;
+}
+async function getBera(id){
+  const c = beraCache[id];
+  if(c && Date.now() - c.t < 18e5) return c.B;
+  const B = parseBera(await mfGet('/massif/BRA?id-massif=' + id + '&format=xml'));
+  if(!B.massif) B.massif = MASSIFS[id] || ('massif ' + id);
+  beraCache[id] = {t: Date.now(), B}; return B;
 }
 function parseBera(xml){
   const doc = new DOMParser().parseFromString(xml, 'application/xml'), root = doc.documentElement;
@@ -754,14 +803,12 @@ function rose(p){
 }
 async function loadBera(){
   S.bera = null; S.beraMsg = '';
-  if(!S.mfKey){ S.beraMsg = 'Renseignez votre clé API Météo-France ci-dessous pour afficher le BERA.'; $('#beraSetup').open = true; return; }
+  $('#beraKeyHint').classList.toggle('hide', !!S.mfKey);
+  if(!S.mfKey){ S.beraMsg = 'Pour afficher le BERA, renseignez votre clé API Météo-France dans le menu de la carte.'; return; }
   try{
     let id = S.massif === 'auto' ? await findMassif(S.place.lat, S.place.lon) : +S.massif;
     if(!id){ S.beraMsg = 'Ce point se situe hors des massifs couverts par un BERA. Vous pouvez choisir un massif dans la liste.'; return; }
-    const c = beraCache[id];
-    if(c && Date.now() - c.t < 18e5) S.bera = c.B;
-    else { S.bera = parseBera(await mfGet('/massif/BRA?id-massif=' + id + '&format=xml')); beraCache[id] = {t: Date.now(), B: S.bera}; }
-    if(!S.bera.massif) S.bera.massif = MASSIFS[id] || ('massif ' + id);
+    S.bera = await getBera(id);
   }catch(e){ S.beraMsg = e.message; }
 }
 function renderBera(){
@@ -786,6 +833,50 @@ function renderBera(){
     `<p class="muted">Source : Météo-France${B.written ? ', bulletin rédigé le ' + fd(B.written) : ''}. Valable en dehors des pistes balisées et ouvertes. Le bulletin complet reste la référence.</p>`;
 }
 async function refreshBera(){ await loadBera(); renderBera(); if(S.P) renderWindows(); }
+
+/* ---------- couche BERA : massifs colorés selon le risque maximal ---------- */
+let beraSeq = 0;
+function fbox(f){
+  if(f._b) return f._b;
+  let s = 90, w = 180, n = -90, e = -180;
+  polysOf(f).forEach(p => (p[0] || []).forEach(([x, y]) => { if(y < s) s = y; if(y > n) n = y; if(x < w) w = x; if(x > e) e = x; }));
+  return (f._b = n >= s ? [s, w, n, e] : null);
+}
+async function loadBeraMap(){
+  const seq = ++beraSeq;
+  if(!S.mfKey){ G.bera.clearLayers(); setInfo('bera', 'BERA : clé API Météo-France à renseigner dans le menu de la carte.'); return; }
+  try{
+    const geo = await getMassifs(), bb = map.getBounds();
+    const vis = (geo.features || []).filter(f => { const x = fbox(f); return x && bb.intersects([[x[0], x[1]], [x[2], x[3]]]); });
+    if(!vis.length){ G.bera.clearLayers(); setInfo('bera', 'BERA : aucun massif dans la zone affichée.'); return; }
+    const out = []; let miss = 0, lastErr = null;
+    for(let k = 0; k < vis.length; k += 3){ /* trois bulletins à la fois, pour ménager l'API */
+      const part = await Promise.allSettled(vis.slice(k, k + 3).map(f => getBera(massifId(f))));
+      if(seq !== beraSeq) return;
+      part.forEach((r, j) => { if(r.status === 'fulfilled') out.push({f: vis[k + j], B: r.value}); else { miss++; lastErr = r.reason; } });
+      if(k + 3 < vis.length) setInfo('bera', `BERA : ${out.length + miss} massifs sur ${vis.length}…`);
+    }
+    drawBeraMap(out);
+    setInfo('bera', miss ? `BERA : ${miss} bulletin${miss > 1 ? 's' : ''} indisponible${miss > 1 ? 's' : ''} (${lastErr.message})` : '');
+  }catch(e){ if(seq === beraSeq){ G.bera.clearLayers(); setInfo('bera', 'BERA : ' + e.message); } }
+}
+function drawBeraMap(list){
+  G.bera.clearLayers(); if(!LAY.bera) return;
+  list.forEach(({f, B}) => {
+    const r = RISK[B.max], col = r ? r[0] : '#888888', x = fbox(f);
+    const lay = L.geoJSON(f, {style: {color: col, weight: 2, opacity: .9, fillColor: col, fillOpacity: .28}}).addTo(G.bera);
+    lay.on('click', e => {
+      if(e.originalEvent) e.originalEvent._bera = true;
+      const el = document.createElement('div');
+      el.innerHTML = `<b>BERA ${esc(B.massif)}</b><br>Risque maximal : <b>${B.max || '?'}${r ? ' · ' + r[2] : ''}</b>${B.maxJ2 ? '<br>Lendemain : ' + B.maxJ2 + (RISK[B.maxJ2] ? ' · ' + RISK[B.maxJ2][2] : '') : ''}<br><span style="color:#666">Météo-France · ne remplace pas le bulletin complet</span><br>`;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Bulletin et prévisions ici';
+      b.onclick = () => { map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng, null, null, 'neige'); };
+      el.appendChild(b); L.popup().setLatLng(e.latlng).setContent(el).openOn(map);
+    });
+    if(x && B.max) L.marker([(x[0] + x[2]) / 2, (x[1] + x[3]) / 2], {interactive: false, keyboard: false,
+      icon: L.divIcon({className: '', iconSize: [26, 26], html: `<div class="rk" style="background:${col};color:${r[1]}">${B.max}</div>`})}).addTo(G.bera);
+  });
+}
 
 /* ---------- comparaison des modèles ---------- */
 const CVARS = ['temperature_2m','precipitation','snowfall','wind_speed_10m','wind_gusts_10m','cloud_cover'];
@@ -873,7 +964,8 @@ function renderCompare(){
 /* ---------- carte : socle, échéance, couches ---------- */
 let mapParam = store.get('mm_param', 'wx');
 let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
-const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false}, store.get('mm_layers', {}));
+const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false}, store.get('mm_layers', {}));
+let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
 const info = {};
 function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); }
@@ -882,23 +974,30 @@ function initMap(){
   if(typeof L === 'undefined'){ showErr('La bibliothèque cartographique n\'a pas pu être chargée.'); return; }
   const v = store.get('mm_view', null);
   L.Popup.mergeOptions({autoPanPaddingTopLeft: [10, 56], autoPanPaddingBottomRight: [10, 150]});
-  map = L.map('map', {zoomSnap: .5});
+  /* double appui = prévisions du point : le zoom au double appui est désactivé */
+  map = L.map('map', {zoomSnap: .5, doubleClickZoom: false});
   v && v.c ? map.setView(v.c, v.z) : map.fitBounds(REGIONS['Alpes du Nord']);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 17, attribution: '© OpenStreetMap'});
   const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
   sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
-  const bases = {'Plan': osm, 'Topographique': topo, 'Satellite': sat};
-  (bases[store.get('mm_base', 'Topographique')] || topo).addTo(map);
-  L.control.layers(bases).addTo(map);
-  map.on('baselayerchange', e => store.set('mm_base', e.name));
-  ['sea', 'sites', 'cam', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
+  BASES = {'Plan': osm, 'Topographique': topo, 'Satellite': sat};
+  setBase(store.get('mm_base', 'Topographique'));
+  ['bera', 'sea', 'sites', 'cam', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
   map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 220); });
-  map.on('click', e => pick(e.latlng.lat, e.latlng.lng));
+  /* un appui : altitude de la mer de nuages si elle est affichée ; attendre de savoir si un second appui suit */
+  map.on('click', e => { clearTimeout(clickT); if(e.originalEvent && e.originalEvent._bera) return;
+    clickT = setTimeout(() => { if(LAY.sea && seaPts.length) pickPopup(e.latlng.lat, e.latlng.lng); }, 320); });
+  map.on('dblclick', e => { clearTimeout(clickT); map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng); });
   refreshLayers();
+}
+function setBase(name){
+  if(!BASES[name]) name = 'Topographique';
+  if(baseLayer) map.removeLayer(baseLayer);
+  baseLayer = BASES[name].addTo(map); store.set('mm_base', name);
 }
 function pick(lat, lon, name, elev){
   const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Voir les prévisions ici';
-  b.onclick = () => { map.closePopup(); const p = {name: name || `Point ${lat.toFixed(3)}° N, ${lon.toFixed(3)}° E`, lat: +lat.toFixed(4), lon: +lon.toFixed(4)}; if(elev) p.elev = elev; setPlace(p); setTab('prev'); };
+  b.onclick = () => { map.closePopup(); openPoint(lat, lon, name, elev); };
   return b;
 }
 function pickPopup(lat, lon){
@@ -934,9 +1033,8 @@ function setMapT(t){
 }
 function refreshLayers(){
   if(!map) return;
-  document.querySelectorAll('[data-lay]').forEach(b => b.setAttribute('aria-pressed', !!LAY[b.dataset.lay]));
-  document.querySelectorAll('[data-wx]').forEach(b => b.setAttribute('aria-pressed', LAY.wx && mapParam === b.dataset.wx));
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
+  LAY.bera ? loadBeraMap() : (beraSeq++, G.bera.clearLayers());
   LAY.wx ? loadWx() : G.wx.clearLayers();
   if(LAY.sea) loadSea(); else if(seaTiles) map.removeLayer(seaTiles);
   LAY.bal ? loadBal() : G.bal.clearLayers();
@@ -973,7 +1071,7 @@ function drawWx(rebuild){
   G.wx.clearLayers(); wxM = [];
   lattice(76, 8, false, 80).forEach(p => {
     const h = gridCache.get(p.lat + ',' + p.lon); if(!h) return;
-    const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : [64, 46], html: wxHtml(h, mapParam)})}).on('click', () => pickPopup(p.lat, p.lon)).addTo(G.wx);
+    const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : [64, 46], html: wxHtml(h, mapParam)})}).on('click', () => openPoint(p.lat, p.lon)).addTo(G.wx);
     wxM.push({m, h});
   });
 }
@@ -1270,20 +1368,74 @@ async function refresh(){
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow();
     $('#scroll').scrollLeft = Math.max(0, S.P.now * PXH - 40);
     refreshBera();
-    if(S.tab === 'mod'){ await loadCompare(); renderCompare(); }
+    if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ showErr(e.message); }
 }
 function setPlace(p){ S.place = p; store.set('mm_place', p); S.cmp = null; refresh(); }
-async function setTab(t){
-  S.tab = t; document.body.classList.toggle('carte', t === 'carte'); layout();
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ['prev','mod','neige','carte'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
-  $('#placeCard').classList.toggle('hide', t === 'carte');
-  if(t === 'carte') initMap();
+
+/* ---------- panneau du point (Prévisions, Neige & BERA, Avancé) et menu de la carte ---------- */
+S.pane = 'prev';
+const sheetOpen = () => !$('#sheet').classList.contains('hide');
+function openPoint(lat, lon, name, elev, pane){
+  const p = {name: name || `Point ${(+lat).toFixed(3)}° N, ${(+lon).toFixed(3)}° E`, lat: +(+lat).toFixed(4), lon: +(+lon).toFixed(4)};
+  if(elev) p.elev = elev;
+  const same = S.place.lat === p.lat && S.place.lon === p.lon && (S.P || sheetOpen());
+  openSheet(pane || 'prev');
+  if(!same) setPlace(p);
+}
+function openSheet(pane){
+  closeMenu(); $('#sheet').classList.remove('hide'); $('#sheet').scrollTop = 0; setPane(pane || S.pane);
+}
+function closeSheet(){ $('#sheet').classList.add('hide'); }
+async function setPane(t){
+  S.pane = t;
+  document.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === t));
+  ['prev', 'neige', 'mod'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
   if(t === 'mod'){ try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
   if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
-document.querySelector('nav').addEventListener('click', e => { if(e.target.dataset.tab) setTab(e.target.dataset.tab); });
+function openMenu(){
+  closeSheet(); syncMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
+}
+function closeMenu(){ $('#menu').classList.add('hide'); }
+function syncMenu(){
+  document.querySelectorAll('#optBase input').forEach(i => i.checked = BASES && BASES[i.value] === baseLayer);
+  document.querySelectorAll('#optWx input').forEach(i => i.checked = i.value === (LAY.wx ? mapParam : 'off'));
+  document.querySelectorAll('#optLay input').forEach(i => i.checked = !!LAY[i.value]);
+  const box = $('#menuFavs'); box.textContent = '';
+  S.favs.forEach((f, k) => { const b = document.createElement('button'); b.className = 'btn'; b.dataset.f = k; b.textContent = f.name; box.appendChild(b); });
+  if(!S.favs.length) box.innerHTML = '<span class="muted">Aucun favori : ouvrez un point puis touchez « ☆ Favori ».</span>';
+}
+document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setPane(b.dataset.pane); });
+$('#sheetClose').addEventListener('click', closeSheet);
+$('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hide') ? openMenu() : closeMenu());
+$('#menuClose').addEventListener('click', closeMenu);
+$('#err').addEventListener('click', () => showErr(''));
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeMenu(); closeSheet(); } });
+$('#optBase').addEventListener('change', e => { if(map) setBase(e.target.value); });
+$('#optWx').addEventListener('change', e => {
+  const k = e.target.value; LAY.wx = k !== 'off'; if(LAY.wx) mapParam = k;
+  store.set('mm_layers', LAY); store.set('mm_param', mapParam); refreshLayers();
+});
+$('#optLay').addEventListener('change', e => { LAY[e.target.value] = e.target.checked; store.set('mm_layers', LAY); refreshLayers(); });
+$('#menuFavs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const f = S.favs[+b.dataset.f];
+  closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev'); setPlace(f); });
+/* ma position */
+$('#btnLocate').addEventListener('click', () => {
+  const btn = $('#btnLocate');
+  if(!navigator.geolocation || !window.isSecureContext){ showErr('Localisation indisponible : elle demande une connexion sécurisée (https) et un appareil qui la propose.'); return; }
+  btn.classList.add('on'); busy(1);
+  navigator.geolocation.getCurrentPosition(pos => {
+    busy(-1); const ll = [pos.coords.latitude, pos.coords.longitude];
+    map.setView(ll, Math.max(map.getZoom(), 12));
+    if(!meM){ meM = L.marker(ll, {title: 'Ma position', icon: L.divIcon({className: '', iconSize: [16, 16], html: '<div class="me"></div>'})}).addTo(map);
+      meM.on('click', () => { const p = meM.getLatLng(); openPoint(p.lat, p.lng, 'Ma position'); }); }
+    else meM.setLatLng(ll);
+  }, err => {
+    busy(-1); btn.classList.remove('on');
+    showErr(err.code === 1 ? 'Localisation refusée. Sur iPhone : Réglages › Confidentialité et sécurité › Service de localisation › Sites web Safari, puis autorisez.' : 'Position introuvable pour le moment, réessayez dans un instant.');
+  }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+});
 $('#pmodel').addEventListener('change', e => { S.pmodel = e.target.value; store.set('mm_model', S.pmodel); refresh(); });
 $('#alt').addEventListener('change', e => { const v = e.target.value; const p = Object.assign({}, S.place); if(v === '') delete p.elev; else p.elev = +v;
   const k = S.favs.findIndex(f => f.lat === p.lat && f.lon === p.lon); if(k >= 0){ S.favs[k] = p; store.set('mm_favs', S.favs); } setPlace(p); });
@@ -1305,8 +1457,8 @@ $('#q').addEventListener('input', e => {
         b.textContent = r.name + ' '; sm.textContent = [r.admin2, r.admin1, r.country].filter(Boolean).join(', ') + (r.elevation != null ? ' · ' + Math.round(r.elevation) + ' m' : '');
         b.appendChild(sm);
         b.onclick = () => { box.classList.add('hide'); $('#q').value = '';
-          if(S.tab === 'carte' && map){ map.setView([r.latitude, r.longitude], 11); L.popup().setLatLng([r.latitude, r.longitude]).setContent(pick(r.latitude, r.longitude, r.name)).openOn(map); }
-          else { setPlace({name: r.name, lat: r.latitude, lon: r.longitude}); setTab('prev'); } };
+          if(sheetOpen() || !map) openPoint(r.latitude, r.longitude, r.name);
+          else { closeMenu(); map.setView([r.latitude, r.longitude], 11); L.popup().setLatLng([r.latitude, r.longitude]).setContent(pick(r.latitude, r.longitude, r.name)).openOn(map); } };
         box.appendChild(b);
       });
       if(!box.children.length){ const d = document.createElement('button'); d.textContent = 'Aucun résultat'; d.disabled = true; box.appendChild(d); }
@@ -1328,25 +1480,20 @@ $('#mleg').addEventListener('click', e => { const b = e.target.closest('button')
 $('#massif').innerHTML = '<option value="auto">Massif du point (auto)</option>' + Object.keys(MASSIFS).map(k => `<option value="${k}">${MASSIFS[k]}</option>`).join('');
 $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
 $('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif); refreshBera(); });
-$('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); $('#beraSetup').open = !S.mfKey; refreshBera(); });
-document.querySelectorAll('[data-lay]').forEach(b => b.addEventListener('click', () => { LAY[b.dataset.lay] = !LAY[b.dataset.lay]; store.set('mm_layers', LAY); refreshLayers(); }));
-document.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => {
-  const k = b.dataset.wx; if(LAY.wx && mapParam === k) LAY.wx = false; else { LAY.wx = true; mapParam = k; }
-  store.set('mm_layers', LAY); store.set('mm_param', mapParam); refreshLayers();
-}));
+$('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); if(S.P) refreshBera(); if(LAY.bera && map) loadBeraMap(); });
 $('#mapHour').addEventListener('input', e => setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)));
 $('#dayPrev').addEventListener('click', () => setMapT(mapT - 24));
 $('#dayNext').addEventListener('click', () => setMapT(mapT + 24));
 $('#diagBtn').addEventListener('click', () => { const t = $('#diag'); t.value = seaDiag(); t.classList.remove('hide'); $('#diagCopy').classList.remove('hide'); });
 $('#diagCopy').addEventListener('click', () => { const t = $('#diag'); t.select(); try{ navigator.clipboard.writeText(t.value).then(() => { $('#diagCopy').textContent = 'Copié'; }, () => document.execCommand('copy')); }catch(e){ document.execCommand('copy'); } });
 $('#region').innerHTML = '<option value="">Aller à…</option>' + Object.keys(REGIONS).map(r => `<option>${r}</option>`).join('');
-$('#region').addEventListener('change', e => { if(map && e.target.value) map.fitBounds(REGIONS[e.target.value]); e.target.value = ''; });
+$('#region').addEventListener('change', e => { if(map && e.target.value){ map.fitBounds(REGIONS[e.target.value]); closeMenu(); } e.target.value = ''; });
 $('#windykey').value = S.windyKey;
 $('#windysave').addEventListener('click', () => { S.windyKey = $('#windykey').value.trim(); store.set('mm_windykey', S.windyKey); if(LAY.cam && map) loadCam(); });
-window.addEventListener('resize', () => { if(S.tab === 'mod') renderCompare(); });
-window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if(S.P) renderMeteo(); renderCompare(); });
-refresh();
-setTab('carte');
+window.addEventListener('resize', () => { if(sheetOpen() && S.pane === 'mod') renderCompare(); });
+window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if(S.P) renderMeteo(); if(S.cmp && sheetOpen()) renderCompare(); });
+layout();
+initMap();
 </script>
 </body>
 </html>
