@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v18 sur les branches de travail, v17 en ligne (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v18 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
