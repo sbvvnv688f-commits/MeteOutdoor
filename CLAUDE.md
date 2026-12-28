@@ -1,0 +1,104 @@
+# Météo Montagne (dépôt MeteOutdoor) : instructions du projet
+
+Réponds en français, de façon directe. Exécute toi-même les commandes possibles ; ne sollicite l'utilisateur que pour une décision, une connexion ou une clé.
+
+## 1. Contexte
+
+- **Utilisateur** : pratiquant de trail, randonnée, alpinisme, escalade, ski de randonnée et parapente, surtout dans les Alpes du Nord. Usage principal : iPhone, Safari.
+- **But** : décider où et quand sortir, à partir d'une carte centrale, avec les modèles locaux français (AROME, ARPEGE).
+- **Dépôt** : https://github.com/sbvvnv688f-commits/MeteOutdoor (public)
+- **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
+- **Version** : v12 (affichée sous la carte dans « Aide, légende et réglages · v12 » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
+
+## 2. État technique
+
+- Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
+- Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
+- Aucun serveur : toutes les API sont appelées depuis le navigateur.
+- Réglages dans `localStorage`, clés préfixées `mm_` : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`.
+
+**Quatre onglets**
+
+| Onglet | Contenu |
+|---|---|
+| Carte (accueil) | Carte plein écran, pastilles de couches, curseur 0-23 h, flèches de jour |
+| Point | Conditions, météogramme (nuages par altitude, isotherme 0 °C, vent), créneaux par sport |
+| Modèles | AROME HD, AROME, ARPEGE, ECMWF, ICON, GFS superposés, synthèse par jour |
+| Neige & BERA | Bulletin d'avalanche, cumuls de neige, limite pluie-neige, regel nocturne |
+
+**Fonctions principales**
+
+- Carte : `initMap`, `lattice` (grille de points selon le zoom), `setMapT`, `refreshLayers`
+- Prévisions : `loadWx`, `drawWx`, `wxHtml`
+- Mer de nuages : `loadSea`, `seaLayer`, `drawSea`, `summitNear`, `seaAt`, `paintSea`, `seaDiag`
+- Autres couches : `loadBal`, `loadCam`, `loadSites`
+- Point : `loadProfile`, `buildProfile`, `score`, `renderMeteo`, `bestWindow`
+- BERA : `findMassif`, `parseBera`, `renderBera`
+
+## 3. Sources de données et niveau de confiance
+
+Le code a été écrit sans accès à ces API et testé avec des réponses simulées. Seul le chargement des prévisions sur la carte a été constaté en réel. **Tout le reste est à vérifier** (audit prévu à l'étape 2).
+
+| Source | Usage | À vérifier |
+|---|---|---|
+| `api.open-meteo.com/v1/forecast` | Prévisions, profils verticaux | Identifiants de modèles, variables nulles, quota gratuit |
+| `geocoding-api.open-meteo.com` | Recherche de lieux | Fonctionnement réel |
+| `elevation-tiles-prod` (AWS, format terrarium) | Relief de la mer de nuages | CORS sur les deux adresses utilisées |
+| `public-api.meteofrance.fr/public/DPBRA/v1` | BERA | En-tête `apikey`, CORS, structure XML |
+| `data.ffvl.fr/json/` : `balises`, `relevesmeteo`, `sites` | Balises et sites | Adresses, CORS, noms des champs, unités |
+| `api.pioupiou.fr/v1/live-with-meta/all` | Balises | CORS, unités |
+| `overpass-api.de` | Sites, en secours de la FFVL | Étiquettes `free_flying` |
+| `api.windy.com/webcams/api/v3` | Webcams | CORS, durée de vie des images |
+
+Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie dans l'application (jamais dans le code).
+
+## 4. Mer de nuages : la priorité
+
+**Définition de l'utilisateur** : des nuages bas, sous les sommets proches, avec du ciel bleu au-dessus. Montrer l'emprise réelle sur le relief (vallées remplies, sommets émergés), sans icône ni étiquette.
+
+**Fonctionnement**
+
+1. Profils AROME/ARPEGE (`meteofrance_seamless`) lus sur une grille de points : nébulosité, humidité et altitude à 10 niveaux de pression, de 1000 à 600 hPa.
+2. `seaLayer` cherche la couche la plus basse à nébulosité ≥ 50 %, avec un sommet ≤ 3 500 m et moins de 30 % de nuages en moyenne dans les 1 800 m au-dessus.
+3. La couche est rejetée s'il y a plus de 60 % de nuages élevés.
+4. `summitNear` la rejette si son sommet n'est pas au moins 100 m sous le plus haut relief à environ 15 km.
+5. Le brouillard au sol (codes 45 et 48) crée une couche de 300 m au plus.
+6. `paintSea` croise le résultat avec le relief, pixel par pixel.
+
+**Corrigé en v12** : en v11 le voile était dessiné sous le fond de carte (le sélecteur de fonds Leaflet, `autoZIndex`, donne aux fonds les rangs 1 à 3 ; la couche était à 1). Correction : `zIndex: 400` sur `SeaTiles`. Preuve : Edge headless, fond Topographique, z-index lus dans le DOM : v11 voile 1 / fond 2, v12 voile 400 / fond 2. Le rendu du voile avec de vraies données reste à constater (étape 4).
+
+**Faiblesses connues**
+
+- D'après la documentation d'Open-Meteo, la nébulosité par niveau d'AROME est approchée à partir de l'humidité relative et peut différer de `cloud_cover_low`. Un stratus peut donc être manqué. Piste : utiliser aussi `cloud_cover_low` comme signal de présence, et les profils pour l'altitude.
+- Les niveaux sont espacés d'environ 250 à 550 m : une couche mince peut passer entre deux.
+- `summitNear` ne connaît que les tuiles de relief déjà chargées, et retient le maximum de toute la tuile : le rayon réel dépend du zoom (et les tuiles de zooms différents se mélangent dans `demMax`).
+- Chaque déplacement peut demander 56 points × 32 variables. Vérifier le décompte du quota gratuit d'Open-Meteo et réduire si nécessaire.
+
+**Méthode imposée** : regarder les vraies données avant de changer un seuil. Le bouton « Diagnostic mer de nuages », sous la carte, donne les valeurs du modèle, le résultat de la détection et l'état du relief. Comparer avec une webcam ou une image satellite à la même heure. Consigner les cas dans `docs/mer-de-nuages.md`.
+
+## 5. Exigences validées, à conserver
+
+- La carte est le cœur de l'application et occupe tout l'espace sous l'en-tête.
+- Interface épurée : textes d'aide et réglages dans le volet replié.
+- Curseur limité à 24 h, changement de jour par les flèches, heure conservée.
+- Couches affichables et masquables : Temps, Vent, Pluie, Mer de nuages, Balises, Sites parapente, Webcams.
+- Pictogrammes météo dessinés en SVG (`ICONS`). Aucun émoji météo.
+- Sous la pluie, un sport n'est jamais « favorable » ni « moyen ».
+- Météogramme large, avec échelle des heures en haut et en bas.
+- Un message clair quand une source ne répond pas, jamais un écran vide sans explication.
+- Le BERA est affiché à côté du score de ski de randonnée, sans jamais être fondu dedans. Rappel visible : l'outil ne remplace ni le bulletin Météo-France ni le BERA.
+
+## 7. Règles de travail
+
+- Une branche par sujet, des commits courts en français. Ne rien pousser sur `main` sans l'accord de l'utilisateur : `main` est la version en ligne.
+- Augmenter le numéro de version affiché à chaque mise en ligne.
+- N'écrire jamais de clé API dans le code ni dans un commit : le dépôt est public. Les clés restent dans `localStorage`.
+- Conserver les clés `mm_` existantes, ou écrire une migration, pour ne pas perdre les favoris.
+- Pas de framework ni de nouvelle dépendance sans demander.
+- N'inventer aucune adresse d'API, variable ou champ : vérifier dans la documentation ou dans une réponse réelle.
+- Distinguer toujours ce qui a été testé en réel, simulé ou supposé.
+- Avant de dire qu'un défaut est corrigé : le reproduire, le corriger, puis montrer la preuve.
+- Vérifier chaque écran au format iPhone (390 × 844), en thème clair et sombre. Tests d'interface en headless, sans ouvrir de fenêtre sur l'écran de l'utilisateur.
+- Conserver les mentions des sources de données et des fonds de carte.
+- Fichiers en fins de ligne LF (le poste Windows a `core.autocrlf=true` en global ; le dépôt local est réglé sur `false`).
