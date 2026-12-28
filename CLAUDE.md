@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v22 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v23 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -37,7 +37,10 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `openSettings`, `closeMenu` (ferme les deux), `syncMenu`
 - Sport choisi (`S.sport`, clé `mm_sport`, `setSport`) : il commande le score, les tuiles (`renderNow`), la ligne unique du météogramme et les créneaux du volet, ainsi que le classement
 - Synthèse du jour par règles : `synthDay`, `renderSynth`
-- Zones « Où ki fé bo ? » (bouton `#btnWhere`, barre `#zbar`) : `setZones`, `zoneGrid` (maille la plus fine tenant en 35 points sur l'étendue visible), `loadZones`, `zoneVal` (meilleure moyenne sur 3 h de jour), `drawZones`, état `ZN`, volet Leaflet `zone`
+- Zones « Où ki fé bo ? » (bouton `#btnWhere`, barre `#zbar`) : `setZones`, `zoneGrid` (maille la plus fine tenant en 120 points sur l'étendue visible), `loadZones` (requête légère `ZV` : 15 variables de surface, un seul jour, cache `zoneCache` ; ne jamais revenir aux profils complets, qui ont épuisé le quota horaire d'Open-Meteo en v22), `zoneVal` (meilleure moyenne sur 3 h de jour), `drawZones`, état `ZN`, volet Leaflet `zone`
+- Scores : `scoreH(sport, o)` porte toutes les règles (plafond nuageux `cb` pour chaque sport, vol thermique avec `thermal`) ; `hourOf(P, i)` prépare l'heure depuis un profil complet, `zoneVal` depuis la requête légère ; `P.ceil` = base des nuages au-dessus du point
+- Pluie à venir en un lieu : `rainIn` (`minutely_15=precipitation`, 3 h, vérifié en réel), `rainNote` (volet), `rainPopup` (appui sur la carte quand le radar est affiché) ; bouton radar `#btnRadar`
+- Repères réduits quand la carte est chargée : `dense` (classes `d1`, `d2` sur la carte)
 - Classement « Où ki fé bo ? » (`#board`, ouvert depuis la barre des zones) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 30 min)
 - Configurations d'affichage : `CFGS` (clé `mm_configs`), `CFG_DEF`, `cfgNow`, `cfgOn`, `cfgApply`, `cfgSave`, `cfgRename`, `renderCfg` ; `setPreset(sport)` applique celle du sport (accueil)
 - Thème : `applyTheme` (attribut `data-theme` sur `<html>`, posé avant l'affichage par un petit script dans l'en-tête)
@@ -63,7 +66,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 
 Le code a été écrit sans accès à ces API et testé avec des réponses simulées. Seul le chargement des prévisions sur la carte a été constaté en réel. **Tout le reste est à vérifier** (audit prévu à l'étape 2).
 
-Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pioupiou répond ; `data.ffvl.fr` est injoignable depuis le navigateur (cause non établie : CORS ou adresse) ; Open-Meteo a répondu « Minutely API request limit exceeded » quand la mer de nuages, les prévisions et un profil ont chargé ensemble ; le voile de mer de nuages se dessine bien avec de vraies données. Variables vérifiées par appel réel : `freezing_level_height`, vents et géopotentiel par niveau de pression, `cloud_cover_low/mid/high`, `daily=sunrise,sunset`, liste d'altitudes `elevation=a,b` pour plusieurs lieux. `boundary_layer_height` et `visibility` sont nuls avec `meteofrance_seamless` et `icon_seamless` ; `boundary_layer_height` n'est renseigné qu'avec le modèle par défaut (sans `models=`), celui qu'utilise la carte.
+Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pioupiou répond ; `data.ffvl.fr` est injoignable depuis le navigateur (cause non établie : CORS ou adresse) ; Open-Meteo a répondu « Minutely API request limit exceeded » quand la mer de nuages, les prévisions et un profil ont chargé ensemble ; le voile de mer de nuages se dessine bien avec de vraies données. Variables vérifiées par appel réel : `freezing_level_height`, vents et géopotentiel par niveau de pression, `cloud_cover_low/mid/high`, `daily=sunrise,sunset`, liste d'altitudes `elevation=a,b` pour plusieurs lieux. `dew_point_2m`, `shortwave_radiation`, `wind_speed_850hPa` et `wind_speed_700hPa` sont renseignés avec `meteofrance_seamless` (appel réel du 29/12). Quota : un appel compte pour (nombre de variables / 10) par lieu ; la limite horaire a été atteinte le 28/12 par les zones calculées avec les profils complets. `boundary_layer_height` et `visibility` sont nuls avec `meteofrance_seamless` et `icon_seamless` ; `boundary_layer_height` n'est renseigné qu'avec le modèle par défaut (sans `models=`), celui qu'utilise la carte.
 
 | Source | Usage | À vérifier |
 |---|---|---|

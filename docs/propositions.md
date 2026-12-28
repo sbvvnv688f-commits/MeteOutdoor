@@ -31,6 +31,7 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | hors liste | Bouton Affichage : configurations par sport (créer, renommer, supprimer) puis liste de tout ce qu'on peut afficher ; bouton Paramètres pour le reste | v20 |
 | 24 (fin) | Heure de dégel sur la carte, sous la qualité du regel | v21 |
 | hors liste | « Où ki fé bo ? » : zones colorées du rouge au vert sur l'étendue visible, par sport, maille affinée au zoom | v22 |
+| hors liste | Plafond nuageux dans le score de chaque sport ; score de parapente revu pour le vol thermique ; zones à maille plus fine et requête légère ; sites avec flèches de décollage et d'atterrissage ; repères réduits quand la carte est chargée ; bouton radar et pluie à venir en un lieu | v23 |
 | 34 | Coupe verticale ouest-est, sud-nord ou le long d'une trace GPX (onglet Avancé) | v20 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
