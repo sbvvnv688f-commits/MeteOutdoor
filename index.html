@@ -171,6 +171,17 @@ section{animation:pop .2s ease-out}
 .mapbtns{position:absolute;bottom:calc(var(--tb, 110px) + 30px);right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
 .mapbtns button{width:44px;height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mapbtns button.on{color:var(--accent)}
+.cfgh{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:16px 4px 8px}
+.cfg{display:flex;align-items:stretch;border:1px solid var(--grid);border-radius:10px;margin-bottom:6px;overflow:hidden;background:var(--page)}
+.cfg.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.cfg .cname{flex:1;min-width:0;text-align:left;border:0;background:none;padding:8px 12px;font-size:15px;color:var(--ink);cursor:pointer}
+.cfg.on .cname{font-weight:600}
+.cfg .cname small{display:block;font-weight:400;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg .cbtn{flex:0 0 44px;min-height:44px;border:0;border-left:1px solid var(--grid);background:none;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+.cfg .cbtn.ok{color:var(--accent);font-weight:600}
+.cfg input{flex:1;min-width:0;font-size:16px;padding:9px 10px;border:0;background:var(--card);color:var(--ink);outline:2px solid var(--accent);outline-offset:-2px}
+.cfg .cask{flex:1;min-width:0;padding:11px 12px;font-size:14px}
+.cfg.add{border-style:dashed}
 .aim{position:absolute;left:50%;top:calc((100% - var(--tb, 110px)) / 2);z-index:450;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
 .aim svg{display:block;margin:0 auto;filter:drop-shadow(0 0 2px #fff)}
 .aim button{pointer-events:auto;margin-top:4px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font-size:12px;font-weight:600;padding:5px 11px;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;cursor:pointer}
@@ -252,8 +263,9 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <div class="card mapcard">
       <div id="map"></div>
       <div class="mapbtns">
-        <button id="btnMenu" aria-label="Fonds de carte, couches et réglages" title="Fonds, couches et réglages"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
+        <button id="btnMenu" aria-label="Affichage de la carte : configurations, fond et couches" title="Affichage de la carte"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
         <button id="btnLocate" aria-label="Aller à ma position" title="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+        <button id="btnSet" aria-label="Paramètres" title="Paramètres"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
       </div>
       <div class="aim hide" id="aim"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="17" r="7"/><path d="M17 2v8M17 24v8M2 17h8M24 17h8"/></svg><button id="aimTxt" aria-label="Prévisions au centre de la carte"></button></div>
       <button class="wherebtn" id="btnWhere">Où ki fé bo ?</button>
@@ -330,7 +342,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <select id="massif" aria-label="Massif"></select>
       </div>
       <div id="bera" class="muted">—</div>
-      <p class="muted" id="beraKeyHint">La clé API Météo-France se renseigne dans le menu de la carte (bouton en haut à droite), rubrique « Aide, légende et réglages ».</p>
+      <p class="muted" id="beraKeyHint">La clé API Météo-France se renseigne dans les paramètres (bouton en forme de roue, sur la carte).</p>
     </div>
     <div class="card">
       <h2>Cumuls de neige prévus au point</h2>
@@ -394,7 +406,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <div class="sheethead"><h2 class="stitle">Bienvenue sur OÙKIFÉBO</h2><button class="x" id="welcomeClose" aria-label="Passer">×</button></div>
     <div class="card"><h2>Votre sport principal</h2>
       <div class="chips" id="welSport" role="group" aria-label="Sport principal" style="flex-wrap:wrap;white-space:normal;margin:0"></div>
-      <p class="muted" style="margin:8px 0 0">Il règle ce que la carte affiche d'abord et le score mis en avant. Tout reste modifiable dans le menu de la carte.</p></div>
+      <p class="muted" style="margin:8px 0 0">Il règle ce que la carte affiche d'abord et le score mis en avant. Tout reste modifiable par le bouton d'affichage de la carte.</p></div>
     <div class="card"><h2>Votre zone</h2><div class="bkey" style="margin:0"><select id="welRegion" aria-label="Zone de départ"></select></div></div>
     <div class="card"><button class="btn" id="welGo" style="width:100%;min-height:44px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700">Voir la carte</button>
       <p class="muted" style="margin:10px 0 0">Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p></div>
@@ -412,16 +424,12 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <p class="muted src">Scores calculés à partir des prévisions du modèle choisi (Open-Meteo). Le score de ski ne tient pas compte du risque d'avalanche : consultez le BERA. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 
-  <div id="menu" class="sheet hide" role="dialog" aria-label="Fonds de carte, couches et réglages">
-    <div class="sheethead"><h2 class="stitle">Carte</h2><button class="x" id="menuClose" aria-label="Fermer le menu">×</button></div>
-    <div class="card"><h2>Préréglage par sport</h2><div class="chips" id="optPreset" role="group" aria-label="Préréglage par sport" style="flex-wrap:wrap;white-space:normal;margin:0"></div>
-      <p class="muted" style="margin:8px 0 0">Un appui règle d'un coup la météo affichée et les couches ; vous pouvez ensuite les modifier ci-dessous.</p></div>
-    <div class="card"><h2>Apparence</h2>
-        <div class="opts" id="optTheme">
-          <label><input type="radio" name="theme" value="auto"> Automatique (comme l'appareil)</label>
-          <label><input type="radio" name="theme" value="light"> Clair</label>
-          <label><input type="radio" name="theme" value="dark"> Sombre</label>
-        </div></div>
+  <div id="menu" class="sheet hide" role="dialog" aria-label="Affichage de la carte">
+    <div class="sheethead"><h2 class="stitle">Affichage</h2><button class="x" id="menuClose" aria-label="Fermer">×</button></div>
+    <div class="card"><h2>Configurations</h2><div id="cfgList"></div>
+      <p class="muted" style="margin:8px 0 0">Une configuration retient le fond, la météo et les couches cochées ci-dessous. Réglez l'affichage, puis enregistrez-le sous un nom ; reprendre un nom existant remplace cette configuration.</p>
+      <p style="margin:8px 0 0"><button class="btn" id="cfgReset">Rétablir les configurations par défaut</button></p></div>
+    <h2 class="cfgh">Tout ce qu'on peut afficher</h2>
     <div class="card"><h2>Fond de carte</h2>
         <div class="opts" id="optBase">
           <label><input type="radio" name="base" value="Plan"> Plan</label>
@@ -453,24 +461,38 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <label><input type="checkbox" name="lay" value="cam"> Webcams</label>
           <label><input type="checkbox" name="lay" value="aim"> Viseur au centre (valeurs sous le viseur)</label>
         </div></div>
-    <div class="card">
-    <details id="helpBox">
-      <summary>Aide, légende et réglages · v20</summary>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  </div>
+  <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
+    <div class="sheethead"><h2 class="stitle">Paramètres</h2><button class="x" id="setClose" aria-label="Fermer">×</button></div>
+    <div class="card"><h2>Apparence</h2>
+        <div class="opts" id="optTheme">
+          <label><input type="radio" name="theme" value="auto"> Automatique (comme l'appareil)</label>
+          <label><input type="radio" name="theme" value="light"> Clair</label>
+          <label><input type="radio" name="theme" value="dark"> Sombre</label>
+        </div></div>
+    <div class="card"><h2>Aller à une zone</h2>
+      <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
+    </div>
+    <div class="card"><h2>Clés d'accès</h2>
+      <p class="muted">Le BERA est diffusé par l'API « Données Publiques BRA » de Météo-France, gratuite mais soumise à une clé personnelle : créez un compte sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, souscrivez à cette API puis générez une clé de type « API Key » (pas un jeton OAuth2, limité à une heure). La clé reste enregistrée sur cet appareil uniquement.</p>
+      <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API Météo-France (BERA)" aria-label="Clé API Météo-France" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
+      <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
+      <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy (webcams)" aria-label="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
+    </div>
+    <div class="card"><h2>État des sources</h2>
+      <div class="srcst" id="srcState"></div>
+      <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
+      <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
+    </div>
+    <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » classe vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
-      <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
-      <p class="muted">Le BERA est diffusé par l'API « Données Publiques BRA » de Météo-France, gratuite mais soumise à une clé personnelle : créez un compte sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, souscrivez à cette API puis générez une clé de type « API Key » (pas un jeton OAuth2, limité à une heure). La clé reste enregistrée sur cet appareil uniquement.</p>
-      <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API Météo-France (BERA)" aria-label="Clé API Météo-France" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
-      <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy (webcams)" aria-label="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
-      <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
-      <div class="srcst" id="srcState"></div>
-      <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
-      <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
-    </details>
-    </div>
+    </details></div>
+    <p class="muted" id="verTxt">OÙKIFÉBO v20</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -576,7 +598,7 @@ function busyShow(){
 }
 function busyOn(n){ busyAct.push(n); busyTot++; busyShow(); }
 function busyOff(n){ const k = busyAct.indexOf(n); if(k >= 0) busyAct.splice(k, 1); busyDone++; busyShow(); }
-function srcMark(n, err){ const o = SRC[n] || (SRC[n] = {}); o.t = Date.now(); o.err = err || ''; if(!err) o.ok = o.t; if(!$('#menu').classList.contains('hide')) renderSources(); }
+function srcMark(n, err){ const o = SRC[n] || (SRC[n] = {}); o.t = Date.now(); o.err = err || ''; if(!err) o.ok = o.t; if(!$('#settings').classList.contains('hide')) renderSources(); }
 function renderSources(){
   $('#srcState').innerHTML = '<b>État des sources</b>' + SRCN.map(a => { const o = SRC[a[1]];
     return `<div><i class="${!o ? '' : o.err ? 'ko' : 'ok'}"></i>${a[1]} : ${!o ? 'pas encore appelée' : o.err ? 'échec à ' + hm(o.t) + ' (' + esc(o.err) + ')' + (o.ok ? ', dernier succès à ' + hm(o.ok) : '') : 'reçue à ' + hm(o.ok)}</div>`; }).join('');
@@ -1021,7 +1043,7 @@ function rose(p){
 async function loadBera(){
   S.bera = null; S.beraMsg = '';
   $('#beraKeyHint').classList.toggle('hide', !!S.mfKey);
-  if(!S.mfKey){ S.beraMsg = 'Pour afficher le BERA, renseignez votre clé API Météo-France dans le menu de la carte.'; return; }
+  if(!S.mfKey){ S.beraMsg = 'Pour afficher le BERA, renseignez votre clé API Météo-France dans les paramètres.'; return; }
   try{
     let id = S.massif === 'auto' ? await findMassif(S.place.lat, S.place.lon) : +S.massif;
     if(!id){ S.beraMsg = 'Ce point se situe hors des massifs couverts par un BERA. Vous pouvez choisir un massif dans la liste.'; return; }
@@ -1061,7 +1083,7 @@ function fbox(f){
 }
 async function loadBeraMap(){
   const seq = ++beraSeq;
-  if(!S.mfKey){ G.bera.clearLayers(); setInfo('bera', 'BERA : clé API Météo-France à renseigner dans le menu de la carte.'); return; }
+  if(!S.mfKey){ G.bera.clearLayers(); setInfo('bera', 'BERA : clé API Météo-France à renseigner dans les paramètres.'); return; }
   try{
     const geo = await getMassifs(), bb = map.getBounds();
     const vis = (geo.features || []).filter(f => { const x = fbox(f); return x && bb.intersects([[x[0], x[1]], [x[2], x[3]]]); });
@@ -1678,7 +1700,7 @@ let camAt = null;
 async function loadCam(){
   if(camAt && S.windyKey && map.getZoom() === camAt.z && G.cam.getLayers().length && map.getCenter().distanceTo(camAt.c) < map.getCenter().distanceTo(map.getBounds().getNorthEast()) * .3) return;
   G.cam.clearLayers(); camAt = {c: map.getCenter(), z: map.getZoom()};
-  if(!S.windyKey){ setInfo('cam', 'Webcams : clé API Windy à renseigner dans « Aide, légende et réglages ».'); return; }
+  if(!S.windyKey){ setInfo('cam', 'Webcams : clé API Windy à renseigner dans les paramètres.'); return; }
   if(map.getZoom() < 8){ setInfo('cam', 'Webcams : zoomez pour les afficher.'); return; }
   const c = map.getCenter(), rad = clamp(Math.round(c.distanceTo(map.getBounds().getNorthEast()) / 1000), 5, 250);
   try{
@@ -1996,19 +2018,74 @@ function welcome(){
   $('#welcome').classList.remove('hide');
 }
 function openMenu(){
-  closeBoard(); closeSheet(); syncMenu(); renderSources(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
+  closeBoard(); closeSheet(); closeMenu(); cfgUi = null; syncMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
 }
-function closeMenu(){ $('#menu').classList.add('hide'); }
-/* préréglages : ce qu'on regarde d'abord pour chaque sport */
-const PRESETS = {trail: {wx: 'wx', lay: []}, alpi: {wx: 'wx', lay: ['sea']}, ski: {wx: 'snow', lay: ['bera', 'slope']}, vol: {wx: 'wind', lay: ['bal', 'sites']}};
-const presetOn = k => { const q = PRESETS[k]; return LAY.wx && mapParam === q.wx && ['sea', 'bera', 'bal', 'sites', 'cam', 'slope', 'shade'].every(l => !!LAY[l] === q.lay.includes(l)); };
-function setPreset(k){
-  const q = PRESETS[k]; LAY.wx = true; mapParam = q.wx; ['sea', 'bera', 'bal', 'sites', 'cam', 'slope', 'shade'].forEach(l => LAY[l] = q.lay.includes(l));
-  store.set('mm_layers', LAY); store.set('mm_param', mapParam); S.sport = k; store.set('mm_sport', k); syncMenu(); refreshLayers();
+function openSettings(){
+  closeBoard(); closeSheet(); closeMenu(); syncMenu(); renderSources(); $('#settings').classList.remove('hide'); $('#settings').scrollTop = 0;
 }
+function closeMenu(){ $('#menu').classList.add('hide'); $('#settings').classList.add('hide'); }
+/* configurations d'affichage : fond, météo et couches, par défaut une par sport ; créées, renommées et supprimées par l'utilisateur (clé mm_configs) */
+const CFG_LAY = ['sea', 'bera', 'slope', 'shade', 'bal', 'radar', 'sat', 'flash', 'sites', 'cam', 'aim'];
+const CFG_WXN = {wx: 'Temps', wind: 'Vent', rain: 'Pluie et neige', alt: 'Vent en altitude', snow: 'Neige fraîche', regel: 'Regel', off: 'Sans météo'};
+const CFG_LAYN = {sea: 'mer de nuages', bera: 'BERA', slope: 'pentes', shade: 'ombres', bal: 'balises', radar: 'radar', sat: 'satellite', flash: 'foudre', sites: 'sites', cam: 'webcams', aim: 'viseur'};
+const CFG_DEF = () => [{name: 'Trail / rando', sport: 'trail', wx: 'wx', lay: []}, {name: 'Alpinisme / escalade', sport: 'alpi', wx: 'wx', lay: ['sea']},
+  {name: 'Ski de rando', sport: 'ski', wx: 'snow', lay: ['bera', 'slope']}, {name: 'Parapente', sport: 'vol', wx: 'wind', lay: ['bal', 'sites']}];
+let CFGS = store.get('mm_configs', null), cfgUi = null;
+if(!Array.isArray(CFGS)) CFGS = CFG_DEF();
+CFGS = CFGS.filter(c => c && typeof c.name === 'string' && CFG_WXN[c.wx] && Array.isArray(c.lay));
+const cfgNow = () => ({wx: LAY.wx ? mapParam : 'off', lay: CFG_LAY.filter(l => LAY[l]), base: store.get('mm_base', 'Plan'), alt: altLv, sport: S.sport});
+const cfgOn = c => { const n = cfgNow(); return c.wx === n.wx && CFG_LAY.every(l => c.lay.includes(l) === n.lay.includes(l)) && (!c.base || c.base === n.base) && (c.wx !== 'alt' || !c.alt || c.alt === n.alt); };
+const cfgTxt = c => [c.base, CFG_WXN[c.wx] + (c.wx === 'alt' && c.alt ? ' ' + ({850: '1 500', 800: '2 000', 700: '3 000'}[c.alt] || '') + ' m' : '')].concat(c.lay.filter(l => CFG_LAYN[l]).map(l => CFG_LAYN[l])).filter(Boolean).join(' · ');
+function cfgApply(c){
+  LAY.wx = c.wx !== 'off'; if(LAY.wx) mapParam = c.wx; CFG_LAY.forEach(l => LAY[l] = c.lay.includes(l));
+  if(c.alt){ altLv = c.alt; store.set('mm_altlv', altLv); }
+  if(c.base && map) setBase(c.base);
+  if(c.sport && SPORTS.some(q => q[0] === c.sport)){ S.sport = c.sport; store.set('mm_sport', c.sport); }
+  store.set('mm_layers', LAY); store.set('mm_param', mapParam); cfgUi = null; syncMenu(); refreshLayers();
+}
+function cfgSave(name){
+  name = (name || '').trim().slice(0, 40); if(!name) return;
+  const c = Object.assign(cfgNow(), {name}), k = CFGS.findIndex(q => q.name.toLowerCase() === name.toLowerCase());
+  if(k >= 0) CFGS[k] = c; else CFGS.push(c);
+  store.set('mm_configs', CFGS);
+}
+function cfgRename(k, name){ name = (name || '').trim().slice(0, 40); if(CFGS[k] && name){ CFGS[k].name = name; store.set('mm_configs', CFGS); } }
+function setPreset(k){ const c = CFGS.find(q => q.sport === k && !q.base) || CFG_DEF().find(q => q.sport === k); if(c) cfgApply(c); }
+const CFG_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const CFG_BIN = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+function renderCfg(){
+  const box = $('#cfgList'); box.textContent = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+  const btn = (cls, act, k, label, html) => { const b = el('button', cls); b.dataset.a = act; b.dataset.k = k; b.setAttribute('aria-label', label); b.title = label; if(html[0] === '<') b.innerHTML = html; else b.textContent = html; return b; };
+  const field = (val, label) => { const i = el('input'); i.type = 'text'; i.value = val; i.maxLength = 40; i.autocomplete = 'off'; i.setAttribute('aria-label', label); return i; };
+  let on = false;
+  CFGS.forEach((c, k) => {
+    const act = cfgOn(c), row = el('div', 'cfg' + (act ? ' on' : '')); on = on || act;
+    if(cfgUi && cfgUi.k === k && cfgUi.m === 'edit'){ row.appendChild(field(c.name, 'Nouveau nom de la configuration')); row.appendChild(btn('cbtn ok', 'okedit', k, 'Valider le nom', 'OK')); }
+    else if(cfgUi && cfgUi.k === k && cfgUi.m === 'del'){ row.appendChild(el('span', 'cask', 'Supprimer « ' + c.name + ' » ?')); row.appendChild(btn('cbtn ok', 'okdel', k, 'Supprimer', 'Oui')); row.appendChild(btn('cbtn', 'cancel', k, 'Annuler', 'Non')); }
+    else { const b = el('button', 'cname', c.name); b.dataset.a = 'apply'; b.dataset.k = k; b.setAttribute('aria-pressed', act); b.appendChild(el('small', '', cfgTxt(c)));
+      row.appendChild(b); row.appendChild(btn('cbtn', 'edit', k, 'Renommer ' + c.name, CFG_PEN)); row.appendChild(btn('cbtn', 'del', k, 'Supprimer ' + c.name, CFG_BIN)); }
+    box.appendChild(row); });
+  const row = el('div', 'cfg add');
+  if(cfgUi && cfgUi.m === 'add'){ row.appendChild(field('', 'Nom de la nouvelle configuration')); row.firstChild.placeholder = 'Nom de la configuration'; row.appendChild(btn('cbtn ok', 'okadd', -1, 'Enregistrer', 'OK')); }
+  else { const b = el('button', 'cname', '+ Enregistrer l\u2019affichage actuel'); b.dataset.a = 'add'; b.appendChild(el('small', '', on ? 'Il correspond déjà à une configuration' : cfgTxt(cfgNow()))); row.appendChild(b); }
+  box.appendChild(row);
+  const i = box.querySelector('input'); if(i){ i.focus(); i.select(); }
+}
+function cfgAct(a, k, val){
+  if(a === 'apply') return cfgApply(CFGS[k]);
+  if(a === 'edit' || a === 'del' || a === 'add') cfgUi = {m: a, k};
+  else { if(a === 'okedit') cfgRename(k, val); if(a === 'okadd') cfgSave(val); if(a === 'okdel'){ CFGS.splice(k, 1); store.set('mm_configs', CFGS); } cfgUi = null; }
+  renderCfg();
+}
+$('#cfgList').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ const i = b.parentNode.querySelector('input'); cfgAct(b.dataset.a, +b.dataset.k, i ? i.value : ''); } });
+$('#cfgList').addEventListener('keydown', e => { if(e.target.tagName !== 'INPUT') return;
+  if(e.key === 'Enter'){ const b = e.target.parentNode.querySelector('.ok'); cfgAct(b.dataset.a, +b.dataset.k, e.target.value); }
+  else if(e.key === 'Escape'){ e.stopPropagation(); cfgUi = null; renderCfg(); } });
+$('#cfgReset').addEventListener('click', () => { CFG_DEF().reverse().forEach(d => { const k = CFGS.findIndex(c => c.name === d.name); if(k >= 0) CFGS.splice(k, 1); CFGS.unshift(d); }); store.set('mm_configs', CFGS); cfgUi = null; renderCfg(); });
 function syncMenu(){
   document.querySelectorAll('#optTheme input').forEach(i => i.checked = i.value === store.get('mm_theme', 'auto'));
-  $('#optPreset').innerHTML = SPORTS.map(([k, name]) => `<button data-p="${k}" aria-pressed="${presetOn(k)}">${name}</button>`).join('');
+  renderCfg();
   document.querySelectorAll('#optBase input').forEach(i => i.checked = BASES && BASES[i.value] === baseLayer);
   document.querySelectorAll('#optWx input').forEach(i => i.checked = i.value === (LAY.wx ? mapParam : 'off'));
   document.querySelectorAll('#optLay input').forEach(i => i.checked = !!LAY[i.value]);
@@ -2020,9 +2097,10 @@ $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hid
 $('#menuClose').addEventListener('click', closeMenu);
 $('#err').addEventListener('click', () => showErr(''));
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ favList(false); closeMenu(); closeBoard(); closeSheet(); } });
-$('#optBase').addEventListener('change', e => { if(map) setBase(e.target.value); });
-$('#altLv').addEventListener('change', e => { altLv = +e.target.value; store.set('mm_altlv', altLv); if(mapParam === 'alt'){ renderLegend(); drawWx(); } });
-$('#optPreset').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setPreset(b.dataset.p); });
+$('#optBase').addEventListener('change', e => { if(map){ setBase(e.target.value); syncMenu(); } });
+$('#altLv').addEventListener('change', e => { altLv = +e.target.value; store.set('mm_altlv', altLv); if(mapParam === 'alt'){ renderLegend(); drawWx(); } renderCfg(); });
+$('#btnSet').addEventListener('click', () => $('#settings').classList.contains('hide') ? openSettings() : closeMenu());
+$('#setClose').addEventListener('click', closeMenu);
 $('#optWx').addEventListener('change', e => {
   if(e.target.name !== 'wx') return;
   const k = e.target.value; LAY.wx = k !== 'off'; if(LAY.wx) mapParam = k;

@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v20 (affichée dans le menu de la carte, « Aide, légende et réglages · vNN » et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v20 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -18,14 +18,15 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - Un seul fichier, `index.html` (environ 1 350 lignes) : HTML, CSS et JavaScript sans framework ni étape de compilation.
 - Leaflet 1.9.4, chargé depuis cdnjs. Graphiques dessinés sur canvas.
 - Aucun serveur : toutes les API sont appelées depuis le navigateur.
-- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_sport` (sport choisi), `mm_theme` (auto, light ou dark), `mm_altlv` (niveau du vent en altitude : 850, 800 ou 700), `mm_boardsrc` (favoris ou lieux de la carte), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut), `mm_seen` (accueil du premier lancement déjà vu).
+- Réglages dans `localStorage`, clés préfixées `mm_` (`mm_layers` porte aussi `bera`) : `mm_place`, `mm_favs`, `mm_model`, `mm_off`, `mm_layers`, `mm_param`, `mm_view`, `mm_base`, `mm_massif`, `mm_massifs`, `mm_mfkey`, `mm_windykey`, `mm_legend` (légende repliée), `mm_sport` (sport choisi), `mm_theme` (auto, light ou dark), `mm_altlv` (niveau du vent en altitude : 850, 800 ou 700), `mm_boardsrc` (favoris ou lieux de la carte), `mm_basev` (marqueur : fond « Plan » appliqué une fois par défaut), `mm_seen` (accueil du premier lancement déjà vu), `mm_configs` (configurations d'affichage).
 
 **Interface (depuis la v13)** : plus d'onglets en haut. La carte occupe tout l'écran sous l'en-tête (logo, recherche).
 
 | Élément | Contenu |
 |---|---|
-| Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en bas à droite, au-dessus du bandeau horaire : menu (couches) et « Ma position » |
-| Menu de la carte (`#menu`) | Fond de carte, météo affichée (Temps, Vent, Pluie, Rien), couches (Mer de nuages, BERA, Pentes, Ombres du relief, Balises, Sites, Webcams, Viseur), aide, clés API, zones, diagnostic |
+| Carte (accueil) | Carte plein écran, curseur 0-23 h, flèches de jour ; boutons en bas à droite, au-dessus du bandeau horaire : Affichage (carrés superposés), « Ma position », Paramètres (roue) |
+| Affichage (`#menu`) | En haut les configurations (une par sport par défaut, plus celles créées ; appliquer, renommer, supprimer, rétablir), puis tout ce qu'on peut afficher : fond de carte, météo, couches |
+| Paramètres (`#settings`) | Apparence, aller à une zone, clés API, état des sources et diagnostic, aide, version |
 | Panneau du point (`#sheet`) | S'ouvre par un appui sur un pictogramme météo, un double appui ou un appui long sur la carte, ou « Voir les prévisions ici ». Onglets : Prévisions (conditions, météogramme, créneaux), Neige & BERA, Avancé (comparaison des modèles) |
 
 Un appui simple sur la carte : altitude de la mer de nuages si la couche est affichée ; le zoom au double appui de Leaflet est désactivé. Couche BERA : massifs colorés selon le risque maximal (`loadBeraMap`, `drawBeraMap`), avec la clé Météo-France.
@@ -33,11 +34,11 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 **Fonctions principales**
 
 - Carte : `initMap`, `setBase`, `wxPoints` (pictogrammes météo : favoris puis villes de `VILLES`, sans chevauchement, jamais de quadrillage), `lattice` (grille de la mer de nuages), `setMapT`, `refreshLayers`
-- Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `syncMenu`
+- Panneau et menu : `openPoint`, `openSheet`, `sheetMode` (mi-hauteur ou plein écran sur téléphone, poignée `#sheetGrab`), `markPoint` (repère du point ouvert), `setPane`, `openMenu`, `openSettings`, `closeMenu` (ferme les deux), `syncMenu`
 - Sport choisi (`S.sport`, clé `mm_sport`, `setSport`) : il commande le score, les tuiles (`renderNow`), la ligne unique du météogramme et les créneaux du volet, ainsi que le classement
 - Synthèse du jour par règles : `synthDay`, `renderSynth`
 - « Où ki fé bo ? » (`#board`) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 30 min)
-- Préréglages par sport : `PRESETS`, `setPreset`
+- Configurations d'affichage : `CFGS` (clé `mm_configs`), `CFG_DEF`, `cfgNow`, `cfgOn`, `cfgApply`, `cfgSave`, `cfgRename`, `renderCfg` ; `setPreset(sport)` applique celle du sport (accueil)
 - Thème : `applyTheme` (attribut `data-theme` sur `<html>`, posé avant l'affichage par un petit script dans l'en-tête)
 - Vent en altitude sur la carte : choix `alt`, variables `ALTV` chargées à la demande et rangées dans `gridCache`
 - Viseur central : `aimLoad`, `aimShow` (un appel léger par déplacement, cache `aimCache`)
