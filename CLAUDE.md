@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v20 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v21 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -44,7 +44,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Viseur central : `aimLoad`, `aimShow` (un appel léger par déplacement, cache `aimCache`)
 - Relief calculé dans le navigateur (tuiles terrarium, tuile et huit voisines : `demTile`, `demMosaic`) : pentes `paintSlope` (zoom ≥ 11), ombres portées `paintShade` et `shaded` (zoom ≥ 9, retracées au changement d'heure), position du soleil `sunPos` (contrôlée contre les heures de lever et coucher d'Open-Meteo), ensoleillement direct du point `sunSpans`
 - En direct (`LIVE`, `EUM`, `loadLive`) : radar de pluie RainViewer (rafraîchi toutes les 5 min), image satellite et foudre EUMETSAT en WMS ; couches `radar`, `sat`, `flash` de `mm_layers`
-- Regel de la nuit sur la carte : choix `regel` (même règle que `renderSnow`)
+- Regel de la nuit sur la carte : choix `regel` (même règle que `renderSnow`), avec l'heure de dégel (première heure de 6 h à 18 h où la température repasse au-dessus de 0 °C)
 - Accueil au premier lancement : `welcome` (`#welcome`, sport et zone)
 - Coupe verticale (onglet Avancé) : `XS`, `loadXs` (ouest-est, sud-nord ou trace GPX lue par `parseGpx`, 80 points de relief par `elevAt`, cinq profils du modèle), `drawXs`
 - Lever et coucher du soleil : `sunNote`, `renderSun` (`daily=sunrise,sunset`, nuages bas, moyens et hauts)
