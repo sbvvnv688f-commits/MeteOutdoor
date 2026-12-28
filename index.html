@@ -161,6 +161,16 @@ section{animation:pop .2s ease-out}
 .mapbtns{position:absolute;bottom:calc(var(--tb, 110px) + 30px);right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
 .mapbtns button{width:44px;height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mapbtns button.on{color:var(--accent)}
+.wherebtn{position:absolute;left:10px;bottom:calc(var(--tb, 110px) + 8px);z-index:500;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;letter-spacing:.01em;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer}
+#boardT th,#boardT td{text-align:center;padding:6px 5px}
+#boardT td:first-child,#boardT th:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+#boardT th button,#boardT td button{border:0;background:none;padding:4px 2px;cursor:pointer;font-weight:inherit;text-align:inherit}
+#boardT th button[aria-pressed=true]{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#boardT td.sel{background:rgba(37,125,224,.10)}
+#boardT td button{display:block;width:100%;min-height:36px}
+#boardT .wn{display:block;font-size:12px}
+.medal{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--card);font-size:11px;font-weight:700;margin-right:5px}
+#boardTop{margin:0 0 10px;font-size:14px;line-height:1.45}
 .sheet{position:fixed;left:0;right:0;top:var(--hdr, 57px);bottom:0;z-index:900;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px calc(16px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .grab{display:none}
@@ -217,6 +227,7 @@ section{animation:pop .2s ease-out}
         <button id="btnMenu" aria-label="Fonds de carte, couches et réglages" title="Fonds, couches et réglages"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg></button>
         <button id="btnLocate" aria-label="Aller à ma position" title="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
       </div>
+      <button class="wherebtn" id="btnWhere">Où ki fé bo ?</button>
       <div class="mapleg" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
       <div class="tbar">
@@ -339,6 +350,18 @@ section{animation:pop .2s ease-out}
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 
+  <div id="board" class="sheet hide" role="dialog" aria-label="Où ki fé bo ? Classement des lieux par sport et par jour">
+    <div class="sheethead"><h2 class="stitle">Où ki fé bo ?</h2><button class="x" id="boardClose" aria-label="Fermer et revenir à la carte">×</button></div>
+    <div class="card">
+      <div class="chips" id="boardSport" role="group" aria-label="Sport"></div>
+      <div class="chips" id="boardSrc" role="group" aria-label="Lieux comparés"><button data-src="favs">Mes favoris</button><button data-src="map">Lieux de la carte</button></div>
+      <p id="boardTop" role="status">—</p>
+      <div class="tw"><table id="boardT"></table></div>
+      <p class="muted">Touchez un jour pour classer les lieux ce jour-là, un lieu ou une case pour ouvrir ses prévisions. Case : couleur du meilleur score de la journée et créneau de jour le plus long avec un score ≥ 70/100. « Lieux de la carte » compare les douze premiers lieux affichés.</p>
+    </div>
+    <p class="muted src">Scores calculés à partir des prévisions du modèle choisi (Open-Meteo). Le score de ski ne tient pas compte du risque d'avalanche : consultez le BERA. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  </div>
+
   <div id="menu" class="sheet hide" role="dialog" aria-label="Fonds de carte, couches et réglages">
     <div class="sheethead"><h2 class="stitle">Carte</h2><button class="x" id="menuClose" aria-label="Fermer le menu">×</button></div>
     <div class="card"><h2>Fond de carte</h2>
@@ -364,8 +387,8 @@ section{animation:pop .2s ease-out}
         </div></div>
     <div class="card">
     <details id="helpBox">
-      <summary>Aide, légende et réglages · v17</summary>
-      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
+      <summary>Aide, légende et réglages · v18</summary>
+      <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Le bouton « Où ki fé bo ? » classe vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et Pioupiou, estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
@@ -522,22 +545,37 @@ function arrow(ctx, x, y, dirFrom, len){
 
 /* ---------- profil vertical : chargement et calculs ---------- */
 function profileUrl(place, model, drop){
+  const ps = [].concat(place), hasElev = ps[0].elev != null && ps[0].elev !== '';
   const pv = PV.filter(v => !(drop >= 1 && v === 'cloud_cover'));
   const sf = SURF.filter(v => !(drop >= 2 && (v === 'cape' || v === 'apparent_temperature')));
   const hourly = sf.concat(...pv.map(v => LV.map(l => v + '_' + l + 'hPa'))).join(',');
-  let u = `${API}?latitude=${place.lat}&longitude=${place.lon}&hourly=${hourly}&models=${model}&timezone=auto&forecast_days=${model.startsWith('meteofrance') ? 4 : 7}`;
-  if(place.elev != null && place.elev !== '') u += '&elevation=' + place.elev;
+  let u = `${API}?latitude=${ps.map(q => q.lat).join(',')}&longitude=${ps.map(q => q.lon).join(',')}&hourly=${hourly}&models=${model}&timezone=auto&forecast_days=${model.startsWith('meteofrance') ? 4 : 7}`;
+  if(hasElev) u += '&elevation=' + ps.map(q => q.elev).join(',');
   return u;
 }
 async function loadProfile(){
-  const place = S.place, model = S.pmodel;
+  const place = S.place, model = S.pmodel, c = profCache.get(profKey(place, model));
+  if(c && Date.now() - c.t < 18e5) return c.P;
   let j, lastErr;
   for(let drop = 0; drop < 3 && !j; drop++){
     try{ j = await getJSON(profileUrl(place, model, drop)); }
     catch(e){ lastErr = e; if(/réseau/.test(e.message)) break; }
   }
   if(!j) throw lastErr;
-  return buildProfile(j);
+  const P = buildProfile(j); profCache.set(profKey(place, model), {t: Date.now(), P}); return P;
+}
+/* profils de plusieurs lieux en un seul appel (deux si certains ont une altitude imposée), gardés 30 minutes */
+const profCache = new Map(), profKey = (q, model) => q.lat + ',' + q.lon + ',' + (q.elev != null && q.elev !== '' ? q.elev : '') + ',' + model;
+async function loadProfiles(places){
+  const model = S.pmodel, out = places.map(q => { const c = profCache.get(profKey(q, model)); return c && Date.now() - c.t < 18e5 ? c.P : null; });
+  for(const withElev of [true, false]){
+    const ks = places.map((q, k) => k).filter(k => !out[k] && (places[k].elev != null && places[k].elev !== '') === withElev); if(!ks.length) continue;
+    let j, lastErr;
+    for(let drop = 0; drop < 3 && !j; drop++){ try{ j = await getJSON(profileUrl(ks.map(k => places[k]), model, drop)); }catch(e){ lastErr = e; if(/injoignable|limit/i.test(e.message)) break; } }
+    if(!j) throw lastErr;
+    (Array.isArray(j) ? j : [j]).forEach((r, n) => { const P = buildProfile(r); profCache.set(profKey(places[ks[n]], model), {t: Date.now(), P}); out[ks[n]] = P; });
+  }
+  return out;
 }
 const rhToCc = rh => rh == null ? 0 : Math.round(Math.pow(clamp((rh - 70) / 30, 0, 1), 2) * 100);
 function buildProfile(j){
@@ -1469,7 +1507,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v17 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v18 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -1580,7 +1618,7 @@ function markPoint(){
   if(q.x < 40 || q.x > sz.x - 40 || q.y < 60 || q.y > vis - 50) map.panBy([q.x - sz.x / 2, q.y - vis / 2], {animate: true});
 }
 function openSheet(pane, mode){
-  closeMenu(); $('#sheet').classList.remove('hide'); $('#sheet').scrollTop = 0; if(mode) sheetMode(mode); setPane(pane || S.pane);
+  closeMenu(); closeBoard(); $('#sheet').classList.remove('hide'); $('#sheet').scrollTop = 0; if(mode) sheetMode(mode); setPane(pane || S.pane);
 }
 function closeSheet(){ $('#sheet').classList.add('hide'); $('#sheet').classList.remove('mid'); markPoint(); }
 let grabY = null;
@@ -1597,8 +1635,54 @@ async function setPane(t){
   if(t === 'mod'){ try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
   if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
+/* ---------- « Où ki fé bo ? » : les lieux classés par sport et par jour (favoris ou lieux affichés sur la carte) ---------- */
+const BD = {sport: store.get('mm_sport', 'trail'), src: store.get('mm_boardsrc', 'favs'), day: null, places: [], Ps: [], seq: 0};
+const boardOpen = () => !$('#board').classList.contains('hide');
+function closeBoard(){ $('#board').classList.add('hide'); }
+function dayStat(P, k, date){
+  const d = P && P.days.find(x => x.d === date); if(!d) return null;
+  const w = bestWindow(P, k, d); let mx = 0; for(let i = d.i0; i <= d.i1; i++) if(P.s.is_day[i] !== 0) mx = Math.max(mx, P.score[k][i]);
+  const hr = i => +P.time[i].slice(11, 13);
+  return {w, mx, v: w ? 1000 + w.len * 100 + w.avg : mx, txt: w ? hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : '—', t0: w ? P.time[w.a] : d.d + 'T12:00'};
+}
+async function openBoard(){
+  closeSheet(); closeMenu(); favList(false); $('#board').classList.remove('hide'); $('#board').scrollTop = 0;
+  $('#boardSport').innerHTML = SPORTS.map(([k, name]) => `<button data-k="${k}" aria-pressed="${k === BD.sport}">${name}</button>`).join('');
+  document.querySelectorAll('#boardSrc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === BD.src));
+  const places = BD.src === 'favs' ? S.favs.slice(0, 15) : wxPoints().slice(0, 12), seq = ++BD.seq;
+  BD.places = places; BD.Ps = [];
+  if(!places.length){ $('#boardT').innerHTML = ''; $('#boardTop').textContent = BD.src === 'favs' ? 'Aucun favori : ouvrez un point puis touchez « ☆ Favori ».' : 'Aucun lieu affiché sur la carte : déplacez-la ou zoomez.'; return; }
+  $('#boardTop').textContent = 'Chargement des prévisions de ' + places.length + ' lieu' + (places.length > 1 ? 'x' : '') + '…'; $('#boardT').innerHTML = '';
+  try{ const Ps = await loadProfiles(places); if(seq !== BD.seq) return; BD.Ps = Ps; renderBoard(); }
+  catch(e){ if(seq === BD.seq) $('#boardTop').textContent = 'Prévisions indisponibles : ' + e.message; }
+}
+function renderBoard(){
+  const P0 = BD.Ps.find(Boolean); if(!P0) return;
+  const days = P0.days.filter(d => d.i1 >= P0.now).map(d => d.d);
+  if(!days.includes(BD.day)) BD.day = mapTimes && days.includes(mapTimes[mapT].slice(0, 10)) ? mapTimes[mapT].slice(0, 10) : days[0];
+  const k = BD.sport, rows = BD.places.map((q, n) => ({q, n, st: days.map(d => dayStat(BD.Ps[n], k, d))}));
+  const di = days.indexOf(BD.day); rows.sort((a, b) => ((b.st[di] || {v: -1}).v) - ((a.st[di] || {v: -1}).v));
+  const good = rows.filter(r => r.st[di] && r.st[di].w), dl = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric'}).replace('.', '');
+  const dayLong = new Date(BD.day + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'}), sp = SPORTS.find(a => a[0] === k)[1].toLowerCase();
+  $('#boardTop').innerHTML = good.length ? `<b>${esc(dayLong)}, ${esc(sp)}</b> : ` + good.slice(0, 3).map((r, n) => `<span class="medal">${n + 1}</span>${esc(r.q.name)} (${r.st[di].txt})`).join(' · ')
+    : `<b>${esc(dayLong)}, ${esc(sp)}</b> : aucun lieu n'a de créneau favorable d'au moins deux heures.`;
+  $('#boardT').innerHTML = '<tr><th>Lieu</th>' + days.map(d => `<th><button data-day="${d}" aria-pressed="${d === BD.day}">${dl(d)}</button></th>`).join('') + '</tr>' +
+    rows.map(r => { const rk = good.indexOf(r);
+      return `<tr><td><button data-n="${r.n}">${rk >= 0 && rk < 3 ? `<span class="medal">${rk + 1}</span>` : ''}${esc(r.q.name)}</button></td>` +
+        r.st.map((st, j) => `<td class="${j === di ? 'sel' : ''}">` + (st ? `<button data-n="${r.n}" data-t="${st.t0}" aria-label="${esc(r.q.name)}, ${dl(days[j])} : ${clsName(st.mx)}, créneau ${st.txt}"><span class="dot" style="background:var(${cls(st.mx)});margin:0"></span><span class="wn">${st.txt}</span></button>` : '—') + '</td>').join('') + '</tr>'; }).join('');
+}
+$('#btnWhere').addEventListener('click', openBoard);
+$('#boardClose').addEventListener('click', closeBoard);
+$('#boardSport').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; BD.sport = b.dataset.k; store.set('mm_sport', BD.sport);
+  document.querySelectorAll('#boardSport button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderBoard(); });
+$('#boardSrc').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; BD.src = b.dataset.src; store.set('mm_boardsrc', BD.src); openBoard(); });
+$('#boardT').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.day){ BD.day = b.dataset.day; renderBoard(); return; }
+  const q = BD.places[+b.dataset.n]; closeBoard(); if(map) map.setView([q.lat, q.lon], Math.max(map.getZoom(), 10), {animate: false});
+  if(b.dataset.t && mapTimes){ const i = mapTimes.findIndex(t => t.slice(0, 13) === b.dataset.t.slice(0, 13)); if(i >= 0) setMapT(i); }
+  openPoint(q.lat, q.lon, q.name, q.elev); });
 function openMenu(){
-  closeSheet(); syncMenu(); renderSources(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
+  closeBoard(); closeSheet(); syncMenu(); renderSources(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
 }
 function closeMenu(){ $('#menu').classList.add('hide'); }
 function syncMenu(){
@@ -1611,7 +1695,7 @@ $('#sheetClose').addEventListener('click', closeSheet);
 $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hide') ? openMenu() : closeMenu());
 $('#menuClose').addEventListener('click', closeMenu);
 $('#err').addEventListener('click', () => showErr(''));
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ favList(false); closeMenu(); closeSheet(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ favList(false); closeMenu(); closeBoard(); closeSheet(); } });
 $('#optBase').addEventListener('change', e => { if(map) setBase(e.target.value); });
 $('#optWx').addEventListener('change', e => {
   const k = e.target.value; LAY.wx = k !== 'off'; if(LAY.wx) mapParam = k;
