@@ -214,6 +214,9 @@ section{animation:pop .2s ease-out}
 .aim button:empty{display:none}
 .volonly{display:none}
 #volLine{margin:6px 0 0;font-size:13px;color:var(--serious);font-weight:600}
+#vigLine{margin:0 0 8px;font-size:13.5px;line-height:1.4}
+#vigLine i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.35)}
+#vigLine a{color:inherit;white-space:nowrap}
 #volLine:empty{display:none}
 .vol .volonly{display:revert}
 #snd{display:block;width:100%}
@@ -392,6 +395,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
   <section id="tab-jour" class="hide">
     <div class="card">
       <h2 id="hrTitle">Aujourd'hui</h2>
+      <p id="vigLine" class="hide" role="status"></p>
       <p id="synTxt" class="muted" style="margin:0 0 8px">Chargement des prévisions…</p>
       <div class="hrs" id="hrs"></div>
       <p id="rainIn" class="muted" style="margin:8px 0 0"></p>
@@ -727,7 +731,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
@@ -2071,6 +2075,70 @@ async function rainIn(lat, lon){
 async function rainNote(){
   const p = S.place, el = $('#rainIn'); el.textContent = '';
   try{ const txt = await rainIn(p.lat, p.lon); if(S.place === p || (S.place.lat === p.lat && S.place.lon === p.lon)) el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.textContent = ''; }
+}
+/* ---------- vigilance météorologique de Météo-France, pour le département du point ouvert ----------
+   Jeu « Vigilance météorologique » de data.gouv.fr (Licence Ouverte 2.0, ni clé ni quota ; vérifié en réel le 29/12/2026) :
+   files.data.gouv.fr/meteofrance/data/vigilance/metropole/<AAAA>/<MM>/<JJ>/<HHMMSS>/CDP_CARTE_EXTERNE.json, date et heure de diffusion en temps universel,
+   au moins deux bulletins par jour (6 h et 16 h locales). Cette adresse redirige vers le dépôt ci-dessous, appelé directement : la redirection ne porte
+   pas d'en-tête CORS, le dépôt si. Environ 206 ko, lus à l'ouverture d'un point et gardés 30 min. Identifiants des phénomènes et des couleurs : descriptif
+   technique de Météo-France joint au jeu (version du 11/09/2023). Les crues n'ont pas d'heures. Le département vient de geo.api.gouv.fr (rien hors de France).
+   Une ligne, seulement à partir du jaune ; si la source ne répond pas, la ligne le dit : son absence ne doit pas passer pour « pas de vigilance ». */
+const VIGB = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/', VIGP = 'data/vigilance/metropole/', VIGG = 'https://geo.api.gouv.fr/communes', VIGU = 'https://vigilance.meteofrance.fr/';
+const VIGN = {1: 'vent', 2: 'pluie-inondation', 3: 'orages', 4: 'crues', 5: 'neige-verglas', 6: 'canicule', 7: 'grand froid', 8: 'avalanches', 9: 'vagues-submersion'}, VIGC = {2: ['jaune', '#f9ff00'], 3: ['orange', '#f7a401'], 4: ['rouge', '#e71919']};
+const VIG = {t: 0, p: null, dep: new Map(), seq: 0};
+function vigDep(lat, lon){
+  const k = lat.toFixed(3) + ',' + lon.toFixed(3); if(VIG.dep.has(k)) return VIG.dep.get(k);
+  const n = srcName(VIGG), pr = fetch(VIGG + '?lat=' + lat.toFixed(4) + '&lon=' + lon.toFixed(4) + '&fields=codeDepartement,departement').then(r => { if(!r.ok) throw new Error('erreur ' + r.status); return r.json(); })
+    .then(j => { srcMark(n, ''); const c = Array.isArray(j) && j[0]; return c && c.codeDepartement ? {code: String(c.codeDepartement), nom: (c.departement && c.departement.nom) || String(c.codeDepartement)} : null; },
+      e => { VIG.dep.delete(k); srcMark(n, /^erreur/.test(e.message) ? e.message : 'injoignable'); throw e; });
+  VIG.dep.set(k, pr); if(VIG.dep.size > 60) VIG.dep.delete(VIG.dep.keys().next().value); return pr;
+}
+/* le dernier bulletin diffusé : dossier le plus récent du jour (temps universel), à défaut de la veille */
+function vigGet(){
+  if(VIG.p && Date.now() - VIG.t < 18e5) return VIG.p;
+  const n = srcName(VIGB), day = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10).replace(/-/g, '/') + '/';
+  const last = async k => { const r = await fetch(VIGB + '?list-type=2&delimiter=/&prefix=' + VIGP + day(k)); if(!r.ok) throw new Error('erreur ' + r.status);
+    const a = [...(await r.text()).matchAll(/<Prefix>([^<]+\/\d{6}\/)<\/Prefix>/g)].map(m => m[1]).sort(); return a.length ? a[a.length - 1] : null; };
+  const pr = (async () => { const dir = await last(0) || await last(1); if(!dir) throw new Error('aucun bulletin');
+    const r = await fetch(VIGB + dir + 'CDP_CARTE_EXTERNE.json'); if(!r.ok) throw new Error('erreur ' + r.status);
+    const j = await r.json(); if(!j || !j.product || !Array.isArray(j.product.periods)) throw new Error('format inattendu'); return j.product; })()
+    .then(P => { srcMark(n, ''); return P; }, e => { VIG.p = null; srcMark(n, /^(erreur|aucun|format)/.test(e.message) ? e.message : 'injoignable'); throw e; });
+  VIG.p = pr; VIG.t = Date.now(); return pr;
+}
+/* phénomènes en vigilance jaune ou plus pour un département, aujourd'hui et demain (échéances encore en cours à l'instant « now ») */
+function vigItems(P, code, now){
+  const off = parisOff() * 1000, dayOf = ms => new Date(ms + off).toISOString().slice(0, 10), d0 = dayOf(now), d1 = dayOf(now + 864e5), out = []; let max = 1;
+  const hh = ms => { const H = new Date(ms + off).getUTCHours(); return H ? H + ' h' : 'minuit'; };
+  for(const per of P.periods || []){
+    const b = Date.parse(per.begin_validity_time), e = Date.parse(per.end_validity_time); if(!(e > now)) continue;
+    const day = dayOf(b), lab = day === d0 ? 'aujourd\'hui' : day === d1 ? 'demain' : ''; if(!lab) continue;
+    const dom = ((per.timelaps || {}).domain_ids || []).find(x => x.domain_id === code); if(!dom) continue;
+    const it = [];
+    for(const ph of dom.phenomenon_items || []){ const c = +ph.phenomenon_max_color_id, nm = VIGN[ph.phenomenon_id]; if(!(c >= 2) || !nm || !VIGC[c]) continue;
+      const T = (ph.timelaps_items || []).filter(t => t.color_id >= 2 && Date.parse(t.end_time) > now); let h = '';
+      if((ph.timelaps_items || []).length && !T.length) continue;   /* plage déjà passée */
+      if(T.length){ const tb = Math.min(...T.map(t => Date.parse(t.begin_time))), te = Math.max(...T.map(t => Date.parse(t.end_time))), late = tb > Math.max(b, now) + 18e5, early = te < e - 18e5;
+        h = late && early ? hh(tb) + ' à ' + hh(te) : late ? 'dès ' + hh(tb) : early ? 'jusqu\'à ' + hh(te) : ''; }
+      max = Math.max(max, c); it.push({n: nm, c, h}); }
+    if(it.length) out.push({lab, it});
+  }
+  return {max, out};
+}
+/* « aujourd'hui, avalanches ; demain, vent (dès 16 h) » ; les deux jours réunis quand ils disent la même chose */
+function vigTxt(v){
+  const one = o => o.it.map(x => x.n + (x.c < v.max || x.h ? ' (' + [x.c < v.max ? VIGC[x.c][0] : '', x.h].filter(Boolean).join(', ') + ')' : '')).join(', ').replace(/, ([^,]*)$/, ' et $1'), t = v.out.map(one);
+  return t.length === 2 && t[0] === t[1] ? 'aujourd\'hui et demain, ' + t[0] : v.out.map((o, i) => o.lab + ', ' + t[i]).join(' ; ');
+}
+async function vigLine(){
+  const el = $('#vigLine'), p = S.place, seq = ++VIG.seq, link = t => ` <a href="${VIGU}" target="_blank" rel="noopener">${t} ↗</a>`; el.classList.add('hide'); el.innerHTML = '';
+  if(!p) return;
+  try{
+    const dep = await vigDep(p.lat, p.lon); if(seq !== VIG.seq || !dep) return;
+    const v = vigItems(await vigGet(), dep.code, Date.now()); if(seq !== VIG.seq || !v.out.length) return;
+    el.innerHTML = `<i style="background:${VIGC[v.max][1]}"></i><b>Vigilance ${VIGC[v.max][0]}</b> · ${esc(dep.nom)} : `
+      + vigTxt(v) + '.' + link('Météo-France');
+    el.classList.remove('hide');
+  }catch(e){ if(seq === VIG.seq){ el.innerHTML = 'Vigilance Météo-France : indisponible pour l\'instant.' + link('La consulter'); el.classList.remove('hide'); } }
 }
 /* webcam la plus proche du point ouvert (Windy, seulement si la clé est renseignée) : une ligne repliée, l'image n'est chargée qu'à l'ouverture */
 const camNearC = new Map();
@@ -3470,7 +3538,7 @@ async function refresh(){
   /* deux ouvertures qui se croisent (un lieu puis un autre avant la fin du premier chargement) : seule la dernière s'affiche */
   const seq = ++refSeq;
   try{
-    rainNote(); camNear(); loadWeek();
+    rainNote(); camNear(); loadWeek(); vigLine();
     refreshBera().catch(e => { S.bera = null; S.beraMsg = 'Bulletin illisible (' + e.message + ').'; try{ renderBera(); }catch(e2){} });
     const P = await loadProfile(); if(seq !== refSeq) return;
     S.P = P; S.sel = S.P.now; syncSel();
