@@ -110,11 +110,11 @@ th{color:var(--ink2);font-weight:500}
 .mleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 #mleg2 button[aria-pressed=false]{opacity:.8}
 #cspan{margin:8px 0 2px}
-#map{height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#map{height:calc(100vh - var(--hdr, 101px));height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.carte main{padding:0;max-width:none}
 body.carte main > p{margin:10px 12px}
 .mapcard{padding:0;border:0;border-radius:0;margin:0;background:none;position:relative}
-.tpanel{position:absolute;left:8px;right:8px;top:calc(100dvh - var(--hdr, 101px) - var(--tb, 110px));z-index:500;background:var(--card);border-radius:12px;padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));box-shadow:0 2px 10px rgba(0,0,0,.35);max-width:560px;margin:0 auto}
+.tpanel{position:absolute;left:8px;right:8px;top:calc(100vh - var(--hdr, 101px) - var(--tb, 110px));top:calc(100dvh - var(--hdr, 101px) - var(--tb, 110px));z-index:500;background:var(--card);border-radius:12px;padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));box-shadow:0 2px 10px rgba(0,0,0,.35);max-width:560px;margin:0 auto}
 #map .leaflet-top{top:0}
 #map .leaflet-bottom{bottom:var(--tb, 110px)}
 .chips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin-bottom:8px}
@@ -299,7 +299,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 .selpt{width:22px;height:22px;border-radius:50%;border:3px solid var(--accent);background:rgba(37,125,224,.18);box-shadow:0 0 0 2px #fff}
 @media (max-width:899px){
   .sheet{transition:top .22s ease-out}
-  #sheet.mid{top:54dvh;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.3)}
+  #sheet.mid{top:54vh;top:54dvh;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.3)}
   #sheet.mid .synhead{touch-action:none;cursor:grab}
   #sheet .grab{display:block;position:sticky;top:0;z-index:3;width:100%;height:24px;margin:0;padding:0;border:0;background:var(--page);cursor:grab;touch-action:none}
   #sheet .grab i{display:block;width:44px;height:5px;border-radius:3px;background:var(--axis);margin:9px auto 0}
@@ -719,7 +719,7 @@ const S = {
   pmodel: store.get('mm_model', 'meteofrance_seamless'),
   tab: 'carte', P: null, sel: 0, cmp: null, cmpKey: '', cmpSel: null,
   off: store.get('mm_off', {}),
-  mfKey: store.get('mm_mfkey', ''), windyKey: store.get('mm_windykey', ''), massif: store.get('mm_massif', 'auto'), bera: null, beraMsg: ''
+  mfKey: store.get('mm_mfkey', ''), windyKey: store.get('mm_windykey', ''), massif: 'auto', bera: null, beraMsg: ''
 };
 
 /* ---------- utilitaires ---------- */
@@ -1362,6 +1362,8 @@ function renderSnow(){
    Conditions du relais (page Open Data d'avalanche.report, lue le 29/12/2026) : appels directs admis pour un usage courant, bulletin reproduit sans modification,
    source citée, lien vers l'original, version à jour redemandée régulièrement. La clé personnelle Météo-France ne sert plus que de secours. */
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* adresse reçue d'un service tiers : gardée seulement si c'est une adresse https (jamais « javascript: » ni autre) */
+const web = u => /^https:\/\//i.test(u || '') ? String(u) : '';
 const AVB = 'https://static.avalanche.report/eaws_bulletins/', AVG = 'https://regions.avalanches.org/micro-regions/FR_micro-regions.geojson.json';
 const AVL = {low: 1, moderate: 2, considerable: 3, high: 4, very_high: 5}, AVA = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 /* jour civil en France (aujourd'hui + k), comme les noms de fichiers du relais */
@@ -1388,7 +1390,7 @@ function beraDay(date){
   const o = {t: Date.now(), none: false};
   o.p = (async () => {
     let r; try{ r = await tfetch(AVB + date + '/' + date + '-FR.json', {cache: 'no-cache'}); }catch(e){ throw new Error('bulletins d\u2019avalanche injoignables'); }
-    if(r.status === 404){ o.none = true; return null; }
+    if(r.status === 404){ o.none = true; srcMark(srcName(AVB), ''); return null; }   /* pas encore paru : le relais a bien répondu */
     if(!r.ok) throw new Error('bulletins d\u2019avalanche : erreur ' + r.status);
     let j; try{ j = await r.json(); }catch(e){ throw new Error('bulletins d\u2019avalanche illisibles'); }
     const m = new Map();
@@ -1520,7 +1522,7 @@ async function loadBera(){
   if(!id){ o.beraMsg = 'Ce point se situe hors des massifs couverts par un BERA. Vous pouvez choisir un massif dans la liste.'; return fin(); }
   const d0 = parisDay(0), d1 = parisDay(1), [a, b] = await Promise.allSettled([beraDay(d0), beraDay(d1)]);
   const B0 = a.status === 'fulfilled' && a.value ? a.value.get(id) || null : null, B1 = b.status === 'fulfilled' && b.value ? b.value.get(id) || null : null;
-  if(B0 || B1){ o.bera = {id, massif: MASSIFS[id] || 'massif ' + id, day: d0, max: B0 ? B0.max : null, dayJ2: d1, maxJ2: B1 ? B1.max : null, days: [B0, B1]}; return fin(); }
+  if(B0 || B1){ o.bera = {id, massif: MASSIFS[id] || 'massif ' + id, day: d0, max: B0 ? B0.max : null, dayJ2: d1, maxJ2: B1 ? B1.max : null, days: [B0, B1], err: [a.status === 'rejected', b.status === 'rejected']}; return fin(); }
   if(S.mfKey){ try{ o.bera = await getBeraMF(id); return fin(); }catch(e){} }
   o.beraMsg = a.status === 'rejected' ? 'Bulletin momentanément indisponible (' + a.reason.message + '). Le bulletin officiel reste accessible par le lien ci-dessus.'
     : 'Aucun bulletin publié aujourd\u2019hui pour ce massif : hors saison, le BERA n\u2019est pas diffusé. Le lien ci-dessus ouvre la page officielle.';
@@ -1546,7 +1548,7 @@ function renderBera(){
   const fd = v => { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Paris'}); };
   const span = X => !X ? '' : X.ev1 || X.ev2 ? 'évolue en cours de journée' : X.r1 && X.r2 && X.r1 !== X.r2 ? 'selon l\u2019altitude : ' + Math.min(X.r1, X.r2) + ' à ' + Math.max(X.r1, X.r2) : '';
   const bd = (i, lab, d, r, sub) => { const q = RISK[r], tag = D[i] ? 'button' : 'div', sel = !!D[i] && i === k;
-    return `<${tag} class="bd${q ? '' : ' na'}${sel ? ' sel' : ''}"${D[i] ? ` type="button" data-bd="${i}" aria-pressed="${sel}"` : ''}${q ? ` style="background:${q[0]};color:${q[1]}"` : ''}><small>${lab}${d ? ' · ' + sd(d) : ''}</small><b>${r || '?'}</b><span>${q ? q[2] : 'non publié'}</span>${sub ? '<i>' + sub + '</i>' : ''}</${tag}>`; };
+    return `<${tag} class="bd${q ? '' : ' na'}${sel ? ' sel' : ''}"${D[i] ? ` type="button" data-bd="${i}" aria-pressed="${sel}"` : ''}${q ? ` style="background:${q[0]};color:${q[1]}"` : ''}><small>${lab}${d ? ' · ' + sd(d) : ''}</small><b>${r || '?'}</b><span>${q ? q[2] : D[i] ? 'non chiffré' : B.err && B.err[i] ? 'lecture impossible' : 'non publié'}</span>${sub ? '<i>' + sub + '</i>' : ''}</${tag}>`; };
   const trend = B.max && B.maxJ2 ? (B.maxJ2 > B.max ? 'en hausse' : B.maxJ2 < B.max ? 'en baisse' : 'stable') : '';
   let alt = '';
   if(C.alt && (C.r1 || C.r2)){
@@ -1555,7 +1557,7 @@ function renderBera(){
   } else if(C.r1) alt = `Toutes altitudes : ${beraLv(C.r1, C.ev1)}`;
   const ld = beraLead(C.act);
   box.className = '';
-  box.innerHTML = `<div class="bdays">${bd(0, 'Aujourd\'hui', B.day, B.max, span(D[0]))}${bd(1, 'Demain', B.dayJ2, B.maxJ2, D[1] ? [trend, span(D[1])].filter(Boolean).join(' · ') : B.maxJ2 ? trend : 'paraît en fin d\u2019après-midi')}</div>` +
+  box.innerHTML = `<div class="bdays">${bd(0, 'Aujourd\'hui', B.day, B.max, span(D[0]))}${bd(1, 'Demain', B.dayJ2, B.maxJ2, D[1] ? [trend, span(D[1])].filter(Boolean).join(' · ') : B.maxJ2 ? trend : B.err && B.err[1] ? 'à réessayer plus tard' : 'paraît en fin d\u2019après-midi')}</div>` +
     `<p class="muted" style="margin:-4px 0 12px">Risque maximal du massif, sur 5. Le bulletin ne chiffre que ces deux jours${D[0] && D[1] ? ' : touchez l\u2019un ou l\u2019autre pour lire son bulletin' : ''}.</p>` +
     `<div class="bera">` +
     (C.pentes ? `<div>${rose(C.pentes)}<div class="muted" style="text-align:center">Pentes concernées</div></div>` : '') +
@@ -1578,8 +1580,10 @@ const BM = {key: '', day: ''};
 async function loadBeraMap(){
   const seq = ++beraSeq, d0 = parisDay(0), d1 = parisDay(1), dm = mapTimes ? mapTimes[mapT].slice(0, 10) : d0; BM.day = dm;
   try{
-    const geo = await getMassifs(), [A, T] = await Promise.all([beraDay(d0), beraDay(d1).catch(() => null)]); if(seq !== beraSeq || !LAY.bera) return;
-    const M = dm === d0 ? A : dm === d1 ? T : null;
+    const geo = await getMassifs(), [a, t] = await Promise.allSettled([beraDay(d0), beraDay(d1)]); if(seq !== beraSeq || !LAY.bera) return;
+    /* le fichier du jour montré n'a pas pu être lu : le dire, et non « pas encore paru » ; la panne de l'autre jour ne prive pas de celui-ci */
+    const bad = dm === d0 ? a : dm === d1 ? t : null; if(bad && bad.status === 'rejected') throw bad.reason;
+    const A = a.status === 'fulfilled' ? a.value : null, T = t.status === 'fulfilled' ? t.value : null, M = dm === d0 ? A : dm === d1 ? T : null;
     drawBeraMap(geo, M, dm === d0 ? T : null, dm);
     setInfo('bera', M ? '' : dm === d1 ? 'BERA de demain : il paraît en fin d\u2019après-midi.' : dm === d0 ? 'BERA : aucun bulletin publié aujourd\u2019hui (hors saison).' : 'BERA : publié pour aujourd\u2019hui et demain seulement.');
   }catch(e){ if(seq === beraSeq){ G.bera.clearLayers(); BM.key = ''; setInfo('bera', 'BERA : ' + e.message + '.'); } }
@@ -1596,7 +1600,7 @@ function drawBeraMap(geo, M, N, day){
     lay.on('click', e => {
       if(e.originalEvent) e.originalEvent._bera = true;
       const el = document.createElement('div'), T = N ? N.get(m.id) : null;
-      el.innerHTML = `<b>BERA ${esc(name)}</b> · ${sd(day)}<br>` + (B && B.max ? `Risque maximal : <b>${B.max}${r ? ' · ' + r[2] : ''}</b>${more(B)}` : 'Pas de bulletin publié pour ce jour.') +
+      el.innerHTML = `<b>BERA ${esc(name)}</b> · ${sd(day)}<br>` + (B && B.max ? `Risque maximal : <b>${B.max}${r ? ' · ' + r[2] : ''}</b>${more(B)}` : B ? 'Bulletin sans niveau chiffré pour ce jour.' : 'Pas de bulletin publié pour ce jour.') +
         (T && T.max ? `<br>Demain : ${T.max}${RISK[T.max] ? ' · ' + RISK[T.max][2] : ''}` : '') + `<br><span style="color:#666">Météo-France · ne remplace pas le bulletin complet</span><br>`;
       const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Bulletin et prévisions ici';
       b.onclick = () => { map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng, null, null, 'neige'); };
@@ -2103,40 +2107,44 @@ function vigDep(lat, lon){
       e => { VIG.dep.delete(k); srcMark(n, /^erreur/.test(e.message) ? e.message : 'injoignable'); throw e; });
   VIG.dep.set(k, pr); if(VIG.dep.size > 60) VIG.dep.delete(VIG.dep.keys().next().value); return pr;
 }
-/* le dernier bulletin diffusé : dossier le plus récent du jour (temps universel), à défaut de la veille */
+/* le dernier bulletin diffusé : fichier le plus récent du jour (temps universel), à défaut de la veille. La liste est lue sans délimiteur (dix fichiers par jour
+   le 29/12/2026) : on prend le dernier bulletin réellement déposé, pas le dernier dossier, qui peut être en cours de dépôt. */
 function vigGet(){
   if(VIG.p && Date.now() - VIG.t < 18e5) return VIG.p;
   const n = srcName(VIGB), day = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10).replace(/-/g, '/') + '/';
-  const last = async k => { const r = await fetch(VIGB + '?list-type=2&delimiter=/&prefix=' + VIGP + day(k)); if(!r.ok) throw new Error('erreur ' + r.status);
-    const a = [...(await r.text()).matchAll(/<Prefix>([^<]+\/\d{6}\/)<\/Prefix>/g)].map(m => m[1]).sort(); return a.length ? a[a.length - 1] : null; };
-  const pr = (async () => { const dir = await last(0) || await last(1); if(!dir) throw new Error('aucun bulletin');
-    const r = await fetch(VIGB + dir + 'CDP_CARTE_EXTERNE.json'); if(!r.ok) throw new Error('erreur ' + r.status);
+  const last = async k => { const r = await fetch(VIGB + '?list-type=2&prefix=' + VIGP + day(k)); if(!r.ok) throw new Error('erreur ' + r.status);
+    const a = [...(await r.text()).matchAll(/<Key>([^<]+\/\d{6}\/CDP_CARTE_EXTERNE\.json)<\/Key>/g)].map(m => m[1]).sort(); return a.length ? a[a.length - 1] : null; };
+  const pr = (async () => { const key = await last(0) || await last(1); if(!key) throw new Error('aucun bulletin');
+    const r = await fetch(VIGB + key); if(!r.ok) throw new Error('erreur ' + r.status);
     const j = await r.json(); if(!j || !j.product || !Array.isArray(j.product.periods)) throw new Error('format inattendu'); return j.product; })()
     .then(P => { srcMark(n, ''); return P; }, e => { VIG.p = null; srcMark(n, /^(erreur|aucun|format)/.test(e.message) ? e.message : 'injoignable'); throw e; });
   VIG.p = pr; VIG.t = Date.now(); return pr;
 }
-/* phénomènes en vigilance jaune ou plus pour un département, aujourd'hui et demain (échéances encore en cours à l'instant « now ») */
+/* phénomènes en vigilance jaune ou plus pour un département, aujourd'hui et demain (échéances encore en cours à l'instant « now »). La couleur est celle des
+   heures qui restent, pas le maximum d'une période en partie écoulée. La bande littorale d'un département (domaine « <n°>10 », relevé du 20/12/2026) ne porte
+   que les vagues-submersion : elles sont reprises avec la mention « sur le littoral ». */
 function vigItems(P, code, now){
   const off = parisOff() * 1000, dayOf = ms => new Date(ms + off).toISOString().slice(0, 10), d0 = dayOf(now), d1 = dayOf(now + 864e5), out = []; let max = 1;
   const hh = ms => { const H = new Date(ms + off).getUTCHours(); return H ? H + ' h' : 'minuit'; };
   for(const per of P.periods || []){
     const b = Date.parse(per.begin_validity_time), e = Date.parse(per.end_validity_time); if(!(e > now)) continue;
     const day = dayOf(b), lab = day === d0 ? 'aujourd\'hui' : day === d1 ? 'demain' : ''; if(!lab) continue;
-    const dom = ((per.timelaps || {}).domain_ids || []).find(x => x.domain_id === code); if(!dom) continue;
+    const doms = ((per.timelaps || {}).domain_ids || []).filter(x => x.domain_id === code || x.domain_id === code + '10').sort((x, y) => x.domain_id.length - y.domain_id.length); if(!doms.length) continue;
     const it = [];
-    for(const ph of dom.phenomenon_items || []){ const c = +ph.phenomenon_max_color_id, nm = VIGN[ph.phenomenon_id]; if(!(c >= 2) || !nm || !VIGC[c]) continue;
+    for(const dom of doms) for(const ph of dom.phenomenon_items || []){ const sea = dom.domain_id !== code; let c = +ph.phenomenon_max_color_id; const nm = VIGN[ph.phenomenon_id]; if(!(c >= 2) || !nm || (sea && +ph.phenomenon_id !== 9)) continue;
       const T = (ph.timelaps_items || []).filter(t => t.color_id >= 2 && Date.parse(t.end_time) > now); let h = '';
       if((ph.timelaps_items || []).length && !T.length) continue;   /* plage déjà passée */
+      if(T.length) c = Math.max(...T.map(t => +t.color_id)); if(!VIGC[c]) continue;
       if(T.length){ const tb = Math.min(...T.map(t => Date.parse(t.begin_time))), te = Math.max(...T.map(t => Date.parse(t.end_time))), late = tb > Math.max(b, now) + 18e5, early = te < e - 18e5;
         h = late && early ? hh(tb) + ' à ' + hh(te) : late ? 'dès ' + hh(tb) : early ? 'jusqu\'à ' + hh(te) : ''; }
-      max = Math.max(max, c); it.push({n: nm, c, h}); }
+      max = Math.max(max, c); it.push({n: nm + (sea ? ' sur le littoral' : ''), c, h}); }
     if(it.length) out.push({lab, it});
   }
   return {max, out};
 }
 /* « aujourd'hui, avalanches ; demain, vent (dès 16 h) » ; les deux jours réunis quand ils disent la même chose */
 function vigTxt(v){
-  const one = o => o.it.map(x => x.n + (x.c < v.max || x.h ? ' (' + [x.c < v.max ? VIGC[x.c][0] : '', x.h].filter(Boolean).join(', ') + ')' : '')).join(', ').replace(/, ([^,]*)$/, ' et $1'), t = v.out.map(one);
+  const one = o => { const L = o.it.map(x => x.n + (x.c < v.max || x.h ? ' (' + [x.c < v.max ? VIGC[x.c][0] : '', x.h].filter(Boolean).join(', ') + ')' : '')); return L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1] : L[0]; }, t = v.out.map(one);
   return t.length === 2 && t[0] === t[1] ? 'aujourd\'hui et demain, ' + t[0] : v.out.map((o, i) => o.lab + ', ' + t[i]).join(' ; ');
 }
 async function vigLine(){
@@ -2164,7 +2172,7 @@ async function camNear(){
     }catch(e){ return; }
   }
   if(S.place !== p || !c.best) return;
-  const w = c.best.w, km = c.best.d / 1000, im = w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : '', link = w.urls && (w.urls.detail || w.urls.provider);
+  const w = c.best.w, km = c.best.d / 1000, im = web(w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : ''), link = web(w.urls && (w.urls.detail || w.urls.provider));
   $('#camNearS').textContent = `Webcam la plus proche : ${w.title || 'sans nom'} · ${km < 10 ? r1(km).toString().replace('.', ',') : r0(km)} km`;
   $('#camNearB').innerHTML = (im ? `<img data-src="${esc(im)}" alt="Image de la webcam ${esc(w.title)}" style="width:100%;border-radius:10px;margin-top:8px">` : '<p class="muted">Pas d\'image disponible.</p>') + `<p class="muted" style="margin:6px 0 0">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ouvrir sur Windy</a> · ` : ''}Webcams fournies par windy.com</p>`;
   box.classList.remove('hide');
@@ -2419,8 +2427,9 @@ function wxSnapSave(){
 function wxSnapLoad(){
   const q = store.get('mm_wxsnap', null); if(!q || !Array.isArray(q.p) || !(Date.now() - q.t < 108e5)) return;
   const a = Math.round((q.ms - msAt(0)) / 36e5);
-  q.p.forEach(e => { if(!Array.isArray(e) || !Array.isArray(e[2]) || e[2].length !== SNK.length) return; const h = wxH({lat: e[0], lon: e[1]});
-    for(let j = 0; j < q.n; j++){ const i = a + j; if(i < 0 || i >= mapTimes.length || h._t[i] || e[2][0][j] == null) continue; SNK.forEach((k, m) => h[k][i] = e[2][m][j]); } });
+  /* relues comme des nombres, rien d'autre : elles finissent dans le HTML des pictogrammes */
+  q.p.forEach(e => { if(!Array.isArray(e) || !Array.isArray(e[2]) || e[2].length !== SNK.length || !e[2].every(Array.isArray) || typeof e[0] !== 'number' || typeof e[1] !== 'number') return; const h = wxH({lat: e[0], lon: e[1]});
+    for(let j = 0; j < q.n; j++){ const i = a + j; if(i < 0 || i >= mapTimes.length || h._t[i] || typeof e[2][0][j] !== 'number') continue; SNK.forEach((k, m) => { const v = e[2][m][j]; h[k][i] = typeof v === 'number' ? v : null; }); } });
 }
 async function loadWx(){
   if(!map || !mapTimes) return; const seq = ++WXF.seq, i0 = mapT;
@@ -2442,7 +2451,7 @@ async function loadWx(){
 }
 /* curseur : si l'heure choisie n'est pas encore lue, on la charge (les étiquettes gardent l'heure précédente en attendant) */
 function wxTick(){ wxNoteTick(); if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, 120); } }
-const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(+dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const windCol = v => v == null ? '#888' : v < 15 ? '#0aac23' : v < 30 ? '#fbb315' : v < 50 ? '#f18a59' : '#dc3c3d';
 let wxM = [];
 function wxHtml(h, par){
@@ -2976,17 +2985,24 @@ async function sfLoad(){
 /* neige : cumul entre maintenant et chaque heure à venir (72 h au plus) */
 async function sfSnow(seq){
   const box = sfBox(), now = Math.floor(Date.now() / 36e5) * 36e5; let c = SF.sn;
-  if(!(c && c.t0 === now && sfIn(c.box))){
+  /* un cumul complet (done) ou en cours de lecture (p) est repris ; un cumul interrompu par une panne ou un changement de mode est refait (les heures déjà lues
+     restent en mémoire) : avant le 29/12/2026 il passait pour complet, et la couche restait estompée jusqu'à l'heure suivante */
+  if(!(c && c.t0 === now && sfIn(c.box) && (c.done || c.p))){
     const model = await omPick(box, now + 36e5, false); if(!model) throw new Error('hors échéance');
     const ix = await omIndex(model), ts = []; for(let t = now + 36e5; t <= Math.min(ix.t1, now + 72 * 36e5); t += 36e5) ts.push(t);
-    c = SF.sn = {box, t0: now, cum: [], n: ts.length};
-    for(let i = 0; i < ts.length; i += 8){
-      const a = await Promise.all(ts.slice(i, i + 8).map(t => omWin(model, t, 'snowfall_water_equivalent', box)));
-      if(SF.sn !== c || sfKind() !== 'snow') return;
-      a.forEach(w => { const pv = c.cum.length ? c.cum[c.cum.length - 1].d : null, d = new Float32Array(w.d.length); for(let n = 0; n < d.length; n++) d[n] = (pv ? pv[n] : 0) + (w.d[n] > 0 ? w.d[n] * .7 : 0); c.cum.push(Object.assign({}, w, {d})); });
-      if(seq === SF.seq) sfDraw();
-    }
+    const q = c = SF.sn = {box, t0: now, cum: [], n: ts.length, done: false, p: null};
+    q.p = (async () => {
+      for(let i = 0; i < ts.length; i += 8){
+        const a = await Promise.all(ts.slice(i, i + 8).map(t => omWin(model, t, 'snowfall_water_equivalent', box)));
+        if(SF.sn !== q || sfKind() !== 'snow') return;
+        a.forEach(w => { const pv = q.cum.length ? q.cum[q.cum.length - 1].d : null, d = new Float32Array(w.d.length); for(let n = 0; n < d.length; n++) d[n] = (pv ? pv[n] : 0) + (w.d[n] > 0 ? w.d[n] * .7 : 0); q.cum.push(Object.assign({}, w, {d})); });
+        sfDraw();
+      }
+      q.done = true;
+    })();
+    q.p.then(() => { q.p = null; }, () => { q.p = null; });
   }
+  if(c.p) await c.p;
   if(seq === SF.seq) sfDraw();
 }
 function sfSnowAt(ms){ const c = SF.sn; if(!c || !sfIn(c.box)) return null; const i = Math.round((ms - c.t0) / 36e5) - 1; return i < 0 ? {zero: true} : i < c.cum.length ? {w: c.cum[i]} : c.cum.length === c.n && c.n ? {w: c.cum[c.n - 1], end: true} : null; }
@@ -3316,10 +3332,12 @@ function paintSea(cv, el, c){
    vérifié en réel le 29/12/2026) : relevés rafraîchis toutes les 5 min (170 balises actives, vent en km/h), liste des balises (645), terrains de pratique (2 596).
    L'adresse « /datasets/r/<identifiant> » redirige vers le dernier fichier. La liste des balises porte aussi des coordonnées de contact : elles ne sont pas lues. */
 const DGR = 'https://www.data.gouv.fr/api/1/datasets/r/', FFVL_REL = DGR + '047b2ab9-627f-4e5f-9d68-5b948433c61d', FFVL_BAL = DGR + '8d795154-9145-4ab2-99de-6768a36f31ea', FFVL_TER = DGR + '4375c95d-cf26-4e71-b72d-2e09be5a0e36';
-let balData = null, balAt = 0, balMiss = [], balList = null;
+let balData = null, balAt = 0, balMiss = [], balList = null, balP = null;
 async function loadBal(){
   if(map.getZoom() < 7){ G.bal.clearLayers(); setInfo('bal', 'Balises : zoomez pour les afficher.'); return; }
   if(!balData || Date.now() - balAt > 3e5){
+    /* une seule lecture à la fois, attendue par les appels qui se suivent */
+    if(!balP) balP = (async () => {
     /* la liste des balises ne change que rarement : lue une fois par séance */
     const res = await Promise.allSettled([balList ? Promise.resolve(balList) : getJSON(FFVL_BAL), getJSON(FFVL_REL), getJSON('https://api.openwindmap.org/v1/live-with-meta/all')]);
     const out = [], miss = [], num = v => v == null || v === '' || isNaN(+v) ? null : +v;
@@ -3336,6 +3354,8 @@ async function loadBal(){
     } else miss.push('Pioupiou');
     balData = out.filter(b => isFinite(b.lat) && isFinite(b.lon) && b.avg != null); balAt = Date.now();
     balMiss = miss; if(miss.length === 2) balData = null;
+    })().then(() => { balP = null; }, () => { balP = null; });
+    await balP;
   }
   drawBal();
   setInfo('bal', !balData ? 'Balises : sources FFVL et Pioupiou injoignables.' : 'Balises : ' + G.bal.getLayers().length + ' affichées' + (balMiss.length ? ' · source indisponible : ' + balMiss.join(', ') : ''));
@@ -3370,7 +3390,7 @@ async function loadCam(){
     const j = await r.json();
     (j.webcams || []).forEach(w => {
       const lo = w.location || {}; if(lo.latitude == null) return;
-      const im = w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : '', link = w.urls && (w.urls.detail || w.urls.provider);
+      const im = web(w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : ''), link = web(w.urls && (w.urls.detail || w.urls.provider));
       const html = `<b>${esc(w.title)}</b>${im ? `<img src="${esc(im)}" alt="">` : '<br>'}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ouvrir sur Windy</a>` : ''}<br><span style="color:#666">Webcams fournies par windy.com</span>`;
       L.marker([lo.latitude, lo.longitude], {icon: L.divIcon({className: '', iconSize: [26, 26], html: '<div class="pin"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>'}), title: w.title}).bindPopup(html, {minWidth: 240}).addTo(G.cam);
     }); dense();
@@ -3381,7 +3401,7 @@ async function loadCam(){
 /* ---------- couche sites de vol libre (FFVL, à défaut OpenStreetMap) ----------
    Terrains de pratique de la FFVL (data.gouv.fr, voir FFVL_TER) : 3,6 Mo, 0,76 Mo sur le réseau, republié chaque jour. On n'en garde qu'un condensé, 7 jours sur
    l'appareil (mm_sites) : décollages et atterrissages de parapente ou de delta, nom, position, altitude, orientations favorables et défavorables, statut, n° de fiche. */
-let ffvlSites = null, ffvlTried = false; const osmSites = new Map();
+let ffvlSites = null, ffvlP = null, ffvlAt = 0, siteSeq = 0; const osmSites = new Map();
 const FFVL_ST = ['', 'autorisation à demander à chaque vol', 'interdit sauf autorisation', 'non praticable pour le moment', 'site interdit'];
 const siteName = t => String(t || '').toLowerCase().replace(/(^|[\s\-'\u2019(\/])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
 const siteOf = r => ({name: siteName(r[0]), lat: r[1], lon: r[2], alt: r[3], kind: r[4], ori: String(r[5] || '').replace(/;+$/, '').replace(/;/g, ', '), bad: String(r[6] || '').replace(/;+$/, '').replace(/;/g, ', '), st: r[7] || 0, ref: 'FFVL',
@@ -3399,12 +3419,14 @@ async function ffvlLoad(){
     store.set('mm_sites', {v: 1, t: Date.now(), s: dig}); return dig.map(siteOf);
   }catch(e){ if(ok) return c.s.map(siteOf); throw e; }
 }
+/* Les appels se suivent de près (déplacement de la carte, changement d'heure) : une seule lecture de la FFVL à la fois, attendue par tous ; seul le dernier
+   appel dessine, et seulement si la couche est encore affichée. Avant le 29/12/2026, un second appel pendant la lecture prenait la FFVL pour absente et
+   affichait OpenStreetMap, ou un message d'échec, selon l'ordre des réponses. Un échec de la FFVL est réessayé au bout de 2 min, ou au retour du réseau. */
 async function loadSites(){
+  const seq = ++siteSeq, cur = () => seq === siteSeq && LAY.sites;
   if(map.getZoom() < 7.5){ G.sites.clearLayers(); setInfo('sites', 'Sites parapente : zoomez pour les afficher.'); return; }
-  if(!ffvlTried){
-    ffvlTried = true; setInfo('sites', 'Sites parapente : chargement…');
-    try{ ffvlSites = await ffvlLoad(); }catch(err){ ffvlSites = null; }
-  }
+  if(!ffvlSites && !ffvlP && Date.now() - ffvlAt > 12e4) ffvlP = ffvlLoad().then(l => { ffvlSites = l; }, () => { ffvlAt = Date.now(); }).then(() => { ffvlP = null; });
+  if(ffvlP){ setInfo('sites', 'Sites parapente : chargement…'); await ffvlP; if(!cur()) return; }
   let list, src = 'FFVL';
   if(ffvlSites && ffvlSites.length) list = ffvlSites;
   else {
@@ -3419,7 +3441,8 @@ async function loadSites(){
           return {name: t.name || (kind === 'A' ? 'Atterrissage' : 'Décollage'), lat: e.lat != null ? e.lat : e.center && e.center.lat, lon: e.lon != null ? e.lon : e.center && e.center.lon,
             alt: parseFloat(t.ele) || null, kind, ori: String(t['free_flying:site_orientation'] || '').replace(/;/g, ', '), bad: '', ref: 'OpenStreetMap'};
         }).filter(s => s.lat && s.lon));
-      }catch(err){ setInfo('sites', 'Sites parapente : sources FFVL et OpenStreetMap injoignables (' + err.message + ')'); return; }
+      }catch(err){ if(cur()) setInfo('sites', 'Sites parapente : sources FFVL et OpenStreetMap injoignables (' + err.message + ')'); return; }
+      if(!cur()) return;
     }
     list = osmSites.get(key);
   }
@@ -3473,8 +3496,10 @@ function synthDay(P, d){
   const out = [];
   out.push(k1 && k2 && k1 !== k2 ? SKY[k1] + ' le matin, ' + SKY[k2] + ' l\'après-midi' : SKY[k1 || k2] + (k1 && k2 ? ' toute la journée' : ''));
   const wet = dayI.filter(i => (s.precipitation[i] || 0) >= .1);
-  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0);
-    out.push((cm > mm * .5 ? 'neige' : 'précipitations') + (hr(wet[0]) > hr(a) ? ' à partir de ' + hr(wet[0]) + ' h' : ' dès le matin') + ' (' + (cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm') + ')'); }
+  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0), amt = cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm';
+    /* pluie ou neige du matin au soir : le cumul suit la première mention, au lieu de « neige toute la journée, neige dès le matin (7 cm) » */
+    if(k1 && k1 === k2 && ['rain1', 'rain', 'snow', 'storm'].includes(k1) && hr(wet[0]) <= hr(a)) out[0] += ' (' + amt + ')';
+    else out.push((cm > mm * .5 ? 'neige' : 'précipitations') + (hr(wet[0]) > hr(a) ? ' à partir de ' + hr(wet[0]) + ' h' : ' dès le matin') + ' (' + amt + ')'); }
   let gi = a; dayI.forEach(i => { if((s.wind_gusts_10m[i] || 0) > (s.wind_gusts_10m[gi] || 0)) gi = i; });
   const g = s.wind_gusts_10m[gi] || 0;
   if(g >= 40) out.push('rafales jusqu\'à ' + r0(g) + ' km/h vers ' + hr(gi) + ' h');
@@ -3583,7 +3608,12 @@ function srcNote(){
   if(on) e.textContent = (P.why === 'panne' ? 'API Open-Meteo injoignable' : 'Quota de l\'API Open-Meteo atteint') + ' : prévisions lues dans les fichiers publics ' + (P.src === 'ts2' ? 'AROME puis ARPEGE' : 'AROME') + ', sans quota (temps déduit de la pluie et des nuages).'
     + (!P.stop ? '' : P.st === 0 ? ' Vent et nuages en altitude indisponibles pour l\'instant : scores estimés sans eux.' : P.st === 1 ? ' Jours suivants (ARPEGE) indisponibles pour l\'instant.' : '');
 }
-function setPlace(p){ if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
+/* Massif choisi à la main dans la liste : il ne vaut que pour le lieu où il a été choisi (mm_massif = {p: 'lat,lon', id}). Jusqu'à la v31 le choix valait
+   pour tous les lieux ouverts ensuite, d'une séance à l'autre : le bulletin d'un autre massif s'affichait à côté du score de ski. Un ancien choix
+   (simple numéro) est ignoré : le massif du point s'applique. */
+function massifOf(p){ const m = store.get('mm_massif', 'auto'); return m && typeof m === 'object' && p && m.p === p.lat + ',' + p.lon && MASSIFS[m.id] ? String(m.id) : 'auto'; }
+function setPlace(p){ S.massif = massifOf(p); $('#massif').value = S.massif;
+  if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
   S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
 
 /* ---------- coupe verticale : relief, nuages, isotherme 0 °C et vent le long d'un axe ou d'une trace GPX ---------- */
@@ -4022,9 +4052,9 @@ $('#mleg').addEventListener('click', mlegTap); $('#mleg2').addEventListener('cli
 $('#cspan').addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return; S.cmpN = +b.dataset.n; document.querySelectorAll('#cspan button').forEach(x => x.setAttribute('aria-pressed', x === b));
   try{ await loadCompare(); renderCompare(); }catch(err){ showErr(err.message); } });
 $('#massif').innerHTML = '<option value="auto">Massif du point (auto)</option>' + Object.keys(MASSIFS).map(k => `<option value="${k}">${MASSIFS[k]}</option>`).join('');
-if(S.massif !== 'auto' && !MASSIFS[S.massif]) S.massif = 'auto';
+S.massif = massifOf(S.place);
 $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
-$('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif); refreshBera().catch(() => {}); });
+$('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif === 'auto' ? 'auto' : {p: S.place.lat + ',' + S.place.lon, id: +S.massif}); refreshBera().catch(() => {}); });
 $('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); if(S.P) refreshBera().catch(() => {}); });
 $('#mapHour').addEventListener('input', e => { play(false); setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)); });
 $('#dayPrev').addEventListener('click', () => { play(false); setMapT(mapT - 24); });
@@ -4085,7 +4115,7 @@ const netDown = () => Object.keys(info).some(x => LAY[x] && /injoignable/.test(i
 const pageLow = () => sheetOpen() && !!S.P && (!!S.P.stop || (!S.bera && /indisponible|illisible/.test(S.beraMsg || '')) || /indisponible/.test($('#vigLine').textContent));
 function netBack(full){
   clearTimeout(netT); netT = 0; if(!map || !mapTimes) return;
-  OMQ.f.fill(0); OM.ls = true; IFS.t.fill(0); DAYS.c.forEach((e, k) => { if(!e.d) DAYS.c.delete(k); });
+  OMQ.f.fill(0); OM.ls = true; IFS.t.fill(0); ffvlAt = 0; DAYS.c.forEach((e, k) => { if(!e.d) DAYS.c.delete(k); });
   refreshLayers();
   if(!sheetOpen() || !S.place) return;
   if(!S.P || (full && S.P.stop)) refresh();
