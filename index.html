@@ -142,7 +142,7 @@ body.carte main > p{margin:10px 12px}
 .wx{text-align:center;line-height:1.05}
 .wx .e{line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 #map .sea .t{font-size:10.5px;line-height:1.25}
-.wx .t{font-size:11px;font-weight:700;color:#111;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 4px;display:inline-block}
+.wx .t{font-size:11px;font-weight:700;color:#111;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 4px;display:inline-block;white-space:nowrap}
 .err{background:var(--crit);color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .bera{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
 .risk{flex:0 0 auto;width:84px;height:84px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
@@ -369,6 +369,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <div class="volonly" id="sndBox"><h2 id="sndTitle" style="margin-top:14px">Sondage</h2><canvas id="snd"></canvas>
         <p class="muted" id="sndNote" style="margin:6px 0 0"></p></div>
       <details class="fold"><summary>Tout le détail de l'heure choisie</summary><div class="detail" id="detail"></div></details>
+      <details class="fold hide" id="camNear"><summary id="camNearS">Webcam la plus proche</summary><div id="camNearB"></div></details>
     </div>
     <div class="card">
       <h2 id="winTitle">Meilleurs créneaux</h2>
@@ -537,7 +538,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v26</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v27</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1651,6 +1652,25 @@ async function rainNote(){
   const p = S.place, el = $('#rainIn'); el.textContent = '';
   try{ const txt = await rainIn(p.lat, p.lon); if(S.place === p || (S.place.lat === p.lat && S.place.lon === p.lon)) el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.textContent = ''; }
 }
+/* webcam la plus proche du point ouvert (Windy, seulement si la clé est renseignée) : une ligne repliée, l'image n'est chargée qu'à l'ouverture */
+const camNearC = new Map();
+async function camNear(){
+  const p = S.place, box = $('#camNear'); box.classList.add('hide'); box.open = false;
+  if(!S.windyKey || !p) return;
+  const k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2); let c = camNearC.get(k);
+  if(!c || Date.now() - c.t > 6e5){
+    try{ const r = await tfetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${p.lat.toFixed(4)},${p.lon.toFixed(4)},30&limit=50&include=images,location,urls`, {headers: {'x-windy-api-key': S.windyKey}});
+      if(!r.ok) return; const j = await r.json(); let best = null;
+      (j.webcams || []).forEach(w => { const lo = w.location || {}; if(lo.latitude == null) return; const d = L.latLng(p.lat, p.lon).distanceTo([lo.latitude, lo.longitude]); if(!best || d < best.d) best = {d, w}; });
+      c = {t: Date.now(), best}; camNearC.set(k, c);
+    }catch(e){ return; }
+  }
+  if(S.place !== p || !c.best) return;
+  const w = c.best.w, km = c.best.d / 1000, im = w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : '', link = w.urls && (w.urls.detail || w.urls.provider);
+  $('#camNearS').textContent = `Webcam la plus proche : ${w.title || 'sans nom'} · ${km < 10 ? r1(km).toString().replace('.', ',') : r0(km)} km`;
+  $('#camNearB').innerHTML = (im ? `<img data-src="${esc(im)}" alt="Image de la webcam ${esc(w.title)}" style="width:100%;border-radius:10px;margin-top:8px">` : '<p class="muted">Pas d\'image disponible.</p>') + `<p class="muted" style="margin:6px 0 0">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ouvrir sur Windy</a> · ` : ''}Webcams fournies par windy.com</p>`;
+  box.classList.remove('hide');
+}
 async function rainPopup(lat, lon){
   const el = document.createElement('div'); el.innerHTML = '<b>Ici, dans les 3 h</b><br><span>calcul…</span><br>'; el.appendChild(pick(lat, lon));
   L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
@@ -2101,7 +2121,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v26 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v27 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -2182,7 +2202,7 @@ function renderPlace(){
 async function refresh(){
   renderPlace(); showErr('');
   try{
-    rainNote();
+    rainNote(); camNear();
     S.P = await loadProfile(); S.sel = S.P.now; syncSel();
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra();
     $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
@@ -2630,6 +2650,7 @@ $('#diagCopy').addEventListener('click', () => { const t = $('#diag'); t.select(
 $('#region').innerHTML = '<option value="">Aller à…</option>' + Object.keys(REGIONS).map(r => `<option>${r}</option>`).join('');
 $('#region').addEventListener('change', e => { if(map && e.target.value){ map.fitBounds(REGIONS[e.target.value]); closeMenu(); } e.target.value = ''; });
 $('#windykey').value = S.windyKey;
+$('#camNear').addEventListener('toggle', e => { const i = e.target.querySelector('img[data-src]'); if(e.target.open && i){ i.src = i.dataset.src; i.removeAttribute('data-src'); } });
 $('#windysave').addEventListener('click', () => { S.windyKey = $('#windykey').value.trim(); store.set('mm_windykey', S.windyKey); if(LAY.cam && map) loadCam(); });
 window.addEventListener('resize', () => { if(sheetOpen() && S.pane === 'mod') renderCompare(); });
 /* thème : automatique, clair ou sombre ; les graphiques dessinés sur canvas sont retracés */

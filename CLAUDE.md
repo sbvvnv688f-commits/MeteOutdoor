@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v26 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v27 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -45,6 +45,7 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Quota Open-Meteo (10 000 appels par jour et par connexion, épuisé le 28/12 par les essais) : `quota`, `quotaAdd` (dans `getJSON`), `quotaLow` (à 8 500, champ de vent et zones suspendus avec un message) ; caches `profCache`, `volCache`, `windCache`, `zoneCache` de 2 h ; carte rechargée 600 ms après un déplacement. Limiter aussi les essais headless : une vue à peu de points
 - Curseur des images radar (v26) : `RAD`, `radarUrl`, `radarShow`, `radarSync` (une heure passée du curseur principal choisit l'image la plus proche, sinon la dernière), barre `#radarBar` dans le bandeau horaire, visible seulement radar actif ; tuiles en classe `radarT` (opacité 1, filtre de contraste). RainViewer : 13 images sur 2 h, aucune prévision, une seule palette
 - Météogramme (v26) : `PXH = 20`, zone d'altitude de 440 px (`Y.altH`), graduations tous les 500 m, valeurs toutes les 2 h, pluie en mm au-dessus des barres ; sondage de 400 px, traits tous les 250 m et 1 °C. Millimètres aussi dans `rainIn`, les pictogrammes de la carte et la frise des jours (cumul du jour)
+- Webcam la plus proche du point (v27) : `camNear` (`#camNear`, ligne repliée du volet, affichée seulement avec la clé Windy et si une webcam existe à moins de 30 km ; image chargée à l'ouverture ; jamais testée avec une vraie clé)
 - Pluie à venir en un lieu : `rainIn` (`minutely_15=precipitation`, 3 h, vérifié en réel), `rainNote` (volet), `rainPopup` (appui sur la carte quand le radar est affiché) ; bouton radar `#btnRadar`
 - Repères réduits quand la carte est chargée : `dense` (classes `d1`, `d2` sur la carte)
 - Classement « Où ki fé bo ? » (`#board`, ouvert depuis la barre des zones) : `openBoard`, `renderBoard`, `dayStat`, `loadProfiles` (plusieurs lieux en un appel, cache `profCache` de 2 h)
