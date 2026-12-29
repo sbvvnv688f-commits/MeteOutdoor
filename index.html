@@ -97,7 +97,7 @@ th{color:var(--ink2);font-weight:500}
 .mleg button{border:1px solid var(--grid);background:var(--page);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
 .mleg button[aria-pressed=false]{opacity:.4}
 .mleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-#map{height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0}
+#map{height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.carte main{padding:0;max-width:none}
 body.carte main > p{margin:10px 12px}
 .mapcard{padding:0;border:0;border-radius:0;margin:0;background:none;position:relative}
@@ -590,7 +590,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v28</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v29</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1064,11 +1064,14 @@ function renderMeteo(){
     for(let k = 1; k < e.length; k++){ const g = lapse(e[k-1], e[k]); if(g == null || g < .65 || e[k-1].z >= sc.hi) continue;
       ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; const y1 = sc.y(e[k].z), y2 = sc.y(e[k-1].z); ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1); } }
   /* nuages */
-  for(let i = 0; i < n; i++) for(const c of P.cols[i]){
-    if(c.cc < 5 || c.zt <= Math.max(P.elev, sc.lo) || c.zb >= sc.hi) continue;
-    const y1 = sc.y(c.zt), y2 = sc.y(Math.max(c.zb, P.elev));
-    ctx.fillStyle = `rgba(${cloud},${(c.cc/100*.85).toFixed(2)})`; ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1);
-  }
+  /* nébulosité interpolée entre les niveaux du modèle et entre les heures, calculée un point sur deux puis lissée à l'agrandissement : plus de pavés */
+  { const yT = sc.y(sc.hi), yB = sc.y(sc.lo), CH = Math.max(2, Math.round((yB - yT) / 2)), CW = Math.max(2, Math.round(W / 2)), rgb = cloud.split(',').map(Number);
+    const ccAt = (col, z) => { let a = null; for(const c of col){ if(c.cc == null || c.z == null) continue; if(c.z >= z){ if(!a) return z >= c.zb ? c.cc : 0; return a.cc + (c.cc - a.cc) * (z - a.z) / ((c.z - a.z) || 1); } a = c; } return a && z <= a.zt ? a.cc : 0; };
+    const cols = []; for(let i = 0; i < n; i++){ const col = P.cols[i].slice().sort((a, b) => a.z - b.z), v = new Float32Array(CH); for(let j = 0; j < CH; j++) v[j] = ccAt(col, sc.hi + (j + .5) / CH * (sc.lo - sc.hi)); cols.push(v); }
+    const off = document.createElement('canvas'); off.width = CW; off.height = CH; const oc = off.getContext('2d'), im = oc.createImageData(CW, CH), d = im.data;
+    for(let x = 0; x < CW; x++){ const t = clamp((x + .5) * 2 / PXH - .5, 0, n - 1), i0 = Math.floor(t), i1 = Math.min(n - 1, i0 + 1), f = t - i0, A = cols[i0], B = cols[i1];
+      for(let j = 0; j < CH; j++){ const cc = A[j] * (1 - f) + B[j] * f; if(cc < 5) continue; const q = (j * CW + x) * 4; d[q] = rgb[0]; d[q + 1] = rgb[1]; d[q + 2] = rgb[2]; d[q + 3] = Math.round(Math.min(1, cc / 100) * .85 * 255); } }
+    oc.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, CW, CH, 0, yT, W, yB - yT); }
   /* relief */
   ctx.fillStyle = css('--ground'); ctx.fillRect(0, sc.y(P.elev), W, Y.alt + Y.altH - sc.y(P.elev));
   /* isotherme 0 °C */
@@ -1507,13 +1510,24 @@ function initMap(){
   map.on('moveend resize', sfDraw);
   map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 600); });
   /* un appui : altitude de la mer de nuages si elle est affichée ; attendre de savoir si un second appui suit */
-  map.on('click', e => { clearTimeout(clickT); if(e.originalEvent && e.originalEvent._bera) return;
+  map.on('click', e => { clearTimeout(clickT); if((e.originalEvent && e.originalEvent._bera) || Date.now() - gT < 900) return;
     clickT = setTimeout(() => { if(LAY.sea && seaPts.length) pickPopup(e.latlng.lat, e.latlng.lng); else if(sfKind() && (SF.up || ZN.fr || RAD.fms)) sfPopup(e.latlng.lat, e.latlng.lng); else if(LAY.radar) rainPopup(e.latlng.lat, e.latlng.lng); }, 320); });
-  map.on('dblclick', e => { clearTimeout(clickT); map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng); });
+  map.on('dblclick', e => gOpen(e.latlng));
   /* appui long (ou clic droit) : même effet que le double appui */
-  map.on('contextmenu', e => { clearTimeout(clickT); map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng); });
+  map.on('contextmenu', e => gOpen(e.latlng));
+  /* au doigt, l'appui long et le double appui sont détectés ici même, partout sur la carte, repères et flèches compris (Safari ne les transmet pas toujours) */
+  const ct = map.getContainer(), cap = {passive: true, capture: true}, ll = p => map.mouseEventToLatLng({clientX: p.x, clientY: p.y}); let lp = 0, t0 = null, last = null;
+  ct.addEventListener('touchstart', e => { clearTimeout(lp); if(e.touches.length !== 1 || e.target.closest('.leaflet-control, .leaflet-popup, button, a')){ t0 = null; last = null; return; }
+    const t = e.touches[0]; t0 = {x: t.clientX, y: t.clientY}; lp = setTimeout(() => { if(t0){ const p = t0; t0 = null; last = null; gOpen(ll(p)); } }, 600); }, cap);
+  ct.addEventListener('touchmove', e => { const t = e.touches[0]; if(t0 && (e.touches.length !== 1 || Math.hypot(t.clientX - t0.x, t.clientY - t0.y) > 10)){ clearTimeout(lp); t0 = null; last = null; } }, cap);
+  ct.addEventListener('touchend', () => { clearTimeout(lp); if(!t0) return; const p = t0, now = Date.now(); t0 = null;
+    if(last && now - last.t < 350 && Math.hypot(p.x - last.x, p.y - last.y) < 30){ last = null; gOpen(ll(p)); } else last = {t: now, x: p.x, y: p.y}; }, cap);
+  ct.addEventListener('touchcancel', () => { clearTimeout(lp); t0 = null; }, cap);
   refreshLayers();
 }
+/* ouverture de la page d'un point par un geste (appui long, double appui) : une seule fois même si plusieurs détections se recoupent */
+let gT = 0;
+function gOpen(p){ if(Date.now() - gT < 900) return; gT = Date.now(); clearTimeout(clickT); map.closePopup(); openPoint(p.lat, p.lng); }
 function setBase(name){
   if(!BASES[name]) name = 'Plan';
   if(baseLayer) map.removeLayer(baseLayer);
@@ -2421,7 +2435,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v28 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v29 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -2615,7 +2629,7 @@ function openPoint(lat, lon, name, elev, pane){
   const p = {name: name || `Point ${(+lat).toFixed(3)}° N, ${(+lon).toFixed(3)}° E`, lat: +(+lat).toFixed(4), lon: +(+lon).toFixed(4)};
   if(elev) p.elev = elev;
   const same = S.place.lat === p.lat && S.place.lon === p.lon && (S.P || sheetOpen());
-  openSheet(pane || 'jour', sheetOpen() ? null : pane ? 'full' : 'mid');
+  openSheet(pane || 'jour', sheetOpen() ? null : 'full');
   if(!same) setPlace(p); else markPoint();
 }
 /* sur téléphone, le panneau s'ouvre à mi-hauteur (la carte reste visible) ; on le tire vers le haut pour tout voir, vers le bas pour le fermer */
@@ -2913,7 +2927,7 @@ $('#favList').addEventListener('click', e => { const b = e.target.closest('butto
     row.appendChild(inp); row.appendChild(ok); inp.focus(); inp.select(); return; }
   if(b.dataset.ok != null){ e.stopPropagation(); favRename(+b.dataset.ok, b.parentNode.querySelector('input').value); favList(true); return; }
   const f = S.favs[+b.dataset.f];
-  favList(false); closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('jour', sheetOpen() ? null : 'mid'); setPlace(f); });
+  favList(false); closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('jour', sheetOpen() ? null : 'full'); setPlace(f); });
 /* ma position */
 $('#btnLocate').addEventListener('click', () => {
   const btn = $('#btnLocate');

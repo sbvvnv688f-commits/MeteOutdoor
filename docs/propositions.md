@@ -37,6 +37,7 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | hors liste | Champ de flèches de vent en parapente, icône et lisibilité du radar, curseur des images radar, millimètres de pluie, météogramme et sondage plus précis, économie du quota Open-Meteo | v26 |
 | 29 (reste) | Webcam la plus proche dans le volet du point (ligne repliée, avec la clé Windy ; testée sur réponse simulée seulement) | v27 |
 | hors liste | Champs AROME complets sans quota (surfaces pluie, vent, neige ; flèches denses ; zones calculées partout), radar recoloré et pluie prévue sur 6 h, fenêtre Affichage en tuiles, volet du point en trois volets, barre des zones compacte, Plafond dans le mode parapente, affichage plus fluide | v28 |
+| hors liste | Page d'un point ouverte en grand, par appui long ou double appui ; nuages du météogramme lissés | v29 |
 | 34 | Coupe verticale ouest-est, sud-nord ou le long d'une trace GPX (onglet Avancé) | v20 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
