@@ -1747,7 +1747,7 @@ function windNear(lat, lon){
 function axisOf(ori, w){ const a = oriDeg(ori); if(!a.length || !w || w.wd == null) return 0; if(w.ws < 5) return 1; const d = Math.min(...a.map(x => Math.abs(((w.wd - x + 540) % 360) - 180))); return d <= 35 ? 1 : d <= 80 ? 2 : 3; }
 /* repères réduits quand la carte en porte beaucoup (sites, balises, webcams) */
 function dense(){ if(!map) return; const n = ['sites', 'bal', 'cam'].reduce((t, k) => t + (G[k] ? G[k].getLayers().length : 0), 0), c = map.getContainer().classList; c.toggle('d1', n > 45 && n <= 110); c.toggle('d2', n > 110); }
-function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); }
+function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); if(map) netWatch(); }
 function initMap(){
   if(map){ map.invalidateSize(); return; }
   if(typeof L === 'undefined'){ showErr('La bibliothèque cartographique n\'a pas pu être chargée.'); return; }
@@ -1846,7 +1846,8 @@ function renderDays(){
   const nd = Math.ceil(mapTimes.length / 24), d0 = Math.floor(mapT / 24), c = map.getCenter(), bb = map.getBounds(), core = bb.pad(-.25), kOf = q => q.lat.toFixed(2) + ',' + q.lng.toFixed(2);
   let ref = DAYS.rk ? wxM.find(o => kOf(o.m.getLatLng()) === DAYS.rk && core.contains(o.m.getLatLng())) : null, best = Infinity;
   if(!ref) wxM.forEach(o => { const ll = o.m.getLatLng(), k = (ll.lat - c.lat) ** 2 + ((ll.lng - c.lng) * .7) ** 2; if(k < best){ best = k; ref = o; } });
-  const ll = ref ? ref.m.getLatLng() : c, key = kOf(ll), dd = DAYS.c.get(key), name = ref ? ref.m.options.title || '' : '';
+  /* sans pictogramme (couche coupée) : centre de la carte, arrondi au dixième de degré pour ne pas relire à chaque petit déplacement */
+  const ll = ref ? ref.m.getLatLng() : L.latLng(Math.round(c.lat * 10) / 10, Math.round(c.lng * 10) / 10), key = kOf(ll), dd = DAYS.c.get(key), name = ref ? ref.m.options.title || '' : '';
   DAYS.rk = ref ? key : '';
   if(dd && dd.d) DAYS.last = {d: dd.d, n: name, la: ll.lat, lo: ll.lng};
   else if(DAYS.last && !bb.pad(.3).contains([DAYS.last.la, DAYS.last.lo])) DAYS.last = null;
@@ -1859,10 +1860,16 @@ function renderDays(){
   DAYS.key = key; clearTimeout(DAYS.tm);
   /* les pictogrammes de la carte passent d'abord : la frise n'est lue qu'après leur premier affichage */
   if(LAY.wx && !WXF.done) return;
-  if(!dd || Date.now() - dd.t > (dd.d ? 72e5 : 6e5)) DAYS.tm = setTimeout(async () => {
-    let d = null; try{ d = await tsDaily(ll.lat, ll.lng); }catch(e){}
-    DAYS.c.set(key, {t: Date.now(), d}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value);
-    if(d){ store.set('mm_days', {k: key, t: Date.now(), n: name, la: ll.lat, lo: ll.lng, d}); if(DAYS.key === key) renderDays(); } }, DAYS.last ? 900 : 60);
+  const read = async () => {
+    let d = null, net = false; try{ d = await tsDaily(ll.lat, ll.lng); }catch(e){ net = /injoignable/.test(e.message); }
+    DAYS.c.set(key, {t: Date.now(), d, net}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value);
+    if(d) store.set('mm_days', {k: key, t: Date.now(), n: name, la: ll.lat, lo: ll.lng, d});
+    if((d || net) && DAYS.key === key) renderDays(); };
+  /* une lecture réussie vaut 2 h ; un échec est réessayé au bout de 10 min, ou de 30 s si c'est le réseau qui manquait : la frise se relance alors seule,
+     tant que l'appli est à l'écran et que le navigateur ne se dit pas hors ligne (le retour du réseau la relance, voir netBack) */
+  const due = !dd ? 0 : dd.t + (dd.d ? 72e5 : dd.net ? 3e4 : 6e5) - Date.now();
+  if(due <= 0) DAYS.tm = setTimeout(read, DAYS.last ? 900 : 60);
+  else if(!dd.d && dd.net) DAYS.tm = setTimeout(() => { if(DAYS.key === key && !document.hidden && navigator.onLine !== false) renderDays(); }, due + 100);
 }
 /* lecture animée des heures */
 const PLAY_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>', PAUSE_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>';
@@ -2308,7 +2315,7 @@ function refreshLayers(){
   renderLegend(); aimLoad(); if(ZN.on) loadZones(); else if(G.zone) G.zone.clearLayers(); sfLoad(); $('#btnRadar').classList.toggle('on', !!LAY.radar); $('#btnRadar').setAttribute('aria-pressed', !!LAY.radar); dense();
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
   LAY.bera ? loadBeraMap() : (beraSeq++, BM.key = '', G.bera.clearLayers());
-  LAY.wx ? loadWx() : G.wx.clearLayers();
+  LAY.wx ? loadWx() : drawWx();
   if(LAY.sea) loadSea(); else if(seaTiles) map.removeLayer(seaTiles);
   LAY.bal ? loadBal() : G.bal.clearLayers();
   LAY.cam ? loadCam() : G.cam.clearLayers();
@@ -2471,7 +2478,9 @@ const OM = {lib: null, idx: new Map(), rd: new Map(), win: new Map(), sz: new Ma
    altitude jusqu'à 63 ko (humidité, géopotentiel et vent en altitude, de 79 à 160 ko, restent lus à la demande) ; AROME HD pluie 47 ko, vent 78 à 91 ko ;
    ARPEGE surface 32 à 39 ko. Autres modèles : 32 ko, tables lues à la demande. Une table hors de la fin lue coûte seulement une lecture de plus. */
 const OMT = {[OM_25]: 65536, [OM_HD]: 98304, [OM_ARP]: 49152};
-const omLib = () => OM.lib || (OM.lib = import(OMLIB).catch(() => { OM.lib = null; throw new Error('lecteur des champs injoignable'); }));
+/* après un échec, nouvel essai sous une adresse neuve : un navigateur peut garder en mémoire l'échec du chargement d'un module (jsDelivr ignore le paramètre, vérifié le 29/12/2026) */
+let omLibN = 0;
+const omLib = () => OM.lib || (OM.lib = import(OMLIB + (omLibN ? '?r=' + omLibN : '')).catch(() => { OM.lib = null; omLibN++; throw new Error('lecteur des champs injoignable'); }));
 /* Lectures réparties sur plusieurs adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse, 4 sur iPhone), avec deux nouvelles
    tentatives sur l'adresse principale en cas de coupure. Les six adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert).
    Un fichier de séries (data/) se lit en trois plages successives : toutes vont à la même adresse, choisie d'après son nom, car le navigateur fait précéder
@@ -2479,7 +2488,9 @@ const omLib = () => OM.lib || (OM.lib = import(OMLIB).catch(() => { OM.lib = nul
    Les champs (data_spatial/), lus en nombreuses plages simultanées dans un même fichier, restent répartis plage par plage sur les trois premières adresses. */
 const OMH = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com', 'openmeteo.s3-us-west-2.amazonaws.com', 's3.us-west-2.amazonaws.com/openmeteo', 's3.dualstack.us-west-2.amazonaws.com/openmeteo'];
 const OMQ = {n: 0, q: [], f: OMH.map(() => 0), g: 0};
-/* une adresse secondaire qui échoue trois fois de suite est abandonnée pour la session */
+/* Une adresse secondaire qui échoue trois fois de suite alors que la principale répond est abandonnée (OMQ.f), jusqu'au prochain retour du réseau (netBack).
+   Un échec que la principale partage n'est pas compté : avant le 29/12/2026, une simple coupure condamnait les cinq adresses secondaires pour toute la session,
+   et tout passait ensuite par une seule adresse (relevé : 36 lectures en cours, 60 en attente, carte figée plus de 14 s après le retour du réseau). */
 /* fichier de séries : adresse attribuée à tour de rôle à sa première lecture, puis gardée (charge égale sur les six adresses) */
 const OMA = new Map(); let omRR = 0;
 function omHost(url, range){
@@ -2499,9 +2510,10 @@ async function omFetch(url, range, who, host){
   if(OMQ.n >= 36) await new Promise(r => OMQ.q.push({r, who, g: OMQ.g})); OMQ.n++;
   /* cache HTTP du navigateur écarté (no-store) : il mélangerait des plages d'anciennes versions d'un fichier, et refuse parfois des lectures simultanées
      du même fichier (ERR_CACHE_OPERATION_NOT_SUPPORTED, relevé le 29/12/2026). Dépôt saturé (réponse 5xx) : nouvel essai, comme pour une coupure. */
-  try{ for(let k = 0; ; k++){ const h = k ? 0 : host != null ? host : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
-    try{ const r = await fetch(u, {cache: 'no-store', headers: {Range: range}}); OMQ.f[h] = 0; if(r.status < 500 || k >= 2){ omSeen(r.status < 500 ? '' : 'erreur ' + r.status); return r; } }
-    catch(e){ OMQ.f[h]++; if(k >= 2){ omSeen('injoignable'); throw new Error('champs météo injoignables'); } }
+  try{ for(let k = 0, sec = 0; ; k++){ const h = k ? 0 : host != null ? host : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
+    try{ const r = await fetch(u, {cache: 'no-store', headers: {Range: range}}); OMQ.f[h] = 0; if(sec){ OMQ.f[sec]++; sec = 0; }
+      if(r.status < 500 || k >= 2){ omSeen(r.status < 500 ? '' : 'erreur ' + r.status); return r; } }
+    catch(e){ if(h) sec = h; if(k >= 2){ omSeen('injoignable'); throw new Error('champs météo injoignables'); } }
     await new Promise(r => setTimeout(r, 300 * k)); } }
   finally{ OMQ.n--; omNext(); }
 }
@@ -2563,7 +2575,7 @@ function omSizes(dir){
   if(!p){ p = (async () => {
       const r = await fetch('https://' + OMH[0] + '/?list-type=2&prefix=' + encodeURIComponent(dir.slice(dir.indexOf('/', 8) + 1)), {cache: 'no-store'}); if(!r.ok) throw new Error('liste ' + r.status);
       const t = await r.text(), m = new Map(), re = /<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>/g; let q; while((q = re.exec(t))) m.set(q[1].slice(q[1].lastIndexOf('/') + 1), +q[2]);
-      return m; })().catch(() => { OM.ls = false; return null; });
+      return m; })().catch(e => { if(/^liste /.test(e.message)) OM.ls = false; else if(OM.sz.get(dir) === p) OM.sz.delete(dir); return null; });
     OM.sz.set(dir, p); if(OM.sz.size > 12) OM.sz.delete(OM.sz.keys().next().value); }
   return Promise.race([p, new Promise(r => setTimeout(() => r(null), 2500))]);
 }
@@ -2620,7 +2632,7 @@ function ifsRun(k){
     if(k){ const a = await ifsRun(0); if(!a) return null; u = omRunDir(OM_IFS, (Math.floor((a.ref - 36e5) / 432e5) - (k - 1)) * 432e5) + 'meta.json'; }
     const r = await fetch(u); if(!r.ok) return null; const j = await r.json(), vt = (j.valid_times || []).map(t => Date.parse(t));
     return vt.length > 1 ? {ref: Date.parse(j.reference_time), vt} : null;
-  })().catch(() => null);
+  })().catch(() => { IFS.t[k] = 0; return null; });
 }
 /* calcul et échéances qui encadrent une heure : a ≤ ms ≤ b pour les valeurs instantanées ; pas de cumul commencé à p et terminé à e */
 async function ifsAt(ms){
@@ -3145,7 +3157,7 @@ function drawWx(rebuild){
   if(!map || !G.wx) return;
   if(sfHides()){ if(rebuild !== false || !wxM.length){ G.wx.clearLayers(); wxM = wxPoints().map(q => { const h = gridCache.get(q.lat + ',' + q.lon); return h ? {m: L.marker([q.lat, q.lon], {title: q.name}), h} : null; }).filter(Boolean); renderDays(); }
     return; }
-  if(!LAY.wx){ G.wx.clearLayers(); wxM = []; return; }
+  if(!LAY.wx){ G.wx.clearLayers(); wxM = []; if(rebuild !== false) renderDays(); return; }
   /* changement d'heure : seules les étiquettes dont le contenu change sont réécrites */
   const put = (o, html) => { if(html !== o.html){ const el = o.m.getElement(); if(el) el.innerHTML = html; o.html = html; } };
   if(rebuild === false && wxM.length){ wxM.forEach(o => { const html = wxHtml(o.h, mapParam); if(html || !o.h._t || o.h._t[mapT]) put(o, html); }); return; }
@@ -3564,7 +3576,7 @@ async function refresh(){
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ if(seq === refSeq){ showErr(e.message);
     /* aucune prévision pour ce lieu : le dire dans la page (le bandeau se ferme d'un appui) et proposer de réessayer */
-    if(!S.P) $('#synTxt').innerHTML = 'Prévisions indisponibles pour l\'instant. <button class="btn" type="button" id="synRetry">Réessayer</button>'; } }
+    if(!S.P){ $('#synTxt').innerHTML = 'Prévisions indisponibles pour l\'instant. <button class="btn" type="button" id="synRetry">Réessayer</button>'; netWatch(); } } }
 }
 function srcNote(){
   const e = $('#srcNote'), P = S.P, on = !!(P && P.src); e.classList.toggle('hide', !on);
@@ -4053,17 +4065,38 @@ document.addEventListener('touchmove', e => { if(e.touches.length > 1 && !e.targ
 let hidT = 0;
 document.addEventListener('visibilitychange', () => {
   if(document.hidden){ hidT = Date.now(); try{ wxSnapSave(); }catch(e){} return; }
-  if(!map || !mapTimes || !hidT || Date.now() - hidT < 18e5) return;
+  if(!map || !mapTimes || !hidT) return;
+  if(Date.now() - hidT < 18e5){ if(netDown() || pageLow()) netBack(true); else renderDays(); return; }
   const away = Date.now() - hidT; hidT = 0;
-  if(axisLocal()[0] !== mapTimes[0]){ gridCache.clear(); WXF.src = {}; mapTimes = null; setTimes(axisLocal(), parisOff()); }
+  if(axisLocal()[0] !== mapTimes[0]){ gridCache.clear(); WXF.src = {}; mapTimes = null; setTimes(axisLocal(), parisOff()); renderDays(); }
   else gridCache.forEach(h => { if(h._t) h._t.fill(0); });
   OM.win.clear(); SF.rdy.clear(); DAYS.c.forEach(e => { e.t = 0; }); refreshLayers();
   if(away > 72e5 && sheetOpen() && S.place) refresh();
 });
-/* retour du réseau après une coupure (tunnel, vallée sans couverture) : ce qui a échoué entre-temps est relu sans attendre un geste ; le délai laisse
-   la connexion s'établir et absorbe les retours répétés d'un réseau instable */
-let onT = 0;
-window.addEventListener('online', () => { clearTimeout(onT); onT = setTimeout(() => { if(!map || !mapTimes) return; refreshLayers(); if(sheetOpen() && S.place && !S.P) refresh(); }, 1500); });
+/* Après une coupure de réseau (tunnel, vallée sans couverture, Wi-Fi sans accès) : ce qui a échoué est relu sans attendre un geste.
+   netBack : les adresses de lecture écartées, la liste des fichiers, la suite ECMWF et la frise repartent de zéro, puis la carte est relue, et la page ouverte
+   si elle était vide ou incomplète (sinon seulement son bulletin d'avalanche et sa vigilance, s'ils avaient échoué).
+   Trois déclencheurs : le retour du réseau signalé par le navigateur (le délai laisse la connexion s'établir et absorbe les retours répétés d'un réseau
+   instable), le retour sur l'appli, et une veille (netWatch) tant qu'un message « injoignable » reste à l'écran — une connexion peut revenir sans que le
+   navigateur le signale. La veille réessaie au bout de 30 s, 1 min, puis toutes les 2 min, appli à l'écran seulement ; elle ne recharge jamais une page
+   déjà affichée (l'heure choisie y serait perdue). */
+let onT = 0, netT = 0, netN = 0;
+const netDown = () => Object.keys(info).some(x => LAY[x] && /injoignable/.test(info[x] || '')) || (sheetOpen() && !!S.place && !S.P && !!document.getElementById('synRetry'));
+const pageLow = () => sheetOpen() && !!S.P && (!!S.P.stop || (!S.bera && /indisponible|illisible/.test(S.beraMsg || '')) || /indisponible/.test($('#vigLine').textContent));
+function netBack(full){
+  clearTimeout(netT); netT = 0; if(!map || !mapTimes) return;
+  OMQ.f.fill(0); OM.ls = true; IFS.t.fill(0); DAYS.c.forEach((e, k) => { if(!e.d) DAYS.c.delete(k); });
+  refreshLayers();
+  if(!sheetOpen() || !S.place) return;
+  if(!S.P || (full && S.P.stop)) refresh();
+  else if(full){ if(!S.bera && /indisponible|illisible/.test(S.beraMsg || '')) refreshBera().catch(() => {}); if(/indisponible/.test($('#vigLine').textContent)) vigLine(); }
+}
+function netWatch(){
+  if(!netDown()){ netN = 0; clearTimeout(netT); netT = 0; return; }
+  if(netT) return;
+  netT = setTimeout(() => { netT = 0; if(document.hidden || !netDown()) return; if(navigator.onLine === false){ netWatch(); return; } netN++; netBack(false); }, netN < 1 ? 3e4 : netN < 2 ? 6e4 : 12e4);
+}
+window.addEventListener('online', () => { clearTimeout(onT); onT = setTimeout(() => { netN = 0; netBack(true); }, 1500); });
 const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].some(k => { try{ return localStorage.getItem(k) != null; }catch(e){ return true; } });
 layout();
 omLib().catch(() => {});
