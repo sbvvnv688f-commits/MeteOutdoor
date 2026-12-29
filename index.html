@@ -147,6 +147,9 @@ body.carte main > p{margin:10px 12px}
 .bera{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
 .risk{flex:0 0 auto;width:84px;height:84px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}
 .risk b{font-size:38px;line-height:1}.risk span{font-size:12px}
+.blinks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.blinks a{text-decoration:none;color:var(--ink);font-size:14px}.blinks .est{flex:1 1 100%;margin:0;font-size:13px}
+.bdays{display:flex;gap:8px;margin:0 0 12px}.bd{flex:1 1 0;border-radius:12px;padding:8px 10px;min-width:0}.bd small{display:block;font-size:12px;opacity:.85}.bd b{font-size:30px;line-height:1.1;margin-right:6px}.bd span{font-weight:600}.bd i{display:block;font-style:normal;font-size:12px;margin-top:2px}
+.bd.na{background:var(--page);border:1px dashed var(--axis);color:var(--ink2)}
 .bera .txt{flex:1 1 240px}.bera p{margin:0 0 8px}
 .bkey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .bkey input{flex:1 1 200px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
@@ -437,6 +440,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <h2 style="margin:0;flex:1">Bulletin d'estimation du risque d'avalanche (BERA)</h2>
         <select id="massif" aria-label="Massif"></select>
       </div>
+      <div id="beraLinks" class="blinks"></div>
       <div id="bera" class="muted">—</div>
       <p class="muted" id="beraKeyHint">La clé API Météo-France se renseigne dans les paramètres (bouton en forme de roue, sur la carte).</p>
     </div>
@@ -1307,31 +1311,64 @@ function rose(p){
   }
   return h + '<text x="0" y="-41" text-anchor="middle" font-size="9" fill="var(--ink2)">N</text></svg>';
 }
+/* pages publiques de Météo-France par massif (adresses relevées et vérifiées le 29/12/2026) ; centre approximatif pour proposer un massif sans la clé */
+const BMF = {1:['chablais','alpes-du-nord',46.25,6.65],2:['aravis','alpes-du-nord',45.92,6.45],3:['mont-blanc','alpes-du-nord',45.88,6.87],4:['bauges','alpes-du-nord',45.67,6.15],5:['beaufortain','alpes-du-nord',45.70,6.60],6:['haute-tarentaise','alpes-du-nord',45.55,6.90],7:['chartreuse','alpes-du-nord',45.38,5.83],8:['belledonne','alpes-du-nord',45.22,6.02],9:['maurienne','alpes-du-nord',45.28,6.35],10:['vanoise','alpes-du-nord',45.38,6.72],11:['haute-maurienne','alpes-du-nord',45.28,7.00],12:['grandes-rousses','alpes-du-nord',45.13,6.18],14:['vercors','alpes-du-nord',44.95,5.45],15:['oisans','alpes-du-nord',44.95,6.15],
+  13:['thabor','alpes-du-sud',45.08,6.58],16:['pelvoux','alpes-du-sud',44.88,6.42],17:['queyras','alpes-du-sud',44.72,6.85],18:['devoluy','alpes-du-sud',44.68,5.90],19:['champsaur','alpes-du-sud',44.72,6.22],20:['embrunnais-parpaillon','alpes-du-sud',44.55,6.55],21:['ubaye','alpes-du-sud',44.42,6.72],22:['haut-var-haut-verdon','alpes-du-sud',44.20,6.68],23:['mercantour','alpes-du-sud',44.10,7.25],
+  40:[null,'corse',42.35,8.95],41:[null,'corse',41.95,9.15],
+  64:['pays-basque','pyrenees',43.05,-1.05],65:['aspe-ossau','pyrenees',42.92,-0.50],66:['haute-bigorre','pyrenees',42.88,0.00],67:['aure-louron','pyrenees',42.80,0.38],68:['luchonnais','pyrenees',42.78,0.62],69:['couserans','pyrenees',42.80,1.10],70:['haute-ariege','pyrenees',42.70,1.60],71:['andorre','pyrenees',42.55,1.55],72:['orlu-st-barthelemy','pyrenees',42.75,1.90],73:['capcir-puymorens','pyrenees',42.58,2.00],74:['cerdagne-canigou','pyrenees',42.48,2.30]};
+const BREG = {'alpes-du-nord':'Alpes du Nord','alpes-du-sud':'Alpes du Sud','pyrenees':'Pyrénées','corse':'Corse'};
+function nearMassif(lat, lon){
+  let best = null, bd = 40;
+  for(const k in BMF){ const m = BMF[k], dy = (m[2] - lat) * 111, dx = (m[3] - lon) * 111 * Math.cos(lat * Math.PI / 180), d = Math.hypot(dx, dy); if(d < bd){ bd = d; best = +k; } }
+  return best;
+}
+function beraLinks(){
+  const id = S.beraId, m = BMF[id], box = $('#beraLinks');
+  if(!m){ box.innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://meteofrance.com/meteo-montagne">Météo montagne de Météo-France ↗</a>'; return; }
+  const u = 'https://meteofrance.com/meteo-montagne/';
+  box.innerHTML = (S.beraEst ? `<p class="muted est">Massif estimé d'après la position : <b>${esc(MASSIFS[id])}</b>. À vérifier, et à corriger dans la liste si besoin.</p>` : '') +
+    (m[0] ? `<a class="btn" target="_blank" rel="noopener" href="${u}${m[0]}">Bulletin du massif ${esc(MASSIFS[id])} ↗</a>` : '') +
+    `<a class="btn" target="_blank" rel="noopener" href="${u}${m[1]}/risques-avalanche">Risques d'avalanche · ${BREG[m[1]]} ↗</a>`;
+}
 async function loadBera(){
-  S.bera = null; S.beraMsg = '';
+  S.bera = null; S.beraMsg = ''; S.beraEst = false;
+  S.beraId = S.massif === 'auto' ? null : +S.massif;
   $('#beraKeyHint').classList.toggle('hide', !!S.mfKey);
-  if(!S.mfKey){ S.beraMsg = 'Pour afficher le BERA, renseignez votre clé API Météo-France dans les paramètres.'; return; }
+  if(!S.mfKey){
+    if(!S.beraId){ S.beraId = nearMassif(S.place.lat, S.place.lon); S.beraEst = !!S.beraId; }
+    S.beraMsg = (S.beraId ? '' : 'Aucun massif couvert par un BERA à proximité de ce point. Vous pouvez en choisir un dans la liste. ') + 'Sans clé Météo-France, le niveau de risque ne peut pas être affiché ici : ouvrez le bulletin officiel par le lien ci-dessus.';
+    return;
+  }
   try{
-    let id = S.massif === 'auto' ? await findMassif(S.place.lat, S.place.lon) : +S.massif;
+    let id = S.beraId || await findMassif(S.place.lat, S.place.lon);
+    S.beraId = id;
     if(!id){ S.beraMsg = 'Ce point se situe hors des massifs couverts par un BERA. Vous pouvez choisir un massif dans la liste.'; return; }
     S.bera = await getBera(id);
   }catch(e){ S.beraMsg = e.message; }
 }
 function renderBera(){
   const B = S.bera, box = $('#bera');
+  beraLinks();
   if(!B){ box.className = 'muted'; box.textContent = S.beraMsg || '—'; return; }
   const rk = RISK[B.max] || ['var(--page)', 'var(--ink)', '—'], P = S.P;
   let alt = '';
   if(B.r2 && B.alt){
-    alt = `${esc(B.loc1)} m : ${B.r1}${B.ev1 ? ' puis ' + B.ev1 : ''} · ${esc(B.loc2)} m : ${B.r2}${B.ev2 ? ' puis ' + B.ev2 : ''}`;
+    const lc = v => esc(v.replace('<', 'Sous ').replace('>', 'Au-dessus de '));
+    alt = `${lc(B.loc1)} m : <b>${B.r1}</b>${B.ev1 ? ' puis ' + B.ev1 : ''}<br>${lc(B.loc2)} m : <b>${B.r2}</b>${B.ev2 ? ' puis ' + B.ev2 : ''}`;
     if(P){ const low = P.elev < B.alt, r = (B.loc1.includes('<') === low) ? B.r1 : B.r2; alt += `<br>À l'altitude du point (${r0(P.elev)} m) : <b>${r} · ${RISK[r] ? RISK[r][2] : ''}</b>`; }
   } else if(B.r1) alt = `Toutes altitudes : ${B.r1}${B.ev1 ? ' puis ' + B.ev1 + ' en cours de journée' : ''}`;
   const para = (t, v) => v ? `<p><b>${t}</b><br>${esc(v)}</p>` : '';
   const fd = v => { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}); };
   box.className = '';
-  box.innerHTML = `<div class="bera"><div class="risk" style="background:${rk[0]};color:${rk[1]}"><b>${B.max || '?'}</b><span>${rk[2]}</span></div>` +
+  const sd = v => new Date(v + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
+  const bd = (lab, d, r, sub) => { const k = RISK[r]; return `<div class="bd${k ? '' : ' na'}"${k ? ` style="background:${k[0]};color:${k[1]}"` : ''}><small>${lab}${d ? ' · ' + sd(d) : ''}</small><b>${r || '?'}</b><span>${k ? k[2] : 'non publié'}</span>${sub ? '<i>' + sub + '</i>' : ''}</div>`; };
+  const evo = [B.ev1, B.ev2].filter(Boolean).length ? 'évolue en cours de journée' : (B.r2 && B.r1 !== B.r2 ? 'selon l\'altitude : ' + Math.min(B.r1, B.r2) + ' à ' + Math.max(B.r1, B.r2) : '');
+  const trend = B.max && B.maxJ2 ? (B.maxJ2 > B.max ? 'en hausse' : B.maxJ2 < B.max ? 'en baisse' : 'stable') : '';
+  box.innerHTML = `<div class="bdays">${bd('Aujourd\'hui', B.day, B.max, evo)}${bd('Demain', B.dayJ2, B.maxJ2, trend)}</div>` +
+    `<p class="muted" style="margin:-4px 0 12px">Risque maximal du massif, sur 5. Le bulletin ne chiffre que ces deux jours : au-delà, voir la neige et le regel prévus plus bas, et le bulletin du lendemain.</p>` +
+    `<div class="bera">` +
     (B.pentes ? `<div>${rose(B.pentes)}<div class="muted" style="text-align:center">Pentes concernées</div></div>` : '') +
-    `<div class="txt"><p><b>Massif ${esc(B.massif)}</b>${B.day ? ' · valable ' + fd(B.day + 'T12:00') : ''}<br>${alt}${B.maxJ2 ? '<br>Lendemain : ' + B.maxJ2 + ' · ' + (RISK[B.maxJ2] ? RISK[B.maxJ2][2] : '') : ''}</p>` +
+    `<div class="txt"><p><b>Massif ${esc(B.massif)}</b>${B.day ? ' · valable ' + fd(B.day + 'T12:00') : ''}<br>${alt}</p>` +
     (B.comment ? `<p>${esc(B.comment)}</p>` : '') + `</div></div>` +
     para('Résumé', B.resume) + para('Déclenchements provoqués', B.acc) + para('Départs spontanés', B.nat) +
     (B.limN || B.limS ? `<p><b>Limite d'enneigement skiable</b><br>Versant nord : ${esc(B.limN || '—')} m · versant sud : ${esc(B.limS || '—')} m</p>` : '') +
