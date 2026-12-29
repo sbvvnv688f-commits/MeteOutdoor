@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://openmeteo.s3.amazonaws.com" crossorigin>
 <link rel="preconnect" href="https://openmeteo.s3.us-west-2.amazonaws.com" crossorigin>
 <link rel="preconnect" href="https://openmeteo.s3.dualstack.us-west-2.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://openmeteo.s3-us-west-2.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://s3.us-west-2.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://s3.dualstack.us-west-2.amazonaws.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -20,18 +23,18 @@
   --page:#f4f3ef; --card:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
   --accent:#257de0; --cloud:70,84,104; --ground:#b9a98f; --snow:#6a4ce2;
   --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
-  --m1:#257de0; --m2:#f47230; --m3:#00b894; --m4:#f2a600; --m5:#ee7fac; --m6:#008a17;
+  --m1:#257de0; --m2:#f47230; --m3:#00b894; --m4:#f2a600; --m5:#ee7fac; --m6:#008a17; --m7:#6a4ce2; --m8:#ec4647;
 }
 /* thème sombre : suit l'appareil, sauf choix forcé dans les réglages (attribut data-theme sur <html>) */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
   --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#9887ef;
-  --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23;
+  --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23; --m7:#9887ef; --m8:#eb6263;
 }}
 :root[data-theme=dark]{
   --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
   --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#9887ef;
-  --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23;
+  --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23; --m7:#9887ef; --m8:#eb6263;
 }
 :root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}
@@ -102,6 +105,8 @@ th{color:var(--ink2);font-weight:500}
 .mleg button{border:1px solid var(--grid);background:var(--page);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
 .mleg button[aria-pressed=false]{opacity:.4}
 .mleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#mleg2 button[aria-pressed=false]{opacity:.8}
+#cspan{margin:8px 0 2px}
 #map{height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.carte main{padding:0;max-width:none}
 body.carte main > p{margin:10px 12px}
@@ -495,17 +500,20 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <option value="cloud_cover">Nébulosité (%)</option>
         </select>
       </div>
+      <div class="chips" id="cspan" role="group" aria-label="Échéance du graphique"><button data-n="168" aria-pressed="true">7 jours</button><button data-n="360" aria-pressed="false">15 jours</button></div>
       <canvas id="cc" style="width:100%;height:280px;display:block;touch-action:pan-y"></canvas>
       <div class="muted" id="ctime"></div>
       <div class="mleg" id="mleg"></div>
+      <details class="fold" id="mmore"><summary id="mmoreS">Autres modèles</summary><div class="mleg" id="mleg2" style="margin-top:2px"></div>
+        <p class="muted" style="margin:8px 0 0">Touchez un modèle pour l'ajouter au graphique ou l'en retirer : chacun se reconnaît à sa couleur et à ses tirets. Un modèle régional ne répond que dans son domaine.</p></details>
     </div>
     <div class="card">
       <h2 id="aggTitle">Synthèse par jour</h2>
       <div class="tw"><table id="agg"></table></div>
-      <p class="muted">AROME HD et AROME : 2 jours d'échéance. ARPEGE Europe : 4 jours. ECMWF, ICON, GFS : 7 jours. Un faible écart entre modèles indique une prévision plus fiable.</p>
+      <p class="muted">Échéances : AROME, ICON-CH1, C-LAEF et HARMONIE 1,5 à 2,5 jours ; ICON-2I et ALADIN 3 jours ; ARPEGE 4 jours ; ICON-CH2 et CMA 5 jours ; UKMO 6 jours ; ICON 7 jours ; GEM 10 jours ; JMA 11 jours ; ECMWF et GFS 15 jours. Tous sont lus dans les fichiers publics d'Open-Meteo, sans quota, sauf ICON (DWD), qui passe par l'API. Un faible écart entre modèles indique une prévision plus fiable.</p>
     </div>
   </section>
-  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 
   <div id="welcome" class="sheet hide" role="dialog" aria-label="Bienvenue">
@@ -569,7 +577,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <label title="Webcams"><input type="checkbox" name="lay" value="cam"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Webcams</span></label>
           <label title="Viseur au centre : valeurs sous le viseur"><input type="checkbox" name="lay" value="aim"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Viseur</span></label>
         </div></div>
-  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; surfaces, flèches de vent, zones et pluie prévue : champs AROME et ARPEGE publiés par Open-Meteo (CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; pictogrammes, surfaces, flèches de vent, zones et pluie prévue : champs AROME, ARPEGE et ECMWF publiés par Open-Meteo (CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
   <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
     <div class="sheethead"><h2 class="stitle">Paramètres</h2><button class="x" id="setClose" aria-label="Fermer">×</button></div>
@@ -600,8 +608,8 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v31</p>
-  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v32</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
 
@@ -614,13 +622,30 @@ const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
 const LV = [1000,950,925,900,850,800,750,700,650,600,500,400,300];
 const SURF = ['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation','snowfall','weather_code','cloud_cover','wind_speed_10m','wind_direction_10m','wind_gusts_10m','cape','is_day','cloud_cover_low','cloud_cover_mid','cloud_cover_high','dew_point_2m','shortwave_radiation','wind_speed_80m'];
 const PV = ['temperature','relative_humidity','cloud_cover','wind_speed','wind_direction','geopotential_height'];
+/* Comparaison des modèles. f : jeu de données lu dans les fichiers publics d'Open-Meteo (séries, ni clé ni quota) ; api : modèle demandé à l'API
+   (ICON du DWD seulement : sa grille en triangles n'est pas lisible simplement dans les fichiers). uv : vent en composantes ; sn : neige par limite
+   pluie-neige ('lim') ou par précipitations moins pluie ('rain'), sinon par équivalent en eau ; g : jeu de données des rafales s'il diffère ;
+   nog : pas de rafales ; cl3 : pas de nébulosité totale, on prend le maximum des trois étages ; on : affiché d'emblée.
+   Couleur = famille de modèles (les huit teintes de la palette, dans l'ordre), tirets = variante de la famille. Variables contrôlées dans l'inventaire réel du 29/12/2026. */
 const MODELS = [
-  {id:'meteofrance_arome_france_hd', name:'AROME HD 1,5 km', c:'--m1'},
-  {id:'meteofrance_arome_france',    name:'AROME 2,5 km',    c:'--m2'},
-  {id:'meteofrance_arpege_europe',   name:'ARPEGE 11 km',    c:'--m3'},
-  {id:'ecmwf_ifs025',                name:'ECMWF IFS',       c:'--m4'},
-  {id:'icon_seamless',               name:'ICON',            c:'--m5'},
-  {id:'gfs_seamless',                name:'GFS',             c:'--m6'}
+  {id:'meteofrance_arome_france_hd', f:'meteofrance_arome_france_hd', name:'AROME HD 1,5 km', c:'--m1', uv:1, cl3:1, nosn:1, on:1},
+  {id:'meteofrance_arome_france',    f:'meteofrance_arome_france0025', name:'AROME 2,5 km', c:'--m2', uv:1, on:1},
+  {id:'meteofrance_arpege_europe',   f:'meteofrance_arpege_europe', name:'ARPEGE 11 km', c:'--m3', uv:1, on:1},
+  {id:'ecmwf_ifs025',                f:'ecmwf_ifs', name:'ECMWF IFS 9 km', c:'--m4', uv:1, on:1},
+  {id:'icon_seamless',               api:'icon_seamless', name:'ICON (DWD)', c:'--m5', on:1},
+  {id:'gfs_seamless',                f:'ncep_gfs013', g:'ncep_gfs025', name:'GFS 13 km', c:'--m6', uv:1, on:1},
+  {id:'meteoswiss_icon_ch1',         f:'meteoswiss_icon_ch1', name:'ICON-CH1 1 km', c:'--m5', dash:[6,4], uv:1, sn:'lim'},
+  {id:'meteoswiss_icon_ch2',         f:'meteoswiss_icon_ch2', name:'ICON-CH2 2 km', c:'--m5', dash:[2,3], uv:1, sn:'lim'},
+  {id:'italia_meteo_arpae_icon_2i',  f:'italia_meteo_arpae_icon_2i', name:'ICON-2I 2 km', c:'--m5', dash:[9,3,2,3]},
+  {id:'geosphere_claef_austria',     f:'geosphere_claef_austria', name:'C-LAEF 1 km', c:'--m1', dash:[6,4]},
+  {id:'dmi_harmonie_arome_europe',   f:'dmi_harmonie_arome_europe', name:'HARMONIE 2 km', c:'--m2', dash:[2,3]},
+  {id:'chmi_aladin_central_europe_2km', f:'chmi_aladin_central_europe_2km', name:'ALADIN 2,3 km', c:'--m3', dash:[6,4]},
+  {id:'knmi_harmonie_arome_europe',  f:'knmi_harmonie_arome_europe', name:'HARMONIE 5,5 km', c:'--m2', dash:[6,4]},
+  {id:'ukmo_global_deterministic_10km', f:'ukmo_global_deterministic_10km', name:'UKMO 10 km', c:'--m7', sn:'rain'},
+  {id:'cmc_gem_gdps_15km',           f:'cmc_gem_gdps_15km', name:'GEM 15 km', c:'--m8'},
+  {id:'cma_grapes_global',           f:'cma_grapes_global', name:'CMA 15 km', c:'--m7', dash:[6,4], uv:1, nosn:1},
+  {id:'jma_gsm',                     f:'jma_gsm', name:'JMA 55 km', c:'--m8', dash:[6,4], uv:1, nog:1, nosn:1},
+  {id:'ecmwf_aifs025_single',        f:'ecmwf_aifs025_single', name:'ECMWF AIFS 28 km (IA)', c:'--m4', dash:[6,4], uv:1, nog:1}
 ];
 const SPORTS = [['trail','Trail / rando','Trail'],['alpi','Alpinisme / escalade','Alpi'],['ski','Ski de rando','Ski'],['vol','Parapente','Vol']];
 const WMO = {0:['sun','Ciel dégagé'],1:['part','Peu nuageux'],2:['part','Partiellement nuageux'],3:['cloud','Couvert'],45:['fog','Brouillard'],48:['fog','Brouillard givrant'],
@@ -778,30 +803,42 @@ function profileUrl(place, model, drop){
 }
 async function loadProfile(){
   const place = S.place, model = S.pmodel, key = profKey(place, model), c = profCache.get(key);
-  if(c && Date.now() - c.t < 72e5) return c.P;
-  let j, lastErr, P;
+  /* un profil lu dans les fichiers et resté incomplet sans suite en cours (coupe verticale, étape abandonnée) n'est pas repris */
+  if(c && Date.now() - c.t < 72e5 && !(c.P.st < 2 && !c.P.more)) return c.P;
+  let j, lastErr, P, next = null;
   if(!apiDown()) for(let drop = 0; drop < 3 && !j; drop++){
     try{ j = await getJSON(profileUrl(place, model, drop)); }
     catch(e){ lastErr = e; if(/réseau|quota|injoignable/.test(e.message)) break; }
   }
   if(j) P = buildProfile(j);
   else {
-    /* l'API ne répond pas (quota ou panne) : mêmes prévisions lues dans les fichiers publics. AROME d'abord, puis la suite ARPEGE en tâche de fond */
-    try{ P = await tsProfile(place, false); }catch(e){ throw lastErr || e; }
-    P.more = tsProfile(place, true).then(P2 => { profCache.set(key, {t: Date.now(), P: P2}); return P2; }, () => null);
+    /* l'API ne répond pas (quota ou panne) : mêmes prévisions lues dans les fichiers publics, en trois temps pour afficher vite. La surface d'abord, puis les
+       niveaux d'altitude, puis la suite ARPEGE ; chaque étape remplace la précédente à l'écran (P.more). Une étape qui échoue laisse la précédente (P.stop),
+       gardée une minute. Si un autre lieu a été ouvert entre-temps, la suite n'est pas lue : le lieu repartira de la première étape, servie par le cache des séries. */
+    const why = apiDown() ? 'quota' : 'panne';
+    try{ P = await tsProfile(place, 0); }catch(e){ throw lastErr || e; }
+    P.why = why;
+    next = (P0, st) => { P0.more = (async () => {
+      if(S.place !== place){ const c = profCache.get(key); if(c && c.P === P0) profCache.delete(key); return null; }
+      try{ const Pn = await tsProfile(place, st); Pn.why = why; profCache.set(key, {t: Date.now(), P: Pn}); if(st < 2) next(Pn, st + 1); return Pn; }
+      catch(e){ P0.stop = 1; const c = profCache.get(key); if(c && c.P === P0) c.t = Date.now() - 72e5 + 6e4; return null; }
+    })(); };
   }
-  profCache.set(key, {t: Date.now(), P}); return P;
+  profCache.set(key, {t: Date.now(), P}); if(next) next(P, 1); return P;
 }
 /* profils de plusieurs lieux en un seul appel (deux si certains ont une altitude imposée), gardés 30 minutes */
 const profCache = new Map(), profKey = (q, model) => q.lat + ',' + q.lon + ',' + (q.elev != null && q.elev !== '' ? q.elev : '') + ',' + model;
-async function loadProfiles(places){
+async function loadProfiles(places, lite){
   const model = S.pmodel, out = places.map(q => { const c = profCache.get(profKey(q, model)); return c && Date.now() - c.t < 72e5 ? c.P : null; });
   for(const withElev of [true, false]){
     const ks = places.map((q, k) => k).filter(k => !out[k] && (places[k].elev != null && places[k].elev !== '') === withElev); if(!ks.length) continue;
     let j, lastErr;
     if(!apiDown()) for(let drop = 0; drop < 3 && !j; drop++){ try{ j = await getJSON(profileUrl(ks.map(k => places[k]), model, drop)); }catch(e){ lastErr = e; if(/injoignable|limit|quota/i.test(e.message)) break; } }
-    if(!j){ /* secours sans quota, lieu par lieu */
-      for(const k of ks){ try{ const P = await tsProfile(places[k], false); profCache.set(profKey(places[k], model), {t: Date.now(), P}); out[k] = P; }catch(e){ throw lastErr || e; } }
+    if(!j){ /* secours sans quota : lieux lus en parallèle dans les fichiers. lite (tableau de bord, jusqu'à 15 lieux) : variables de surface seules, non gardées
+         comme profil du lieu. Un lieu qui échoue reste vide ; si tous échouent, l'erreur remonte. */
+      let bad = null;
+      await Promise.all(ks.map(async k => { try{ const P = await tsProfile(places[k], lite ? 0 : 1); if(!lite) profCache.set(profKey(places[k], model), {t: Date.now(), P}); out[k] = P; }catch(e){ bad = e; } }));
+      if(bad && ks.every(k => !out[k])) throw lastErr || bad;
       continue; }
     (Array.isArray(j) ? j : [j]).forEach((r, n) => { const P = buildProfile(r); profCache.set(profKey(places[ks[n]], model), {t: Date.now(), P}); out[ks[n]] = P; });
   }
@@ -955,6 +992,13 @@ const volCache = new Map();
 async function loadVolX(P, place){
   const key = place.lat + ',' + place.lon, c = volCache.get(key); if(c && Date.now() - c.t < 72e5) return c.x;
   const d = 1.3, dl = d / Math.cos(place.lat * Math.PI / 180), pts = [[0, 0], [d, 0], [-d, 0], [0, -dl], [0, dl]].map(a => [(place.lat + a[0]).toFixed(3), (place.lon + a[1]).toFixed(3)]);
+  let x;
+  try{ x = await volXApi(P, place, pts); }
+  catch(e){ try{ x = await volXFiles(P, place, pts); }catch(e2){ throw e; } }
+  /* le secours n'est gardé qu'une demi-heure : l'API, plus fine, reprend la main dès qu'elle répond */
+  volCache.set(key, {t: Date.now() - (x.alt ? 54e5 : 0), x}); return x;
+}
+async function volXApi(P, place, pts){
   const j = await getJSON(`${API}?latitude=${pts.map(a => a[0]).join(',')}&longitude=${pts.map(a => a[1]).join(',')}&hourly=sensible_heat_flux,pressure_msl&models=icon_seamless&timezone=auto&forecast_days=7`);
   const at = (h, t) => { const m = new Map(h.time.map((v, k) => [v, k])); return k => { const q = m.get(P.time[k]); return q == null ? null : q; }; };
   const ix = at(j[0].hourly), pr = (n, k) => { const q = ix(k); return q == null ? null : num(j[n].hourly.pressure_msl, q); }, n = P.n;
@@ -966,7 +1010,20 @@ async function loadVolX(P, place){
     const W = ser('wind_speed_10m'), C = ser('cloud_cover'), rng = (S2, q) => { const a = S2.map(z => z[q]).filter(z => z != null); return a.length < 5 ? [null, null] : [Math.min(...a), Math.max(...a)]; };
     for(let k = 0; k < n; k++){ const q = ie(k), a = q == null ? [null, null] : rng(W, q), b = q == null ? [null, null] : rng(C, q); x.w0.push(a[0]); x.w1.push(a[1]); x.c0.push(b[0]); x.c1.push(b[1]); }
   }catch(e){ x.ensErr = e.message; }
-  volCache.set(key, {t: Date.now(), x}); return x;
+  return x;
+}
+/* Secours sans quota, quand l'API refuse : flux de chaleur du GFS à 13 km (le seul publié en séries sur une grille régulière ; déjà compté positif vers le haut, vérifié
+   le 29/12/2026 sur un midi d'été austral : +540 W/m²) et pression du modèle ECMWF à 9 km aux quatre points (en Pa dans ses fichiers, ramenée en hPa).
+   Pas de scénarios : les membres des ensembles ne sont pas publiés en séries. */
+const OM_GFS = 'ncep_gfs013';
+async function volXFiles(P, place, pts){
+  const n = P.time.length, h0 = Math.round((Date.parse(P.time[0] + ':00Z') - (P.off || 0) * 1000) / 36e5), nul = () => null;
+  const [fl, ...pr] = await Promise.all([tsHourly(OM_GFS, ['sensible_heat_flux'], place.lat, place.lon, h0, n, P.elev).catch(nul)].concat(pts.slice(1).map(q => tsHourly(OM_EC, ['pressure_msl'], +q[0], +q[1], h0, n).catch(nul))));
+  if(!fl && pr.some(a => !a)) throw new Error('fichiers de prévision injoignables');
+  const hp = (s, i) => { const v = s ? s.pressure_msl[i] : NaN; return v === v ? (v > 5000 ? v / 100 : v) : null; }, x = {H: [], ns: [], we: [], w0: [], w1: [], c0: [], c1: [], alt: 1};
+  for(let i = 0; i < n; i++){ const f = fl ? fl.sensible_heat_flux[i] : NaN, a = hp(pr[0], i), b = hp(pr[1], i), w = hp(pr[2], i), e = hp(pr[3], i);
+    x.H.push(f === f ? f : null); x.ns.push(a == null || b == null ? null : a - b); x.we.push(w == null || e == null ? null : w - e); x.w0.push(null); x.w1.push(null); x.c0.push(null); x.c1.push(null); }
+  return x;
 }
 async function volExtra(){
   const P = S.P, place = S.place; if(!P || S.sport !== 'vol' || P.x) return;
@@ -993,12 +1050,14 @@ function volAlerts(P, i){
 function volDetail(P, i){
   const o = hourOf(P, i), th = thermal(o), L = P.lay[i], x = P.x, li = [];
   li.push('Plafond des thermiques : ' + (th.top == null ? '—' : r0((P.elev + th.top) / 50) * 50 + ' m (' + r0(th.top / 50) * 50 + ' m au-dessus du point)'));
-  li.push('Flux de chaleur du sol : ' + (o.H == null ? 'non chargé' : r0(o.H) + ' W/m²') + (th.w != null ? ' · vitesse des thermiques ' + r1(th.w) + ' m/s · potentiel ' + th.pot + '/100' : ''));
+  li.push('Flux de chaleur du sol : ' + (o.H == null ? 'non chargé' : r0(o.H) + ' W/m²' + (x && x.alt ? ' (modèle GFS, maille de 13 km)' : '')) + (th.w != null ? ' · vitesse des thermiques ' + r1(th.w) + ' m/s · potentiel ' + th.pot + '/100' : ''));
   if(L) li.push('Couche thermique : vent moyen ' + r0(L.ws) + ' km/h ' + cardinal(L.wd) + (L.shear != null ? ', cisaillement ' + r1(L.shear) + ' km/h par 100 m' : '') + (num(P.s.wind_speed_80m, i) != null ? ' · à 80 m du sol : ' + r0(P.s.wind_speed_80m[i]) + ' km/h' : ''));
   if(x){ if(x.ns[i] != null) li.push('Pression à 145 km : nord − sud ' + r1(x.ns[i]) + ' hPa, ouest − est ' + r1(x.we[i]) + ' hPa');
-    li.push(x.w0[i] != null ? '20 scénarios ICON-D2 : vent de ' + r0(x.w0[i]) + ' à ' + r0(x.w1[i]) + ' km/h, nébulosité de ' + r0(x.c0[i]) + ' à ' + r0(x.c1[i]) + ' %' : 'Scénarios ICON-D2 : au-delà de 48 h ou indisponibles'); }
+    li.push(x.w0[i] != null ? '20 scénarios ICON-D2 : vent de ' + r0(x.w0[i]) + ' à ' + r0(x.w1[i]) + ' km/h, nébulosité de ' + r0(x.c0[i]) + ' à ' + r0(x.c1[i]) + ' %' : x.alt ? 'Scénarios ICON-D2 : indisponibles tant que le quota de l\'API est atteint' : 'Scénarios ICON-D2 : au-delà de 48 h ou indisponibles'); }
   return '<div><b>Aérologie (parapente)</b><br>' + li.join('<br>') + '</div>';
 }
+/* profil encore limité aux variables de surface (première étape de la lecture dans les fichiers) : score, plafond, vent et isotherme en altitude sont en attente */
+const partP = P => !!P && P.st === 0 && !P.stop;
 const cls = v => v >= 75 ? '--good' : v >= 50 ? '--warn' : v >= 25 ? '--serious' : '--crit';
 const clsName = v => v >= 75 ? 'favorable' : v >= 50 ? 'moyen' : v >= 25 ? 'médiocre' : 'défavorable';
 const fmtIso = (z, elev) => z == null ? '—' : z === -Infinity ? `< ${r0(elev)} m` : z === Infinity ? '> 9000 m' : (Math.round(z/50)*50) + ' m';
@@ -1012,7 +1071,7 @@ function renderSnd(){
   const e = envPts(P.cols[i], P.elev, t2).filter(c => c.z <= hi + 300), td2 = num(P.s.dew_point_2m, i);
   const d = [{z: P.elev, t: td2}].concat(P.cols[i].filter(c => c.z > P.elev + 30 && c.z <= hi + 300).map(c => ({z: c.z, t: dewPt(c.t, c.rh)}))).filter(c => c.t != null);
   $('#sndTitle').textContent = 'Sondage · ' + dayLabel(P.time[i].slice(0, 10)) + ' · ' + (+P.time[i].slice(11, 13)) + ' h';
-  ctx.clearRect(0, 0, Wd, Hh); if(e.length < 2 || t2 == null){ $('#sndNote').textContent = 'Profil indisponible à cette heure.'; return; }
+  ctx.clearRect(0, 0, Wd, Hh); if(e.length < 2 || t2 == null){ $('#sndNote').textContent = partP(P) ? 'Lecture du profil en altitude en cours…' : P.st === 0 ? 'Profil en altitude indisponible pour l\'instant.' : 'Profil indisponible à cette heure.'; return; }
   const all = e.concat(d).map(c => c.t), t0 = Math.floor((Math.min(...all) - 1) / 5) * 5, t1 = Math.ceil((Math.max(...all, t2 + 1.5) + 1) / 5) * 5;
   const X = t => L + (t - t0) / (t1 - t0) * (Wd - L - R), Yz = z => Hh - B - (clamp(z, lo, hi) - lo) / (hi - lo) * (Hh - T - B);
   /* couches instables */
@@ -1060,6 +1119,7 @@ function renderNow(){
     orage: [(s.weather_code[i] >= 95 || s.cape[i] > 1200) ? 'Fort' : s.cape[i] > 500 ? 'Modéré' : 'Faible', 'Risque d\'orage · CAPE ' + r0(s.cape[i] || 0) + ' J/kg'],
     neige: [r0(sum(s.snowfall, 24)) + ' cm', 'Neige fraîche en 24 h · ' + r0(sum(s.snowfall, 72)) + ' cm en 72 h']
   };
+  if(P.st === 0){ const w = partP(P); [['alti', 'Vent en altitude'], ['iso', 'Isotherme 0 °C'], ['visi', 'Plafond nuageux'], ['plaf', 'Plafond estimé'], ['couche', 'Vent moyen sous le plafond'], ['base', 'Base des nuages']].forEach(a => { T[a[0]] = [w ? '…' : '—', a[1] + (w ? ' · lecture en cours' : ' · indisponible pour l\'instant')]; }); }
   const B = S.bera, r = B && (P.time[i].slice(0, 10) === B.day ? B.max : P.time[i].slice(0, 10) === B.dayJ2 ? B.maxJ2 : null);
   T.bera = r && RISK[r] ? [`<span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}`, 'BERA ' + esc(B.massif) + ' (risque maximal)'] : ['—', 'BERA : voir l\'onglet Neige & BERA'];
   const pickT = {trail: ['temps', 'vent', 'pluie', 'visi'], alpi: ['temps', 'alti', 'iso', 'visi'], ski: ['neige', 'bera', 'iso', 'visi'], vol: ['vent', 'couche', 'therm', 'plaf']}[k];
@@ -1122,7 +1182,7 @@ function renderMeteo(){
     arrow(ctx, x - 8, y, c.wd, 13); ctx.textAlign = 'left'; ctx.fillText(Math.round(c.ws), x + 1, y);
   } }
   /* mode parapente : plafond estimé des thermiques, heure par heure */
-  if(vol){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
+  if(vol && !partP(P)){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
     for(let i = 0; i < n; i++){ const th = s.is_day[i] === 0 ? null : thermal(hourOf(P, i)).top;
       if(th == null || th < 30){ on = false; continue; } const x = i*PXH + PXH/2, y = sc.y(P.elev + th); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; }
     ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1.3; }
@@ -1149,8 +1209,10 @@ function renderMeteo(){
     if(p >= .2){ ctx.fillStyle = ink; ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p < 10 ? r1(p) : r0(p), i*PXH + PXH/2, Math.max(Y.p + 5, Y.p + Y.pH - hgt - 6)); }
   }
   ctx.fillStyle = ink2; ctx.textAlign = 'left'; ctx.font = '10px system-ui,sans-serif';
-  /* créneaux par sport */
-  for(let i = 0; i < n; i++){ ctx.fillStyle = css(cls(P.score[S.sport][i])); ctx.fillRect(i*PXH + .5, Y.s + 2, PXH - 1, Y.sH - 4); }
+  /* créneaux par sport ; tant que le vent et les nuages en altitude ne sont pas lus : bande neutre et mention d'attente, répétée pour rester visible en faisant défiler */
+  if(partP(P)){ ctx.fillStyle = grid; ctx.fillRect(0, Y.s + 2, W, Y.sH - 4); ctx.fillStyle = ink2; ctx.font = '11px system-ui,sans-serif';
+    for(let x = 8; x < W; x += 340){ ctx.fillText('Vent et nuages en altitude : lecture en cours…', x, sc.y(sc.hi) + 14); ctx.fillText('score en cours de calcul…', x, Y.s + Y.sH / 2); } }
+  else for(let i = 0; i < n; i++){ ctx.fillStyle = css(cls(P.score[S.sport][i])); ctx.fillRect(i*PXH + .5, Y.s + 2, PXH - 1, Y.sH - 4); }
   /* jours */
   ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
   const pill = (txt, x) => { const w = ctx.measureText(txt).width + 12; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, Y.day + 1, w, 17, 5) : ctx.rect(x, Y.day + 1, w, 17); ctx.fill(); ctx.fillStyle = css('--card'); ctx.fillText(txt, x + 6, Y.day + 10); };
@@ -1180,16 +1242,17 @@ function renderDetail(){
   const P = S.P, i = S.sel, s = P.s;
   renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
-  const layers = P.layers[i].map(l => `${r0(l.base/50)*50} → ${r0(l.top/50)*50} m (épaisseur ${r0((l.top-l.base)/50)*50} m, ${r0(l.cc)} %)`).join('<br>') || 'aucune couche ≥ 50 %';
+  const pt = partP(P), na = P.st === 0, wtx = pt ? 'lecture en cours…' : 'indisponible pour l\'instant';
+  const layers = na ? wtx : P.layers[i].map(l => `${r0(l.base/50)*50} → ${r0(l.top/50)*50} m (épaisseur ${r0((l.top-l.base)/50)*50} m, ${r0(l.cc)} %)`).join('<br>') || 'aucune couche ≥ 50 %';
   const sea = seaLayer(P.cols[i].filter(c => c.z > P.elev - 100));
   const seaTxt = !sea ? '' : '<br><b>Mer de nuages</b> : sommet vers ' + r0(sea.top/50)*50 + ' m, ' + (P.elev > sea.top ? 'point au-dessus de la couche' : P.elev >= sea.base ? 'point dans la couche' : 'point sous la couche');
-  const winds = P.cols[i].filter(c => [850,700,600,500].includes(c.l) && c.z > P.elev && c.ws != null)
+  const winds = na ? wtx : P.cols[i].filter(c => [850,700,600,500].includes(c.l) && c.z > P.elev && c.ws != null)
     .map(c => `${r0(c.z/100)*100} m : ${r0(c.ws)} km/h ${cardinal(c.wd)}, ${r0(c.t)} °C`).join('<br>') || '—';
-  const sc = SPORTS.map(([k, name]) => `<span class="dot" style="background:var(${cls(P.score[k][i])})"></span>${name} : ${P.score[k][i]}/100 (${clsName(P.score[k][i])})`).join('<br>');
+  const sc = pt ? wtx : SPORTS.map(([k, name]) => `<span class="dot" style="background:var(${cls(P.score[k][i])})"></span>${name} : ${P.score[k][i]}/100 (${clsName(P.score[k][i])})`).join('<br>');
   $('#detail').innerHTML =
-    `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
-    `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>` + (S.sport === 'vol' ? volDetail(P, i) : '');
-  { const al = S.sport === 'vol' ? volAlerts(P, i) : []; $('#volLine').textContent = al.length ? 'À surveiller : ' + al.join(' · ') + '.' : ''; }
+    `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${na ? wtx : fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
+    `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>` + (S.sport === 'vol' && !na ? volDetail(P, i) : '');
+  { const al = S.sport === 'vol' && !na ? volAlerts(P, i) : []; $('#volLine').textContent = al.length ? 'À surveiller : ' + al.join(' · ') + '.' : ''; }
   renderNow(); renderSynth(); renderJour(); if(S.pane === 'mod' && XS.data) drawXs();
 }
 function bestWindow(P, k, d){
@@ -1207,6 +1270,7 @@ function renderWindows(){
   $('#winTitle').textContent = 'Meilleurs créneaux : ' + name.toLowerCase();
   let h = '<tr><th></th>' + P.days.map(d => `<th>${dayLabel(d.d)}</th>`).join('') + '</tr>';
   h += `<tr><td>Créneau</td>` + P.days.map(d => {
+    if(partP(P)) return '<td>…</td>';
     const b = bestWindow(P, k, d);
     let mx = 0; for(let i = d.i0; i <= d.i1; i++) if(P.s.is_day[i] !== 0) mx = Math.max(mx, P.score[k][i]);
     return `<td><span class="dot" style="background:var(${cls(mx)})"></span>${b ? (+P.time[b.a].slice(11,13)) + '–' + ((+P.time[b.b].slice(11,13)) + 1) + ' h' : '—'}</td>`;
@@ -1247,7 +1311,7 @@ function renderSun(){
 function renderSnow(){
   const P = S.P, s = P.s, sum = (a, i0, i1) => { let v = 0; for(let i = i0; i <= i1 && i < P.n; i++) v += a[i] || 0; return v; };
   const tiles = [24, 48, 72].map(hh => [r0(sum(s.snowfall, P.now, P.now + hh - 1)) + ' cm', 'Neige fraîche sur ' + hh + ' h']);
-  tiles.push([fmtIso(P.iso[P.now], P.elev), 'Isotherme 0 °C actuelle']);
+  tiles.push([partP(P) ? '…' : fmtIso(P.iso[P.now], P.elev), 'Isotherme 0 °C actuelle']);
   $('#snowTiles').innerHTML = tiles.map(t => `<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
   let h = '<tr><th>Jour</th><th>Neige</th><th>Pluie</th><th>Iso 0 °C min → max</th><th>Limite pluie-neige</th><th>T min nuit</th><th>Nébul. nuit</th><th>Vent nuit</th><th>Regel</th></tr>';
   P.days.forEach((d, k) => {
@@ -1448,36 +1512,71 @@ function drawBeraMap(list){
   });
 }
 
-/* ---------- comparaison des modèles ---------- */
-const CVARS = ['temperature_2m','precipitation','snowfall','wind_speed_10m','wind_gusts_10m','cloud_cover'];
-async function loadCompare(){
-  const p = S.place, key = [p.lat, p.lon, p.elev].join();
-  if(S.cmpKey === key && S.cmp) return;
-  S.cmp = null; S.cmpKey = key; $('#ctime').textContent = 'Chargement des modèles…';
-  const res = await Promise.allSettled(MODELS.map(m => {
-    let u = `${API}?latitude=${p.lat}&longitude=${p.lon}&hourly=${CVARS.join(',')}&models=${m.id}&timezone=auto&forecast_days=7`;
-    if(p.elev != null && p.elev !== '') u += '&elevation=' + p.elev;
-    return getJSON(u);
-  }));
-  if(S.cmpKey !== key) return;
-  if(res.every(r => r.status === 'rejected')) throw res[0].reason;
-  let time = [];
-  res.forEach(r => { if(r.status === 'fulfilled' && r.value.hourly.time.length > time.length) time = r.value.hourly.time; });
-  S.cmp = {time, off: (res.find(r => r.status === 'fulfilled').value.utc_offset_seconds) || 0, series: MODELS.map((m, k) => {
-    if(res[k].status !== 'fulfilled') return null;
-    const h = res[k].value.hourly, pos = {}; h.time.forEach((t, i) => pos[t] = i);
-    const o = {}; CVARS.forEach(v => o[v] = time.map(t => pos[t] == null || !h[v] ? null : h[v][pos[t]])); return o;
-  })};
-  const nowS = new Date(Date.now() + S.cmp.off*1000).toISOString().slice(0,13);
-  S.cmpSel = Math.max(0, time.findIndex(t => t.slice(0,13) === nowS));
+/* ---------- comparaison des modèles ----------
+   Une grandeur n'est lue que pour les modèles cochés (une à trois variables par modèle) ; un modèle coché ensuite se charge à ce moment-là.
+   Le graphique se complète à mesure des réponses, sans attendre le modèle le plus lent. */
+const CVARS = ['temperature_2m','precipitation','snowfall','wind_speed_10m','wind_gusts_10m','cloud_cover'], CACC = new Set(['precipitation', 'snowfall_water_equivalent', 'rain']);
+const cmpOn = mo => S.off[mo.id] == null ? !!mo.on : !S.off[mo.id];
+const cmpNames = (M, v) => v === 'snowfall' ? (M.sn === 'lim' ? ['precipitation', 'snowfall_height'] : M.sn === 'rain' ? ['precipitation', 'rain'] : ['snowfall_water_equivalent'])
+  : v === 'wind_speed_10m' ? (M.uv ? ['wind_u_component_10m', 'wind_v_component_10m'] : ['wind_speed_10m']) : v === 'cloud_cover' && M.cl3 ? ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'] : [v];
+/* séries ramenées à l'heure : N heures depuis l'heure h0 (heures depuis 1970). Un modèle au pas de 3 h ou 6 h est interpolé ; ses cumuls sont répartis sur le pas */
+async function tsHourly(model, names, lat, lon, h0, N, elev){
+  const g = await tsGrid(model), k = g.res / 3600; if(k === 1) return tsSeries(model, names, lat, lon, h0, h0 + N - 1, null, elev);
+  const s0 = Math.floor(h0 / k), r = await tsSeries(model, names, lat, lon, s0, Math.ceil((h0 + N - 1) / k), null, elev), out = {zm: r.zm, res: g.res};
+  for(const n of names){ const a = r[n], o = new Float32Array(N), acc = CACC.has(n);
+    for(let i = 0; i < N; i++){ const x = (h0 + i) / k - s0, j = Math.floor(x + 1e-9), f = x - j; o[i] = acc ? (f < 1e-6 ? a[j] : a[j + 1]) / k : f < 1e-6 ? a[j] : a[j] * (1 - f) + a[j + 1] * f; }
+    out[n] = o; }
+  return out;
 }
+/* une grandeur pour un modèle : N valeurs dans l'unité du graphique (null sans donnée). La température est ramenée de l'altitude du modèle à celle du lieu, à 0,65 °C par 100 m */
+async function cmpOne(M, v, C){
+  const p = C.p, zr = C.elev;
+  if(M.api){
+    if(!C.api[M.id]){ C.api[M.id] = getJSON(`${API}?latitude=${p.lat}&longitude=${p.lon}&hourly=${CVARS.join(',')}&models=${M.api}&timezone=Europe%2FParis&forecast_days=${Math.min(8, C.N / 24)}` + (p.elev != null && p.elev !== '' ? '&elevation=' + p.elev : '')); C.api[M.id].catch(() => { C.api[M.id] = null; }); }
+    const h = (await C.api[M.id]).hourly, pos = new Map(h.time.map((t, i) => [t, i])); return C.time.map(t => { const i = pos.get(t); return i == null || !h[v] ? null : h[v][i]; });
+  }
+  if(v === 'wind_gusts_10m' && M.nog) throw new Error('sans rafales'); if(v === 'snowfall' && M.nosn) throw new Error('sans neige');
+  const s = await tsHourly(v === 'wind_gusts_10m' && M.g ? M.g : M.f, cmpNames(M, v), p.lat, p.lon, C.h0, C.N, zr), out = new Array(C.N), ok = s.zm === s.zm, dz = zr != null && ok ? clamp(s.zm - zr, -1500, 1500) * .0065 : 0, z = zr != null ? zr : s.zm;
+  for(let i = 0; i < C.N; i++){ let x;
+    if(v === 'temperature_2m') x = s.temperature_2m[i] + dz;
+    else if(v === 'precipitation') x = Math.max(0, s.precipitation[i]);
+    else if(v === 'snowfall') x = M.sn === 'lim' ? Math.max(0, s.precipitation[i]) * .7 * clamp((z - s.snowfall_height[i] + 100) / 200, 0, 1) : M.sn === 'rain' ? Math.max(0, s.precipitation[i] - s.rain[i]) * .7 : Math.max(0, s.snowfall_water_equivalent[i]) * .7;
+    else if(v === 'wind_speed_10m') x = (M.uv ? Math.hypot(s.wind_u_component_10m[i], s.wind_v_component_10m[i]) : s.wind_speed_10m[i]) * 3.6;
+    else if(v === 'wind_gusts_10m') x = s.wind_gusts_10m[i] * 3.6;
+    else x = M.cl3 ? Math.max(s.cloud_cover_low[i], s.cloud_cover_mid[i], s.cloud_cover_high[i]) : s.cloud_cover[i];
+    out[i] = x === x ? Math.round(x * 100) / 100 : null; }
+  if(out.every(x => x == null)) throw new Error('aucune valeur');
+  return out;
+}
+async function loadCompare(){
+  const p = S.place, N = S.cmpN || 168, key = [p.lat, p.lon, p.elev, N].join();
+  if(!(S.cmpKey === key && S.cmp)){
+    const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5);
+    S.cmpKey = key; S.cmp = {p, N, h0, off, elev: p.elev != null && p.elev !== '' ? +p.elev : S.P && S.P.elev != null ? S.P.elev : null,
+      time: Array.from({length: N}, (_, i) => new Date((h0 + i) * 36e5 + off * 1000).toISOString().slice(0, 16)), series: MODELS.map(() => ({})), st: MODELS.map(() => ({})), api: {}};
+    S.cmpSel = clamp(Math.floor(Date.now() / 36e5) - h0, 0, N - 1);
+  }
+  await cmpFill();
+}
+/* lit la grandeur choisie pour les modèles cochés qui ne l'ont pas encore */
+async function cmpFill(){
+  const C = S.cmp; if(!C) return; const v = $('#cvar').value, todo = [];
+  MODELS.forEach((M, k) => { if(cmpOn(M) && C.series[k][v] === undefined && C.st[k][v] !== 'load'){ C.st[k][v] = 'load'; todo.push(k); } });
+  await Promise.all(todo.map(async k => { busyOn('Comparaison des modèles');
+    try{ C.series[k][v] = await cmpOne(MODELS[k], v, C); C.st[k][v] = ''; }
+    catch(e){ C.series[k][v] = null; C.st[k][v] = /hors du domaine/.test(e.message) ? 'hors domaine' : /quota/.test(e.message) ? 'quota de l\u2019API atteint' : /sans rafales/.test(e.message) ? 'pas de rafales' : /sans neige/.test(e.message) ? 'neige non fournie' : /aucune valeur/.test(e.message) ? 'hors échéance' : 'indisponible'; }
+    finally{ busyOff('Comparaison des modèles'); if(S.cmp === C && sheetOpen() && S.pane === 'mod') renderCompare(); } }));
+}
+/* trait de légende : plein, ou tirets de la variante */
+const mKey = mo => { if(!mo.dash) return `background:var(${mo.c})`; const g = []; let x = 0; mo.dash.forEach((d, i) => { const w = d * .7; g.push(`${i % 2 ? 'transparent' : 'var(' + mo.c + ')'} ${x.toFixed(1)}px ${(x + w).toFixed(1)}px`); x += w; }); return `width:24px;border-radius:0;background:repeating-linear-gradient(90deg,${g.join(',')})`; };
 function renderCompare(){
   const C = S.cmp; if(!C) return;
   const v = $('#cvar').value, cv = $('#cc'), W = cv.parentNode.clientWidth - 28, H = 280, m = {l: 38, r: 8, t: 10, b: 24};
   const ctx = setupCanvas(cv, W, H), n = C.time.length;
   const ink2 = css('--ink2'), grid = css('--grid'), axis = css('--axis');
+  const on = MODELS.map((mo, k) => cmpOn(mo) && Array.isArray(C.series[k][v]) ? C.series[k][v] : null);
   let lo = Infinity, hi = -Infinity;
-  C.series.forEach((s, k) => { if(s && !S.off[MODELS[k].id]) s[v].forEach(x => { if(x != null){ lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
+  on.forEach(s => { if(s) s.forEach(x => { if(x != null){ lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
   if(!isFinite(lo)){ lo = 0; hi = 1; }
   if(v !== 'temperature_2m') lo = 0;
   if(v === 'cloud_cover') hi = 100;
@@ -1496,33 +1595,36 @@ function renderCompare(){
     if(X(i) < W - 40 && X(i) - lastLab >= 54){ lastLab = X(i); ctx.fillStyle = ink2; ctx.fillText(dayLabel(t.slice(0,10)), X(i) + 3, H - 10); }
   }});
   ctx.lineWidth = 2; ctx.lineJoin = 'round';
-  C.series.forEach((s, k) => {
-    if(!s || S.off[MODELS[k].id]) return;
-    ctx.strokeStyle = css(MODELS[k].c); ctx.beginPath(); let pen = false;
-    s[v].forEach((x, i) => { if(x == null){ pen = false; return; } pen ? ctx.lineTo(X(i), Yv(x)) : ctx.moveTo(X(i), Yv(x)); pen = true; });
+  on.forEach((s, k) => {
+    if(!s) return;
+    ctx.strokeStyle = css(MODELS[k].c); ctx.setLineDash(MODELS[k].dash || []); ctx.beginPath(); let pen = false;
+    s.forEach((x, i) => { if(x == null){ pen = false; return; } pen ? ctx.lineTo(X(i), Yv(x)) : ctx.moveTo(X(i), Yv(x)); pen = true; });
     ctx.stroke();
   });
+  ctx.setLineDash([]);
   const i = clamp(S.cmpSel, 0, n - 1);
   ctx.strokeStyle = css('--ink'); ctx.globalAlpha = .55; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(Math.round(X(i)) + .5, m.t); ctx.lineTo(Math.round(X(i)) + .5, H - m.b); ctx.stroke(); ctx.globalAlpha = 1;
-  C.series.forEach((s, k) => { if(!s || S.off[MODELS[k].id] || s[v][i] == null) return;
+  on.forEach((s, k) => { if(!s || s[i] == null) return;
     ctx.fillStyle = css(MODELS[k].c); ctx.strokeStyle = css('--card'); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(X(i), Yv(s[v][i]), 4, 0, 7); ctx.fill(); ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(X(i), Yv(s[i]), 4, 0, 7); ctx.fill(); ctx.stroke(); });
   cv._x = px => clamp(Math.round((px - m.l) / (W - m.l - m.r) * (n - 1)), 0, n - 1);
   $('#ctime').textContent = dayLabel(C.time[i].slice(0,10)) + ' · ' + (+C.time[i].slice(11,13)) + ' h (touchez le graphique pour changer d\'heure)';
-  $('#mleg').innerHTML = MODELS.map((mo, k) => {
-    const s = C.series[k], val = s && s[v][i] != null ? r1(s[v][i]) : '—';
-    return `<button data-m="${mo.id}" aria-pressed="${!S.off[mo.id]}" ${s ? '' : 'disabled'}><i style="background:var(${mo.c})"></i>${mo.name} : <b>${s ? val : 'indisponible'}</b></button>`;
-  }).join('');
+  const chip = (mo, k) => { const s = C.series[k][v], sx = C.st[k][v], act = cmpOn(mo), val = !act ? '' : sx === 'load' || s === undefined ? '…' : !s ? sx || 'indisponible' : s[i] != null ? r1(s[i]) : '—';
+    return `<button data-m="${mo.id}" aria-pressed="${act}"><i style="${mKey(mo)}"></i>${mo.name}${act ? ' : <b>' + val + '</b>' : ''}</button>`; };
+  const offs = MODELS.filter(mo => !cmpOn(mo)).length;
+  $('#mleg').innerHTML = MODELS.map((mo, k) => cmpOn(mo) ? chip(mo, k) : '').join('');
+  $('#mleg2').innerHTML = MODELS.map((mo, k) => cmpOn(mo) ? '' : chip(mo, k)).join('');
+  $('#mmore').classList.toggle('hide', !offs); $('#mmoreS').textContent = 'Autres modèles (' + offs + ')';
   /* synthèse par jour */
   const days = []; C.time.forEach((t, i) => { const d = t.slice(0,10); if(!days.length || days[days.length-1].d !== d) days.push({d, i0: i, i1: i}); else days[days.length-1].i1 = i; });
   const kind = v === 'temperature_2m' ? 'minmax' : (v === 'precipitation' || v === 'snowfall') ? 'sum' : v === 'cloud_cover' ? 'mean' : 'max';
   $('#aggTitle').textContent = 'Synthèse par jour : ' + {minmax: 'T min / T max (°C)', sum: v === 'snowfall' ? 'cumul de neige (cm)' : 'cumul de précipitations (mm)', mean: 'nébulosité moyenne (%)', max: 'maximum (km/h)'}[kind];
   let h = '<tr><th>Modèle</th>' + days.map(d => `<th>${dayLabel(d.d)}</th>`).join('') + '</tr>';
   MODELS.forEach((mo, k) => {
-    const s = C.series[k]; if(!s) return;
+    const s = on[k]; if(!s) return;
     h += `<tr><td><span class="dot" style="background:var(${mo.c})"></span>${mo.name}</td>` + days.map(d => {
-      const a = s[v].slice(d.i0, d.i1 + 1).filter(x => x != null);
+      const a = s.slice(d.i0, d.i1 + 1).filter(x => x != null);
       if(a.length < (d.i1 - d.i0 + 1) * .75) return '<td>—</td>';
       const val = kind === 'minmax' ? r0(Math.min(...a)) + ' / ' + r0(Math.max(...a)) : kind === 'sum' ? r1(a.reduce((x, y) => x + y, 0)) : kind === 'mean' ? r0(a.reduce((x, y) => x + y, 0) / a.length) : r0(Math.max(...a));
       return `<td>${val}</td>`;
@@ -1646,12 +1748,12 @@ function renderDays(){
   const ll = ref ? ref.m.getLatLng() : c, key = ll.lat.toFixed(2) + ',' + ll.lng.toFixed(2), dd = DAYS.c.get(key), D = dd && dd.d;
   $('#days').innerHTML = Array.from({length: nd}, (_, d) => {
     const i = Math.min(d * 24 + 13, mapTimes.length - 1), ds = mapTimes[d * 24].slice(0, 10), dt = new Date(ds + 'T12:00'), k = D ? D.time.indexOf(ds) : -1;
-    const wc = k >= 0 ? D.weather_code[k] : ref && ref.h.weather_code[i], mm = k >= 0 ? D.precipitation_sum[k] || 0 : 0;
+    const wc = k >= 0 && D.weather_code[k] != null ? D.weather_code[k] : ref && ref.h.weather_code[i], mm = k >= 0 ? D.precipitation_sum[k] || 0 : 0;
     return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}${mm >= .5 ? '<br><small>' + (mm < 10 ? r1(mm) : r0(mm)) + ' mm</small>' : ''}</button>`; }).join('');
   $('#days').title = 'Temps dominant et cumul de précipitations du jour ' + (ref ? 'à ' + ref.m.options.title : 'au centre de la carte');
   DAYS.key = key; clearTimeout(DAYS.tm);
   if(!dd || Date.now() - dd.t > (D ? 72e5 : 6e5)) DAYS.tm = setTimeout(async () => {
-    let d = null; try{ d = (await getJSON(`${API}?latitude=${ll.lat.toFixed(2)}&longitude=${ll.lng.toFixed(2)}&daily=weather_code,precipitation_sum&timezone=Europe%2FParis&forecast_days=7`)).daily; }catch(e){}
+    let d = null; try{ d = await tsDaily(ll.lat, ll.lng); }catch(e){}
     DAYS.c.set(key, {t: Date.now(), d}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value); if(d && DAYS.key === key) renderDays(); }, 900);
 }
 /* lecture animée des heures */
@@ -1994,11 +2096,11 @@ function wxPoints(){
 }
 /* Pictogrammes, viseur et vent des décollages lus dans les champs complets (ni clé ni quota) : une lecture par heure pour toute la vue,
    au lieu d'un appel à l'API par ville. La température est ramenée de l'altitude du modèle (HSURF) à celle du lieu, à 0,65 °C par 100 m,
-   comme le fait l'API ; le code de temps est déduit de la pluie, de la neige, des nuages et de l'instabilité. Au-delà de l'échéance des champs
-   (4 jours), on retombe sur l'API pour les seules villes affichées. */
+   comme le fait l'API ; le code de temps est déduit de la pluie, de la neige, des nuages et de l'instabilité. Au-delà d'ARPEGE (4 jours), les champs
+   ECMWF 0,25° prennent la suite ; l'API n'est plus appelée que si ces champs manquent aussi. */
 const WXV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'cape', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m'];
 const WXK = ['temperature_2m', 'precipitation', 'snowfall', 'weather_code', 'is_day', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'freezing_level_height'];
-const WXF = {seq: 0, tm: 0}, VKEY = new Set(), HSW = new Map();
+const WXF = {seq: 0, tm: 0, src: {}}, VKEY = new Set(), HSW = new Map();
 function wmoOf(pr, swe, cc, cape){
   if(pr >= .1){
     if(swe >= pr * .5){ const cm = swe * .7; return cm < .5 ? 71 : cm < 2 ? 73 : 75; }
@@ -2030,14 +2132,15 @@ function hsWin(model, box){
 /* remplit l'heure i pour les lieux donnés ; renvoie false au-delà de l'échéance des champs */
 async function wxFill(i, pts, tiny){
   const need = pts.filter(p => !wxH(p)._t[i]); if(!need.length) return true;
-  const ms = msAt(i), b = map.getBounds().pad(.25), vb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()], model = await omPick(vb, ms, false); if(!model) return false;
+  const ms = msAt(i), b = map.getBounds().pad(.25), vb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()], model = await omPick(vb, ms, false, true); if(!model) return false;
+  WXF.src[i] = model;
   const nb = [Math.min(...need.map(p => p.lat)) - .04, Math.min(...need.map(p => p.lon)) - .04, Math.max(...need.map(p => p.lat)) + .04, Math.max(...need.map(p => p.lon)) + .04];
   /* une fenêtre déjà en mémoire qui couvre les lieux suffit ; sinon on lit toute la vue, pour que les déplacements suivants ne coûtent rien */
   const have = WXV.every(n => { const c = OM.win.get(model + '|' + ms + '|' + n); return c && omCovers(c.box, nb); }), box = have || tiny || !omCovers(vb, nb) ? nb : vb;
   const [a, hs, dem] = await Promise.all([Promise.all(WXV.map(n => omWin(model, ms, n, box))), hsWin(model, box).catch(() => null), demGrid(box).catch(() => null)]);
   for(const p of need){
-    const h = wxH(p), g = k => omAt(a[k], p.lat, p.lon); h._t[i] = 1; let t = g(0); if(t !== t) continue;
-    let zr = p.elev != null && p.elev !== '' ? +p.elev : dem ? dem(p.lat, p.lon) : NaN; const zm = hs ? omAt(hs, p.lat, p.lon) : NaN;
+    const h = wxH(p), g = k => omAt(a[k], p.lat, p.lon), tz = omLand(a[0], hs, p.lat, p.lon); h._t[i] = 1; let t = tz[0]; if(t !== t) continue;
+    let zr = p.elev != null && p.elev !== '' ? +p.elev : dem ? dem(p.lat, p.lon) : NaN; const zm = tz[1];
     if(zr === zr && zm === zm) t += clamp(zm - zr, -1500, 1500) * .0065;
     const pr = Math.max(0, g(1) || 0), swe = Math.max(0, g(2) || 0), cc = Math.max(g(3) || 0, g(4) || 0, g(5) || 0), u = g(7), v = g(8);
     h.temperature_2m[i] = t; h.precipitation[i] = pr; h.snowfall[i] = swe * .7; h.cloud_cover[i] = cc; h.weather_code[i] = wmoOf(pr, swe, cc, g(6) || 0);
@@ -2046,7 +2149,7 @@ async function wxFill(i, pts, tiny){
   }
   return true;
 }
-/* au-delà des champs : l'API, pour les seules villes affichées (une fois par ville) */
+/* dernier recours, si les champs ECMWF manquent aussi : l'API, pour les seules villes affichées (une fois par ville) */
 async function wxApi(pts){
   const need = pts.filter(p => !wxH(p)._api); if(!need.length) return;
   const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,snowfall,is_day,freezing_level_height,cloud_cover&timezone=Europe%2FParis&forecast_days=7`);
@@ -2063,8 +2166,8 @@ async function loadWx(){
   if(pts.some(p => !wxH(p)._t[i0])){
     busyOn('Prévisions de la carte');
     let far = false;
-    try{ if(!await wxFill(i0, pts)){ far = true; await wxApi(pts); } if(mapParam === 'wx') setInfo('wx', ''); }
-    catch(err){ setInfo('wx', (far ? 'Au-delà de 4 jours, les prévisions de la carte passent par l\'API Open-Meteo : ' : 'Prévisions : ') + err.message); }
+    try{ if(!await wxFill(i0, pts)){ far = true; await wxApi(pts); } if(mapParam === 'wx') wxNote(''); }
+    catch(err){ setInfo('wx', (far ? 'Champs ECMWF indisponibles pour cette échéance, et l\'API Open-Meteo ne répond pas : ' : 'Prévisions : ') + err.message); }
     finally{ busyOff('Prévisions de la carte'); }
   }
   if(seq !== WXF.seq) return; drawWx();
@@ -2074,7 +2177,7 @@ async function loadWx(){
   const run = async () => { while(list.length && seq === WXF.seq){ try{ if(!await wxFill(list.shift(), pts)) return; }catch(e){ return; } } }; run(); run();
 }
 /* curseur : si l'heure choisie n'est pas encore lue, on la charge (les étiquettes gardent l'heure précédente en attendant) */
-function wxTick(){ if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, 120); } }
+function wxTick(){ wxNoteTick(); if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, 120); } }
 const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const windCol = v => v == null ? '#888' : v < 15 ? '#0aac23' : v < 30 ? '#fbb315' : v < 50 ? '#f18a59' : '#dc3c3d';
 let wxM = [];
@@ -2103,31 +2206,56 @@ function wxHtml(h, par){
    Lecteur : @openmeteo/file-reader (GPL-2.0), chargé à la demande depuis jsDelivr, version figée. Vérifié en réel le 29/12/2026. ---------- */
 const OMB = 'https://openmeteo.s3.amazonaws.com/data_spatial/', OMLIB = 'https://cdn.jsdelivr.net/npm/@openmeteo/file-reader@0.0.21/+esm';
 const OM_HD = 'meteofrance_arome_france_hd', OM_25 = 'meteofrance_arome_france0025', OM_ARP = 'meteofrance_arpege_europe', OM_PI = 'meteofrance_arome_france_hd_15min';
-const OM_NAME = {[OM_HD]: 'AROME', [OM_25]: 'AROME', [OM_ARP]: 'ARPEGE', [OM_PI]: 'AROME'};
+const OM_IFS = 'ecmwf_ifs025';
+const OM_NAME = {[OM_HD]: 'AROME', [OM_25]: 'AROME', [OM_ARP]: 'ARPEGE', [OM_PI]: 'AROME', [OM_IFS]: 'ECMWF 28 km, rafales estimées'};
 const OM = {lib: null, idx: new Map(), rd: new Map(), win: new Map()};
 const omLib = () => OM.lib || (OM.lib = import(OMLIB).catch(() => { OM.lib = null; throw new Error('lecteur des champs injoignable'); }));
-/* lectures réparties sur trois adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse) : 18 à la fois au lieu de 6,
-   avec deux nouvelles tentatives sur l'adresse principale en cas de coupure. Les trois adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert). */
-const OMH = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com'];
-const OMQ = {n: 0, q: [], f: [0, 0, 0]};
+/* Lectures réparties sur plusieurs adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse, 4 sur iPhone), avec deux nouvelles
+   tentatives sur l'adresse principale en cas de coupure. Les six adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert).
+   Un fichier de séries (data/) se lit en trois plages successives : toutes vont à la même adresse, choisie d'après son nom, car le navigateur fait précéder
+   la première lecture d'une pré-requête CORS pour chaque couple adresse-fichier (mesuré : 410 lectures et 11 s pour un profil quand chaque plage changeait d'adresse).
+   Les champs (data_spatial/), lus en nombreuses plages simultanées dans un même fichier, restent répartis plage par plage sur les trois premières adresses. */
+const OMH = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com', 'openmeteo.s3-us-west-2.amazonaws.com', 's3.us-west-2.amazonaws.com/openmeteo', 's3.dualstack.us-west-2.amazonaws.com/openmeteo'];
+const OMQ = {n: 0, q: [], f: OMH.map(() => 0)};
 /* une adresse secondaire qui échoue trois fois de suite est abandonnée pour la session */
-function omHost(url, range){ let h = 0; const s = url + range; for(let i = Math.max(0, s.length - 48); i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h %= 3; return OMQ.f[h] >= 3 ? 0 : h; }
-async function omFetch(url, range){
-  if(OMQ.n >= 18) await new Promise(r => OMQ.q.push(r)); OMQ.n++;
-  try{ for(let k = 0; ; k++){ const h = k ? 0 : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
-    try{ const r = await fetch(u, {headers: {Range: range}}); OMQ.f[h] = 0; return r; }catch(e){ OMQ.f[h]++; if(k >= 2) throw new Error('champs météo injoignables'); await new Promise(r => setTimeout(r, 300 * k)); } } }
-  finally{ OMQ.n--; const r = OMQ.q.shift(); if(r) r(); }
+/* fichier de séries : adresse attribuée à tour de rôle à sa première lecture, puis gardée (charge égale sur les six adresses) */
+const OMA = new Map(); let omRR = 0;
+function omHost(url, range){
+  if(url.indexOf('/data/') > 0){ let h = OMA.get(url); if(h == null){ h = omRR++ % OMH.length; if(OMA.size > 4000) OMA.clear(); OMA.set(url, h); } return OMQ.f[h] >= 3 ? 0 : h; }
+  const s = url + range; let h = 0; for(let i = Math.max(0, s.length - 48); i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h %= 3; return OMQ.f[h] >= 3 ? 0 : h;
 }
-/* accès au fichier : la fin (table des variables) est lue en une fois, le reste par plages */
+/* who : lieu pour lequel on lit (true : lecture toujours urgente). Quand toutes les connexions sont prises, une place libérée va d'abord à une lecture du lieu
+   ouvert à l'écran, puis à la plus ancienne : ouvrir un point n'attend ni les préchargements de la carte ni la fin des lectures du point précédent. */
+function omNext(){ const q = OMQ.q; if(!q.length) return; const open = sheetOpen() ? S.place : null, k = q.findIndex(w => w.who === true || (w.who && w.who === open)); q.splice(k < 0 ? 0 : k, 1)[0].r(); }
+async function omFetch(url, range, who){
+  if(OMQ.n >= 36) await new Promise(r => OMQ.q.push({r, who})); OMQ.n++;
+  /* cache HTTP du navigateur écarté (no-store) : il mélangerait des plages d'anciennes versions d'un fichier, et refuse parfois des lectures simultanées
+     du même fichier (ERR_CACHE_OPERATION_NOT_SUPPORTED, relevé le 29/12/2026). Dépôt saturé (réponse 5xx) : nouvel essai, comme pour une coupure. */
+  try{ for(let k = 0; ; k++){ const h = k ? 0 : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
+    try{ const r = await fetch(u, {cache: 'no-store', headers: {Range: range}}); OMQ.f[h] = 0; if(r.status < 500 || k >= 2) return r; }
+    catch(e){ OMQ.f[h]++; if(k >= 2) throw new Error('champs météo injoignables'); }
+    await new Promise(r => setTimeout(r, 300 * k)); } }
+  finally{ OMQ.n--; omNext(); }
+}
+/* accès au fichier : la fin (table des variables) est lue en une fois, le reste par plages.
+   strict : pour les fichiers de séries, réécrits à chaque calcul du modèle. L'empreinte (ETag) et la taille lues avec la fin du fichier sont comparées à celles
+   de chaque plage reçue ; si le fichier a changé entre-temps, la lecture est refaite au lieu de mélanger deux versions.
+   L'en-tête If-Match, qui confiait ce contrôle au dépôt, a été abandonné : avec lui le navigateur fait précéder CHAQUE lecture d'une pré-requête CORS, jamais
+   gardée en mémoire (mesuré le 29/12/2026 : 3 OPTIONS pour 3 GET par fichier, soit 170 ms de plus par lecture). Sans lui, seule la première lecture d'un
+   fichier (plage « fin de fichier ») en demande une, et les lectures suivantes du même fichier pour d'autres lieux n'en demandent plus. */
 class OmTail {
-  constructor(url, n){ this.url = url; this.n = n || 131072; }
+  constructor(url, n, strict, who){ this.url = url; this.n = n || 131072; this.strict = !!strict; this.tag = null; this.who = who; }
   async init(){
-    const r = await omFetch(this.url, 'bytes=-' + this.n); if(!r.ok) throw new Error('champ absent (' + r.status + ')');
-    const b = new Uint8Array(await r.arrayBuffer()); this.size = +((r.headers.get('content-range') || '').split('/')[1]) || b.length; this.t0 = this.size - b.length; this.tail = b; return this;
+    const r = await omFetch(this.url, 'bytes=-' + this.n, this.who); if(!r.ok) throw new Error('champ absent (' + r.status + ')');
+    const b = new Uint8Array(await r.arrayBuffer()); this.size = +((r.headers.get('content-range') || '').split('/')[1]) || b.length; this.t0 = this.size - b.length; this.tail = b;
+    if(this.strict) this.tag = r.headers.get('etag'); return this;
   }
   async getBytes(o, n){
     if(o >= this.t0) return this.tail.subarray(o - this.t0, o - this.t0 + n);
-    const r = await omFetch(this.url, `bytes=${o}-${o + n - 1}`); if(!r.ok) throw new Error('lecture du champ : erreur ' + r.status);
+    const r = await omFetch(this.url, `bytes=${o}-${o + n - 1}`, this.who);
+    if(this.strict){ const t = r.headers.get('etag'), z = +((r.headers.get('content-range') || '').split('/')[1]);
+      if(r.status === 416 || (t && this.tag && t !== this.tag) || (z && z !== this.size)){ this.stale = true; throw new Error('fichier renouvelé pendant la lecture'); } }
+    if(!r.ok) throw new Error('lecture du champ : erreur ' + r.status);
     return new Uint8Array(await r.arrayBuffer());
   }
   async count(){ return this.size; }
@@ -2142,10 +2270,13 @@ async function omIndex(model){
   const v = {ref: Date.parse(j.reference_time), t0: Date.parse(j.valid_times[0]), t1: Date.parse(j.valid_times[j.valid_times.length - 1]), bb: m.slice(1).map(Number)};
   OM.idx.set(model, {t: Date.now(), v}); srcMark('Champs AROME', ''); return v;
 }
-/* adresse du fichier d'une échéance : dernier calcul du modèle, ou, pour une heure déjà passée, le calcul qui la précédait (toutes les 3 h pour AROME, 1 h pour le pas de 15 min) */
-function omUrl(model, ix, ms){
-  const step = model === OM_PI ? 36e5 : model === OM_ARP ? 216e5 : 108e5, run = ms >= ix.t0 ? ix.ref : Math.floor((ms - (model === OM_PI ? 9e5 : 36e5)) / step) * step, d = new Date(run), v = new Date(ms), p = n => String(n).padStart(2, '0');
-  return `${OMB}${model}/${d.getUTCFullYear()}/${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())}/${p(d.getUTCHours())}00Z/${v.getUTCFullYear()}-${p(v.getUTCMonth() + 1)}-${p(v.getUTCDate())}T${p(v.getUTCHours())}${p(v.getUTCMinutes())}.om`;
+/* adresse du fichier d'une échéance : dernier calcul du modèle, ou, pour une heure déjà passée, le calcul qui la précédait (toutes les 3 h pour AROME, 1 h pour le pas de 15 min).
+   L'heure du calcul elle-même est lue dans le précédent : le premier fichier d'un calcul n'a ni pluie, ni neige, ni rafales, ni nuages (relevé du 29/12/2026). */
+const omRunDir = (model, run) => { const d = new Date(run), p = n => String(n).padStart(2, '0'); return `${OMB}${model}/${d.getUTCFullYear()}/${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())}/${p(d.getUTCHours())}00Z/`; };
+function omUrl(model, ix, ms, run){
+  const step = model === OM_PI ? 36e5 : model === OM_ARP ? 216e5 : 108e5, v = new Date(ms), p = n => String(n).padStart(2, '0');
+  if(run == null) run = ms > ix.t0 ? ix.ref : Math.floor((ms - (model === OM_PI ? 9e5 : 36e5)) / step) * step;
+  return `${omRunDir(model, run)}${v.getUTCFullYear()}-${p(v.getUTCMonth() + 1)}-${p(v.getUTCDate())}T${p(v.getUTCHours())}${p(v.getUTCMinutes())}.om`;
 }
 function omReader(url){
   let p = OM.rd.get(url);
@@ -2154,11 +2285,11 @@ function omReader(url){
 }
 const omCovers = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
 /* fenêtre d'une variable à une échéance. box = [sud, ouest, nord, est] ; alignée sur les blocs de 32 points du fichier ; cap : nombre de points au-delà duquel la fenêtre est allégée */
-function omWin(model, ms, name, box, cap){
-  const key = model + '|' + ms + '|' + name, c = OM.win.get(key); if(c && omCovers(c.box, box)){ OM.win.delete(key); OM.win.set(key, c); return c.p; }
+function omWin1(model, ms, name, box, cap, run){
+  const key = model + '|' + ms + '|' + name + (run == null ? '' : '|' + run), c = OM.win.get(key); if(c && omCovers(c.box, box)){ OM.win.delete(key); OM.win.set(key, c); return c.p; }
   const o = {box, p: null};
   o.p = (async () => {
-    const ix = await omIndex(model), rd = await omReader(omUrl(model, ix, ms)), lib = await omLib(), v = await rd.getChildByName(name);
+    const ix = await omIndex(model), rd = await omReader(omUrl(model, ix, ms, run)), lib = await omLib(), v = await rd.getChildByName(name);
     if(!v) throw new Error('variable absente du champ : ' + name);
     const [ny, nx] = v.getDimensions(), [la0, lo0, la1, lo1] = ix.bb, dy = (la1 - la0) / (ny - 1), dx = (lo1 - lo0) / (nx - 1);
     const y0 = clamp(Math.floor((box[0] - la0) / dy / 32) * 32, 0, ny), y1 = clamp(Math.ceil(((box[2] - la0) / dy + 1) / 32) * 32, 0, ny), x0 = clamp(Math.floor((box[1] - lo0) / dx / 32) * 32, 0, nx), x1 = clamp(Math.ceil(((box[3] - lo0) / dx + 1) / 32) * 32, 0, nx);
@@ -2170,20 +2301,95 @@ function omWin(model, ms, name, box, cap){
       d = t; w = W; h = H; }
     return {d, w, h, la: la0 + (y0 + (s - 1) / 2) * dy, lo: lo0 + (x0 + (s - 1) / 2) * dx, dy: dy * s, dx: dx * s};
   })();
-  OM.win.set(key, o); o.p.catch(() => { if(OM.win.get(key) === o) OM.win.delete(key); }); if(OM.win.size > 120) OM.win.delete(OM.win.keys().next().value);
+  OM.win.set(key, o); o.p.catch(() => { if(OM.win.get(key) === o) OM.win.delete(key); }); if(OM.win.size > 160) OM.win.delete(OM.win.keys().next().value);
   return o.p;
 }
+/* ECMWF IFS 0,25° : la suite de la carte au-delà d'ARPEGE (jours 5 à 7), toujours sans API ni quota. Échéances toutes les 3 h, puis 6 h au-delà de
+   6 jours : les valeurs instantanées sont interpolées entre les deux échéances voisines, les cumuls (pluie, neige) ramenés à une heure. Ces fichiers
+   n'ont pas de rafales : elles sont estimées à 1,6 fois le vent moyen, et l'interface le dit. Le calcul de 6 h ou 18 h s'arrête à 6 jours : la fin est
+   alors lue dans le dernier calcul de 0 h ou 12 h (meta.json de son dossier). Vérifié en réel le 29/12/2026 : mêmes valeurs que les séries au nœud de grille. */
+const IFS = {r: [], t: [0, 0, 0]}, IFS_ACC = {precipitation: 1, snowfall_water_equivalent: 1, showers: 1}, IFS_GUST = 1.6;
+const IFS_NOTE = 'Au-delà de 4 jours : modèle ECMWF, maille de 28 km, rafales estimées.';
+function ifsRun(k){
+  if(IFS.r[k] && Date.now() - IFS.t[k] < 6e5) return IFS.r[k];
+  IFS.t[k] = Date.now();
+  return IFS.r[k] = (async () => {
+    let u = OMB + OM_IFS + '/latest.json';
+    if(k){ const a = await ifsRun(0); if(!a) return null; u = omRunDir(OM_IFS, (Math.floor((a.ref - 36e5) / 432e5) - (k - 1)) * 432e5) + 'meta.json'; }
+    const r = await fetch(u); if(!r.ok) return null; const j = await r.json(), vt = (j.valid_times || []).map(t => Date.parse(t));
+    return vt.length > 1 ? {ref: Date.parse(j.reference_time), vt} : null;
+  })().catch(() => null);
+}
+/* calcul et échéances qui encadrent une heure : a ≤ ms ≤ b pour les valeurs instantanées ; pas de cumul commencé à p et terminé à e */
+async function ifsAt(ms){
+  for(let k = 0; k < 3; k++){ const r = await ifsRun(k); if(!r) continue; const v = r.vt, n = v.length; if(ms < v[1] || ms > v[n - 1]) continue;
+    let i = 1; while(i < n - 1 && v[i] < ms) i++;
+    return {ref: r.ref, e: v[i], p: v[i - 1], a: v[i] === ms ? ms : v[i - 1], b: v[i]}; }
+  return null;
+}
+/* mélange de deux fenêtres de la même grille, d'étendues éventuellement différentes : a × (1 − f) + b × f, sur l'étendue de a */
+function omMix(A, B, f){
+  const d = new Float32Array(A.d.length), oy = Math.round((A.la - B.la) / A.dy), ox = Math.round((A.lo - B.lo) / A.dx);
+  for(let j = 0; j < A.h; j++) for(let i = 0; i < A.w; i++){ const y = j + oy, x = i + ox, n = j * A.w + i; d[n] = y >= 0 && x >= 0 && y < B.h && x < B.w ? A.d[n] * (1 - f) + B.d[y * B.w + x] * f : NaN; }
+  return Object.assign({}, A, {d});
+}
+/* Au-delà de 48 h, ARPEGE ne publie toutes ses variables qu'une heure sur trois (relevé du 29/12/2026 : 154 variables aux échéances multiples de 3 h, 22 aux autres,
+   sans CAPE ni niveaux de pression) : une variable absente de l'heure demandée est interpolée entre les deux échéances complètes qui l'encadrent. */
+const OMX = new Map();
+async function omNear(model, ms, name, box, cap){
+  const ix = await omIndex(model), h = Math.round((ms - ix.ref) / 36e5), a = ix.ref + Math.floor(h / 3) * 108e5, b = a + 108e5;
+  if(h % 3 === 0 || a <= ix.t0 || b > ix.t1) throw new Error('variable absente du champ : ' + name);
+  const [A, B] = await Promise.all([omWin1(model, a, name, box, cap), omWin1(model, b, name, box, cap)]);
+  return A.d.length <= B.d.length ? omMix(A, B, (ms - a) / 108e5) : omMix(B, A, (b - ms) / 108e5);
+}
+function omWin(model, ms, name, box, cap){
+  if(model !== OM_IFS){ const k = model + '|' + ms + '|' + name; if(Date.now() - (OMX.get(k) || 0) < 18e5) return omNear(model, ms, name, box, cap);
+    return omWin1(model, ms, name, box, cap).catch(e => { if(!/variable absente/.test(e.message)) throw e; if(OMX.size > 3000) OMX.clear(); OMX.set(k, Date.now()); return omNear(model, ms, name, box, cap); }); }
+  return (async () => {
+    const q = await ifsAt(ms); if(!q) throw new Error('au-delà de l\u2019échéance des champs');
+    if(name === 'wind_gusts_10m'){ const [u, v] = await Promise.all(['wind_u_component_10m', 'wind_v_component_10m'].map(n => omWin(model, ms, n, box))), w = omMix(u, v, 1), d = new Float32Array(u.d.length);
+      for(let i = 0; i < d.length; i++) d[i] = Math.hypot(u.d[i], w.d[i]) * IFS_GUST; return Object.assign({}, u, {d}); }
+    if(IFS_ACC[name]){ const w = await omWin1(model, q.e, name, box, 0, q.ref), k = 36e5 / (q.e - q.p), d = new Float32Array(w.d.length); for(let i = 0; i < d.length; i++) d[i] = w.d[i] * k; return Object.assign({}, w, {d}); }
+    if(q.a === q.b) return omWin1(model, q.a, name, box, 0, q.ref);
+    const [A, B] = await Promise.all([omWin1(model, q.a, name, box, 0, q.ref), omWin1(model, q.b, name, box, 0, q.ref)]);
+    return A.d.length <= B.d.length ? omMix(A, B, (ms - q.a) / (q.b - q.a)) : omMix(B, A, (q.b - ms) / (q.b - q.a));
+  })();
+}
+/* l'heure est-elle couverte par les champs de ce modèle ? */
+async function omHas(model, t){ if(model === OM_IFS) return !!(await ifsAt(t)); const ix = await omIndex(model); return t >= ix.t0 - 864e5 && t <= ix.t1; }
+/* la carte montre-t-elle ECMWF à l'heure choisie ? (rappel du modèle et de ses limites ; la barre des zones le dit elle-même) */
+function ifsShown(){
+  if(!mapTimes) return false; const k = sfKind();
+  if(k === 'zone') return false;
+  if(k === 'regel'){ const c = sfRegelAt(); return !!(c && c.model === OM_IFS); }
+  if(k){ const e = SF.rdy.get(sfKey(k) + '|' + mapMs()); return !!(e && e.f && e.f.model === OM_IFS); }
+  return LAY.wx && mapParam === 'wx' && WXF.src[mapT] === OM_IFS;
+}
+function wxNote(msg){ setInfo('wx', msg || (ifsShown() ? IFS_NOTE : '')); }
+function wxNoteTick(){ const cur = info.wx || '', on = ifsShown(); if((cur === '' && on) || (cur === IFS_NOTE && !on)) wxNote(''); }
 /* valeur interpolée en un point (NaN hors de la fenêtre) */
 const omAt = (f, lat, lon) => { const y = (lat - f.la) / f.dy, x = (lon - f.lo) / f.dx, y0 = Math.floor(y), x0 = Math.floor(x); if(y0 < 0 || x0 < 0 || y0 >= f.h - 1 || x0 >= f.w - 1) return NaN;
   const i = y0 * f.w + x0, fy = y - y0, fx = x - x0, d = f.d; return (d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + f.w] * (1 - fx) + d[i + f.w + 1] * fx) * fy; };
-/* modèle le plus fin qui garde la fenêtre légère : AROME 0,01° (16 variables de surface) jusqu'à 6 degrés carrés, AROME 0,025° jusqu'à 40, ARPEGE au-delà ou après 51 h */
-async function omPick(box, ms, hd){
+/* Température d'un lieu sur les seuls nœuds de terre, avec leur altitude : le relief du modèle porte −999 sur la mer et les lacs, ce qui faussait l'altitude
+   interpolée et donc la correction de température au bord de l'eau (relevé du 29/12/2026 : −4,4 °C à Nice avec ARPEGE, −9,8 °C à Savines-le-Lac avec AROME 1,5 km).
+   Sans nœud de terre autour du lieu : valeur interpolée telle quelle, sans correction d'altitude. */
+function omLand(f, hs, lat, lon){
+  const y = (lat - f.la) / f.dy, x = (lon - f.lo) / f.dx, y0 = Math.floor(y), x0 = Math.floor(x); if(y0 < 0 || x0 < 0 || y0 >= f.h - 1 || x0 >= f.w - 1) return [NaN, NaN];
+  const fy = y - y0, fx = x - x0, w = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy]; let sw = 0, st = 0, sz = 0, all = 0;
+  for(let k = 0; k < 4; k++){ const yy = y0 + (k >> 1), xx = x0 + (k & 1), t = f.d[yy * f.w + xx]; all += w[k] * t; if(!hs) continue;
+    const hy = Math.round((f.la + yy * f.dy - hs.la) / hs.dy), hx = Math.round((f.lo + xx * f.dx - hs.lo) / hs.dx), z = hy >= 0 && hx >= 0 && hy < hs.h && hx < hs.w ? hs.d[hy * hs.w + hx] : NaN;
+    if(z > -999 && z < 9999 && t === t){ sw += w[k]; st += w[k] * t; sz += w[k] * z; } }
+  return sw > 1e-6 ? [st / sw, sz / sw] : [all, NaN];
+}
+/* modèle le plus fin qui garde la fenêtre légère : AROME 0,01° (16 variables de surface) jusqu'à 6 degrés carrés, AROME 0,025° jusqu'à 40, ARPEGE au-delà ou après 51 h ;
+   tail : au-delà d'ARPEGE (4 jours), ECMWF 0,25° pour les appelants qui se contentent de ses variables */
+async function omPick(box, ms, hd, tail){
   const a = (box[2] - box[0]) * (box[3] - box[1]);
   for(const m of (a <= 6 && hd ? [OM_HD, OM_ARP] : a <= 40 ? [OM_25, OM_ARP] : [OM_ARP])){ const ix = await omIndex(m); if(ms <= ix.t1 && ms >= ix.t0 - 864e5) return m; }
-  return null;
+  return tail && await ifsAt(ms) ? OM_IFS : null;
 }
-async function omGet(names, ms, box, hd){
-  const model = await omPick(box, ms, hd); if(!model) return null;
+async function omGet(names, ms, box, hd, tail){
+  const model = await omPick(box, ms, hd, tail); if(!model) return null;
   const a = await Promise.all(names.map(n => omWin(model, ms, n, box))), o = {model}; names.forEach((n, i) => o[n] = a[i]); return o;
 }
 
@@ -2191,64 +2397,195 @@ async function omGet(names, ms, box, hd){
    Ce sont les fichiers que lit l'API elle-même : la série d'un point s'y lit en trois petites requêtes par variable et par fichier.
    Vérifié en réel le 29/12/2026 : AROME 0,025° en fichiers de 108 h, ARPEGE Europe de 186 h, AROME au quart d'heure de 48 pas ;
    n° de fichier = partie entière de (temps Unix / pas / longueur) ; relief du modèle dans static/HSURF.om ; description dans static/meta.json. ---------- */
-const TSB = 'https://openmeteo.s3.amazonaws.com/data/';
-const TS = {g: new Map(), rd: new Map(), ser: new Map()};
-function tsReader(url){
+const TSB = 'https://openmeteo.s3.amazonaws.com/data/', OM_EC = 'ecmwf_ifs';
+const TS = {g: new Map(), rd: new Map(), v: new Map(), n: new Map()};
+/* fin de fichier lue : 512 octets. Le lecteur n'en utilise que les 144 derniers à l'ouverture (relevé le 29/12/2026 sur dix-sept modèles, séries et relief) ;
+   s'il lui en fallait davantage, il les demanderait par une lecture de plus. */
+function tsReader(url, who){
   let p = TS.rd.get(url);
-  if(!p){ p = (async () => { const lib = await omLib(); return lib.OmFileReader.create(await new OmTail(url, 4096).init()); })(); TS.rd.set(url, p); p.catch(() => TS.rd.delete(url)); if(TS.rd.size > 600) TS.rd.delete(TS.rd.keys().next().value); }
+  if(!p){ p = (async () => { const lib = await omLib(), be = await new OmTail(url, 512, true, who).init(), rd = await lib.OmFileReader.create(be); rd._be = be; return rd; })();
+    TS.rd.set(url, p); p.catch(e => { if(/\(404\)/.test(e.message)) setTimeout(() => { if(TS.rd.get(url) === p) TS.rd.delete(url); }, 6e5); else if(TS.rd.get(url) === p) TS.rd.delete(url); });
+    if(TS.rd.size > 600) TS.rd.delete(TS.rd.keys().next().value); }
   return p;
 }
+/* Grilles particulières, d'après le code source d'Open-Meteo, contrôlées le 29/12/2026 par l'altitude du modèle (HSURF) en huit lieux connus :
+   pôle tourné (ICON de MétéoSuisse, HARMONIE du KNMI) et grille de Gauss réduite O1280 (ECMWF à 9 km, rangée en une seule ligne).
+   Les autres modèles sont en latitude-longitude régulière, décrite par l'étendue (BBOX) de leur meta.json. */
+const rotLL = (pLat, pLon) => { const R = Math.PI / 180, th = (90 + pLat) * R, ph = pLon * R, ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph);
+  return (lat, lon) => { const la = lat * R, lo = lon * R, x = Math.cos(lo) * Math.cos(la), y = Math.sin(lo) * Math.cos(la), z = Math.sin(la);
+    return [-Math.atan2(-sp * x + cp * y, ct * cp * x + ct * sp * y + st * z) / R, -Math.asin(-st * cp * x - st * sp * y + ct * z) / R]; }; };
+/* Lambert conique conforme sur la sphère (ALADIN du CHMI, HARMONIE du DMI) : paramètres lus dans meta.json, coins de la grille donnés par son étendue.
+   Contrôlé le 29/12/2026 : mailles retrouvées de 2 325,000 m et 2 000,000 m, altitudes du modèle cohérentes en treize lieux connus. Renvoie [x, y] en mètres. */
+const lccXY = (p1, p2, lat0, lon0, RE) => { const R = Math.PI / 180, t = la => Math.tan(Math.PI / 4 + la * R / 2), n = p1 === p2 ? Math.sin(p1 * R) : Math.log(Math.cos(p1 * R) / Math.cos(p2 * R)) / Math.log(t(p2) / t(p1)),
+  F = Math.cos(p1 * R) * Math.pow(t(p1), n) / n, rho = la => RE * F / Math.pow(t(la), n), r0 = rho(lat0);
+  return (lat, lon) => { const r = rho(lat), a = n * (((lon - lon0 + 540) % 360) - 180) * R; return [r * Math.sin(a), r0 - r * Math.cos(a)]; }; };
+const TSGR = {
+  meteoswiss_icon_ch1: () => ({p: rotLL(43, 190), ox: -6.46, oy: -4.06, dx: .01, dy: .01}),
+  meteoswiss_icon_ch2: () => ({p: rotLL(43, 190), ox: -6.46, oy: -4.06, dx: .02, dy: .02}),
+  knmi_harmonie_arome_europe: () => { const p = rotLL(-35, -8), a = p(39.740627, -25.162262), b = p(62.619324, 38.75702); return {p, ox: a[0], oy: a[1], dx: (b[0] - a[0]) / 675, dy: (b[1] - a[1]) / 563}; },
+  ecmwf_ifs: () => ({L: 1280})
+};
+/* heures que les calculs longs (0 h et 12 h) gardent au-delà de la fin annoncée par le dernier calcul (relevé du 29/12/2026 : ECMWF +209 h, UKMO +89 h, JMA +130 h) */
+const TSX = {ecmwf_ifs: 240, ecmwf_ifs025: 240, ukmo_global_deterministic_10km: 120, jma_gsm: 144, meteofrance_arpege_europe: 48, meteofrance_arpege_world025: 48};
 function tsGrid(model){
   let o = TS.g.get(model); if(o && Date.now() - o.t < 9e5) return o.p;
   o = {t: Date.now()};
   o.p = (async () => {
     let r; try{ r = await fetch(TSB + model + '/static/meta.json'); }catch(e){ throw new Error('fichiers de prévision injoignables'); }
     if(!r.ok) throw new Error('fichiers de prévision : erreur ' + r.status);
-    const j = await r.json(), m = /BBOX\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(j.crs_wkt || ''); if(!m || !j.chunk_time_length) throw new Error('fichiers de prévision : grille non reconnue');
-    const hs = await tsReader(TSB + model.replace('_15min', '') + '/static/HSURF.om'), d = hs.getDimensions();
-    return {model, len: j.chunk_time_length, res: j.temporal_resolution_seconds || 3600, end: j.data_end_time * 1000, bb: m.slice(1).map(Number), ny: d[0], nx: d[1], hs};
+    const j = await r.json(), w = j.crs_wkt || '', m = /BBOX\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(w), lcc = /Lambert Conic Conformal/.test(w); let sp = TSGR[model] ? TSGR[model]() : null;
+    if((!m && !sp) || !j.chunk_time_length || (!sp && !lcc && /PROJCRS|Rotated/.test(w))) throw new Error('fichiers de prévision : grille non reconnue');
+    const hs = await tsReader(TSB + model.replace('_15min', '') + '/static/HSURF.om', true), d = hs.getDimensions(), res = j.temporal_resolution_seconds || 3600;
+    if(!sp && lcc){ const num = k => +new RegExp(k + '",\\s*([-\\d.]+)').exec(w)[1], bb = m.slice(1).map(Number), a0 = num('Latitude of 1st standard parallel'), a1 = num('Latitude of 2nd standard parallel'),
+        pr = lccXY(a0, a1, num('Latitude of false origin'), num('Longitude of false origin'), +/ELLIPSOID\["[^"]*",\s*([\d.]+)/.exec(w)[1]), a = pr(bb[0], bb[1]), b = pr(bb[2], bb[3]);
+      sp = {p: pr, ox: a[0], oy: a[1], dx: (b[0] - a[0]) / (d[1] - 1), dy: (b[1] - a[1]) / (d[0] - 1), u: .001}; }
+    return {model, len: j.chunk_time_length, res, end: j.data_end_time * 1000, run: (j.last_run_initialisation_time || 0) * 1000, last: Math.floor(j.data_end_time / res) - 1 + Math.round((TSX[model] || 0) * 3600 / res), bb: m ? m.slice(1).map(Number) : null, ny: d[0], nx: d[1], hs, sp};
   })();
   TS.g.set(model, o); o.p.catch(() => { if(TS.g.get(model) === o) TS.g.delete(model); }); return o.p;
 }
-/* séries de plusieurs variables au nœud de grille le plus proche, du pas s0 au pas s1 (pas du modèle depuis 1970) ; zm = altitude du modèle en ce nœud */
-function tsSeries(model, names, lat, lon, s0, s1, tick){
-  const key = [model, lat, lon, s0, s1, names.length].join('|'), c = TS.ser.get(key); if(c && Date.now() - c.t < 36e5) return c.p;
+/* nœud de grille le plus proche d'un lieu : [ligne, colonne], ou null hors du domaine du modèle */
+function tsNode(g, lat, lon){
+  const s = g.sp;
+  if(s && s.L){ const L = s.L, dy = 180 / (2 * L + .5), y = clamp(Math.round(L - .5 - lat / dy), 0, 2 * L - 1), nx = y < L ? 20 + 4 * y : (2 * L - y - 1) * 4 + 20, k = 2 * L - y;
+    return [0, (y < L ? 2 * y * y + 18 * y : 4 * L * (L + 9) - (2 * k * k + 18 * k)) + Math.round(((lon % 360) + 360) % 360 / (360 / nx)) % nx]; }
+  let x, y;
+  if(s){ const q = s.p(lat, lon); x = Math.round((q[0] - s.ox) / s.dx); y = Math.round((q[1] - s.oy) / s.dy); }
+  else { y = Math.round((lat - g.bb[0]) / (g.bb[2] - g.bb[0]) * (g.ny - 1)); x = Math.round((lon - g.bb[1]) / (g.bb[3] - g.bb[1]) * (g.nx - 1)); }
+  return y < 0 || x < 0 || y >= g.ny || x >= g.nx ? null : [y, x];
+}
+/* position d'un lieu dans une grille en lignes et colonnes : [ligne, colonne] en fraction de maille, puis pas de la maille en km (111 km par degré, comme le compte l'API) */
+function tsFrac(g, lat, lon){
+  const s = g.sp;
+  if(s){ const q = s.p(lat, lon), u = s.u || 111; return [(q[1] - s.oy) / s.dy, (q[0] - s.ox) / s.dx, Math.abs(s.dy) * u, Math.abs(s.dx) * u]; }
+  const dy = (g.bb[2] - g.bb[0]) / (g.ny - 1), dx = (g.bb[3] - g.bb[1]) / (g.nx - 1); return [(lat - g.bb[0]) / dy, (lon - g.bb[1]) / dx, dy * 111, dx * 111];
+}
+/* le nœud le plus proche puis ses huit voisins : [ligne, colonne, distance au lieu en km] */
+function tsCand(g, lat, lon){
+  const s = g.sp, out = [];
+  if(s && s.L){ const L = s.L, dy = 180 / (2 * L + .5), y0 = clamp(Math.round(L - .5 - lat / dy), 0, 2 * L - 1), lo = ((lon % 360) + 360) % 360;
+    for(const j of [0, -1, 1]){ const y = y0 + j; if(y < 0 || y >= 2 * L) continue;
+      const nx = y < L ? 20 + 4 * y : (2 * L - y - 1) * 4 + 20, k = 2 * L - y, st = y < L ? 2 * y * y + 18 * y : 4 * L * (L + 9) - (2 * k * k + 18 * k), dl = 360 / nx, i0 = Math.round(lo / dl);
+      for(const i of [0, -1, 1]){ const x = ((i0 + i) % nx + nx) % nx; out.push([0, st + x, Math.hypot((L - .5 - y) * dy - lat, ((x * dl - lo + 540) % 360) - 180) * 111]); } }
+    return out; }
+  const nd = tsNode(g, lat, lon); if(!nd) return out; const f = tsFrac(g, lat, lon);
+  for(const j of [0, -1, 1]) for(const i of [0, -1, 1]){ const y = nd[0] + j, x = nd[1] + i; if(y >= 0 && x >= 0 && y < g.ny && x < g.nx) out.push([y, x, Math.hypot((y - f[0]) * f[2], (x - f[1]) * f[3])]); }
+  return out;
+}
+/* altitude du modèle en quelques nœuds voisins, en une seule lecture */
+async function tsAlt(g, c){
+  const lib = await omLib(), ys = c.map(q => q[0]), xs = c.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys) + 1, x0 = Math.min(...xs), x1 = Math.max(...xs) + 1;
+  const a = await g.hs.read({type: lib.OmDataType.FloatArray, ranges: [{start: y0, end: y1}, {start: x0, end: x1}]}), w = x1 - x0;
+  return c.map(q => a[(q[0] - y0) * w + q[1] - x0]);
+}
+/* altitudes du modèle au nœud le plus proche d'un lieu et à ses huit voisins, lues une seule fois par lieu : {c, z}, ou null hors de la grille.
+   Cette lecture ne dépend pas de l'altitude du lieu : elle part donc en même temps que la recherche de cette altitude. */
+function tsNear(g, lat, lon){
+  const key = g.model + '|' + (+lat).toFixed(4) + ',' + (+lon).toFixed(4); let p = TS.n.get(key); if(p) return p;
+  p = (async () => { const c = tsCand(g, +lat, +lon); return c.length ? {c, z: await tsAlt(g, c)} : null; })();
+  TS.n.set(key, p); p.catch(() => { if(TS.n.get(key) === p) TS.n.delete(key); }); if(TS.n.size > 400) TS.n.delete(TS.n.keys().next().value); return p;
+}
+/* Nœud retenu pour un lieu, choisi comme le fait l'API d'Open-Meteo (Gridable.findPointTerrainOptimised, code source lu le 29/12/2026) : le plus proche si son
+   altitude est à 100 m près celle du lieu ; sinon, parmi lui et ses huit voisins, hors mer et lacs (relief à −999), celui dont l'altitude s'en approche le plus,
+   chaque kilomètre d'éloignement comptant pour 30 m, à moins de 50 km et de 1 500 m d'écart. Sans altitude du lieu : le plus proche. Un nœud de mer compte pour 0 m.
+   Renvoie {nd: [ligne, colonne], zm: altitude du modèle}, ou null hors du domaine. Relief du modèle illisible : nœud le plus proche, altitude inconnue. */
+async function tsPick(g, lat, lon, elev){
+  const ze = elev != null && elev !== '' && +elev === +elev ? +elev : null;
+  let nz; try{ nz = await tsNear(g, lat, lon); }catch(e){ const c = tsCand(g, +lat, +lon); return c.length ? {nd: [c[0][0], c[0][1]], zm: NaN} : null; }
+  if(!nz) return null; const c = nz.c, z = nz.z;
+  if(z[0] !== z[0]) return null;
+  let k = 0;
+  if(ze != null && !(Math.abs(z[0] - ze) <= 100)){ let best = Math.abs(z[0] - ze), bk = -1;
+    c.forEach((q, i) => { if(!(z[i] > -999) || q[2] >= 50) return; const d = (z[i] >= 9999 ? 0 : Math.abs(z[i] - ze)) + q[2] * 30; if(d < best){ best = d; bk = i; } });
+    if(bk >= 0 && best <= 1500) k = bk; }
+  return {nd: [c[k][0], c[k][1]], zm: z[k] <= -999 ? 0 : z[k] >= 9999 ? NaN : z[k]};
+}
+/* une variable, un fichier, un nœud : lue une fois puis gardée une heure (dix minutes au quart d'heure, et dix minutes aussi pour un fichier absent) */
+function tsVar(g, name, nd, ck, who){
+  const key = g.model + '|' + name + '|' + nd[0] + ',' + nd[1] + '|' + ck, c = TS.v.get(key); if(c && Date.now() - c.t < (g.res < 3600 ? 6e5 : 36e5)) return c.p;
+  const o = {t: Date.now()}, url = `${TSB}${g.model}/${name}/chunk_${ck}.om`;
+  o.p = (async () => { const lib = await omLib();
+    for(let k = 0; ; k++){ const rd = await tsReader(url, who); if(who && rd._be) rd._be.who = who;
+      try{ return await rd.read({type: lib.OmDataType.FloatArray, ranges: [{start: nd[0], end: nd[0] + 1}, {start: nd[1], end: nd[1] + 1}, {start: 0, end: rd.getDimensions()[2]}]}); }
+      catch(e){ if(k || !rd._be || !rd._be.stale) throw e; TS.rd.delete(url); } } })();
+  TS.v.set(key, o); o.p.catch(e => { if(/\(404\)/.test(e.message)) o.t = Date.now() - (g.res < 3600 ? 0 : 3e6); else if(TS.v.get(key) === o) TS.v.delete(key); }); if(TS.v.size > 1500) TS.v.delete(TS.v.keys().next().value); return o.p;
+}
+/* séries de plusieurs variables au nœud retenu pour le lieu (tsPick ; elev : altitude du lieu, facultative), du pas s0 au pas s1 (pas du modèle depuis 1970) ;
+   zm = altitude du modèle en ce nœud ; elev peut être une promesse ; who : lieu servi en priorité tant qu'il est ouvert à l'écran (omNext) */
+async function tsSeries(model, names, lat, lon, s0, s1, tick, elev, who){
+  const g = await tsGrid(model), out = {}, cks = []; for(let ck = Math.floor(s0 / g.len); ck <= Math.floor(s1 / g.len); ck++) if(ck * g.len <= g.last) cks.push(ck);
+  /* l'ouverture d'un fichier (sa fin) ne dépend pas du lieu : elle part pendant que le nœud est choisi (altitude du lieu, relief du modèle) */
+  if(tsCand(g, +lat, +lon).length){ tsNear(g, lat, lon).catch(() => {}); names.forEach(n => cks.forEach(ck => { tsReader(`${TSB}${g.model}/${n}/chunk_${ck}.om`, who).catch(() => {}); })); }
+  const pk = await tsPick(g, lat, lon, await elev); if(!pk) throw new Error('lieu hors du domaine du modèle');
+  const nd = pk.nd; let ok = 0;
+  await Promise.all(names.map(async n => {
+    const a = new Float32Array(s1 - s0 + 1).fill(NaN);
+    await Promise.all(cks.map(async ck => { try{ const d = await tsVar(g, n, nd, ck, who); for(let i = 0; i < d.length; i++){ const q = ck * g.len + i; if(q >= s0 && q <= s1) a[q - s0] = d[i]; } ok++; }catch(e){} }));
+    out[n] = a; if(tick) tick();
+  }));
+  if(!ok) throw new Error('fichiers de prévision injoignables');
+  out.zm = pk.zm; out.res = g.res; return out;
+}
+/* Résumé jour par jour d'un lieu, lu dans les séries : ni API ni quota. Pour chaque jour, le modèle le plus fin qui le couvre en entier
+   (AROME 2,5 km, puis ARPEGE, puis ECMWF 9 km). Temps du jour : le plus marqué des heures de jour s'il tombe au moins 0,3 mm entre le lever et
+   le coucher du soleil, sinon la nébulosité moyenne de jour ; cumul, températures et rafale sur les 24 heures. Même forme que le résumé quotidien de l'API. */
+const DLV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover', 'wind_gusts_10m', 'cape'], DLM = [OM_25, OM_ARP, OM_EC], DLK = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'wind_gusts_10m_max', 'src'], DLC = new Map();
+function tsDaily(lat, lon, elev, who){
+  const ze = elev != null && elev !== '' && +elev === +elev ? +elev : null, key = lat.toFixed(2) + ',' + lon.toFixed(2) + ',' + (ze == null ? '' : Math.round(ze)), c = DLC.get(key); if(c && Date.now() - c.t < 72e5) return c.p;
   const o = {t: Date.now()};
   o.p = (async () => {
-    const g = await tsGrid(model), lib = await omLib(), y = Math.round((lat - g.bb[0]) / (g.bb[2] - g.bb[0]) * (g.ny - 1)), x = Math.round((lon - g.bb[1]) / (g.bb[3] - g.bb[1]) * (g.nx - 1));
-    if(y < 0 || x < 0 || y >= g.ny || x >= g.nx) throw new Error('lieu hors du domaine du modèle');
-    const out = {}, last = Math.min(s1, Math.floor(g.end / 1000 / g.res)), cks = []; for(let ck = Math.floor(s0 / g.len); ck <= Math.floor(last / g.len); ck++) cks.push(ck);
-    let ok = 0;
-    const zm = g.hs.read({type: lib.OmDataType.FloatArray, ranges: [{start: y, end: y + 1}, {start: x, end: x + 1}]}).then(a => a[0] === a[0] ? Math.max(0, a[0]) : NaN, () => NaN);
-    await Promise.all(names.map(async n => {
-      const a = new Float32Array(s1 - s0 + 1).fill(NaN);
-      await Promise.all(cks.map(async ck => { try{
-        const rd = await tsReader(`${TSB}${model}/${n}/chunk_${ck}.om`), d = await rd.read({type: lib.OmDataType.FloatArray, ranges: [{start: y, end: y + 1}, {start: x, end: x + 1}, {start: 0, end: g.len}]});
-        for(let i = 0; i < d.length; i++){ const s = ck * g.len + i; if(s >= s0 && s <= s1) a[s - s0] = d[i]; } ok++; }catch(e){} }));
-      out[n] = a; if(tick) tick();
-    }));
-    if(!ok) throw new Error('fichiers de prévision injoignables');
-    out.zm = await zm; return out;
+    const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5), ND = 7;
+    const zp = ze != null ? Promise.resolve(ze) : elevAt(lat, lon).then(z => z != null && z === z ? z : null, () => null);
+    const A = await Promise.all(DLM.map(m => tsSeries(m, DLV, lat, lon, h0, h0 + ND * 24 - 1, null, zp, who).catch(() => null))), zt = await zp;
+    if(A.every(x => !x)) throw new Error('fichiers de prévision injoignables');
+    const D = {time: []}; DLK.forEach(k => D[k] = []);
+    for(let d = 0; d < ND; d++){
+      const i0 = d * 24, ok = x => x === x; D.time.push(new Date((h0 + i0) * 36e5 + off * 1000).toISOString().slice(0, 10));
+      const k = A.findIndex(x => { if(!x) return false; let n = 0; for(let i = i0; i < i0 + 24; i++) if(ok(x.temperature_2m[i]) && ok(x.precipitation[i])) n++; return n >= 23; }), s = A[k];
+      if(!s){ DLK.forEach(q => D[q].push(null)); continue; }
+      const dz = zt != null && ok(s.zm) ? clamp(s.zm - zt, -1500, 1500) * .0065 : 0, day = []; for(let i = i0; i < i0 + 24; i++) day.push(sunPos((h0 + i) * 36e5 - 18e5, lat, lon).alt > 0); if(!day.some(Boolean)) day.fill(true);
+      let mn = 1e9, mx = -1e9, sum = 0, gm = null, pd = 0, wm = 0, cs = 0, cn = 0;
+      for(let i = i0; i < i0 + 24; i++){
+        const t = s.temperature_2m[i]; if(!ok(t)) continue;
+        const pr = Math.max(0, s.precipitation[i] || 0), sw = Math.max(0, s.snowfall_water_equivalent[i] || 0), cc = s.cloud_cover[i], g = s.wind_gusts_10m[i];
+        mn = Math.min(mn, t + dz); mx = Math.max(mx, t + dz); sum += pr; if(ok(g)) gm = Math.max(gm || 0, g * 3.6);
+        if(day[i - i0]){ pd += pr; if(pr >= .1) wm = Math.max(wm, wmoOf(pr, sw, 100, s.cape[i] || 0)); if(ok(cc)){ cs += cc; cn++; } }
+      }
+      D.weather_code.push(pd < .3 || !wm ? wmoOf(0, 0, cn ? cs / cn : 0, 0) : pd < 1 && wm < 95 ? (wm >= 80 ? 80 : wm >= 71 ? 71 : 61) : wm);
+      D.temperature_2m_max.push(Math.round(mx * 10) / 10); D.temperature_2m_min.push(Math.round(mn * 10) / 10); D.precipitation_sum.push(Math.round(sum * 10) / 10); D.wind_gusts_10m_max.push(gm == null ? null : Math.round(gm)); D.src.push(DLM[k]);
+    }
+    return D;
   })();
-  TS.ser.set(key, o); o.p.catch(() => { if(TS.ser.get(key) === o) TS.ser.delete(key); }); if(TS.ser.size > 16) TS.ser.delete(TS.ser.keys().next().value); return o.p;
+  DLC.set(key, o); o.p.catch(() => { if(DLC.get(key) === o) DLC.delete(key); }); if(DLC.size > 80) DLC.delete(DLC.keys().next().value); return o.p;
 }
-/* profil complet d'un lieu reconstruit depuis les séries, sous la forme d'une réponse de l'API : 4 jours, AROME 0,025° (puis ARPEGE si ext),
-   onze niveaux de 1000 à 500 hPa. Calculés ici : vitesse et direction du vent, point de rosée, température ressentie, neige en cm (équivalent en eau × 0,7),
+/* Profil d'un lieu reconstruit depuis les séries, sous la forme d'une réponse de l'API : 4 jours, AROME 0,025° puis ARPEGE, onze niveaux de 1000 à 500 hPa.
+   Trois étapes, pour afficher vite (st) : 0 = AROME, variables de surface seules (une trentaine de fichiers) ; 1 = AROME avec ses niveaux d'altitude ;
+   2 = en plus la suite ARPEGE, lue seulement à partir de la fin d'AROME. Les niveaux situés à plus de 400 m sous le lieu (altitudes de l'atmosphère standard, TSZ)
+   ne sont pas lus : ils ne servent pas. Hors du domaine d'AROME : ARPEGE seul, dès la première étape.
+   Calculés ici : vitesse et direction du vent, point de rosée, température ressentie, neige en cm (équivalent en eau × 0,7),
    code de temps (wmoOf), jour ou nuit, lever et coucher du soleil ; la nébulosité par niveau est estimée d'après l'humidité, comme quand l'API ne la donne pas. */
 const TSS = ['temperature_2m', 'relative_humidity_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m', 'cape', 'shortwave_radiation', 'wind_u_component_100m', 'wind_v_component_100m'];
 const TSL = [1000, 950, 925, 900, 850, 800, 750, 700, 650, 600, 500], TSP = ['temperature', 'relative_humidity', 'wind_u_component', 'wind_v_component', 'geopotential_height'];
-const TSN = TSS.concat(...TSL.map(l => TSP.map(v => v + '_' + l + 'hPa')));
-async function tsProfile(place, ext){
-  const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5), N = 96, lab = 'Prévisions sans quota (fichiers ' + (ext ? 'ARPEGE' : 'AROME') + ')';
-  const run = async model => { let left = TSN.length; TSN.forEach(() => busyOn(lab));
-    try{ return await tsSeries(model, TSN, place.lat, place.lon, h0, h0 + N - 1, () => { if(left > 0){ left--; busyOff(lab); } }); } finally{ while(left-- > 0) busyOff(lab); } };
-  const sP = ext ? await run(OM_ARP).catch(() => null) : null, sA = await run(OM_25);
-  let zr = place.elev != null && place.elev !== '' ? +place.elev : await elevAt(place.lat, place.lon).catch(() => null); if(zr == null || zr !== zr) zr = sA.zm === sA.zm ? sA.zm : 0;
+const TSZ = {1000: 111, 950: 540, 925: 762, 900: 988, 850: 1457, 800: 1949, 750: 2466, 700: 3012, 650: 3591, 600: 4206, 500: 5574};
+const TSLAB = ['Prévisions (fichiers AROME)', 'Vent et nuages en altitude (fichiers AROME)', 'Jours suivants (fichiers ARPEGE)'];
+async function tsProfile(place, st){
+  const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5), N = 96, lab = TSLAB[st];
+  /* altitude du lieu : pour les lectures, elle ne sert qu'à choisir le nœud et les niveaux utiles. À la première étape (surface seule) les fichiers sont donc
+     ouverts sans l'attendre : elle est cherchée en même temps (une tuile de relief). */
+  const zp = (place.elev != null && place.elev !== '' ? Promise.resolve(+place.elev) : elevAt(place.lat, place.lon)).then(z => z != null && z === z ? z : null, () => null);
+  let zr = st ? await zp : null;
+  const lv = st ? TSL.filter(l => zr == null || TSZ[l] >= zr - 400) : [], names = TSS.concat(...lv.map(l => TSP.map(v => v + '_' + l + 'hPa')));
+  const run = async (model, a) => { let left = names.length; names.forEach(() => busyOn(lab));
+    try{ return await tsSeries(model, names, place.lat, place.lon, a, h0 + N - 1, () => { if(left > 0){ left--; busyOff(lab); } }, zp, place); } finally{ while(left-- > 0) busyOff(lab); } };
+  const sA = await run(OM_25, h0).catch(e => { if(/hors du domaine/.test(e.message)) return null; throw e; });
+  let sP = null, dP = 0;
+  if(st === 2 || !sA){ let a = h0; if(sA){ const gA = await tsGrid(OM_25); a = clamp(gA.last - 2, h0, h0 + N - 1); }
+    dP = a - h0; sP = await run(OM_ARP, a).catch(e => { if(!sA) throw e; return null; }); }
+  zr = await zp; if(zr == null){ const z = sA ? sA.zm : sP.zm; zr = z === z ? z : 0; }
   const H = {time: []}, q1 = v => v == null ? null : Math.round(v * 10) / 10, put = (k, i, v) => { (H[k] || (H[k] = new Array(N).fill(null)))[i] = v; }, dir = (u, v) => Math.round((Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360);
   for(let i = 0; i < N; i++){
     const ms = (h0 + i) * 36e5; H.time.push(new Date(ms + off * 1000).toISOString().slice(0, 16));
-    const s = sA.temperature_2m[i] === sA.temperature_2m[i] ? sA : sP && sP.temperature_2m[i] === sP.temperature_2m[i] ? sP : null; if(!s) continue;
-    const g = n => { const v = s[n] ? s[n][i] : NaN; return v === v ? v : null; };
+    const okA = !!sA && sA.temperature_2m[i] === sA.temperature_2m[i], j = okA ? i : i - dP, s = okA ? sA : sP && j >= 0 && sP.temperature_2m[j] === sP.temperature_2m[j] ? sP : null; if(!s) continue;
+    const g = n => { const v = s[n] ? s[n][j] : NaN; return v === v ? v : null; };
     const t = g('temperature_2m') + (s.zm === s.zm ? clamp(s.zm - zr, -1500, 1500) * .0065 : 0), rh = g('relative_humidity_2m'), pr = Math.max(0, g('precipitation') || 0), swe = Math.max(0, g('snowfall_water_equivalent') || 0);
     const u = g('wind_u_component_10m'), v = g('wind_v_component_10m'), cl = g('cloud_cover_low'), cm = g('cloud_cover_mid'), ch = g('cloud_cover_high'), cc = g('cloud_cover') != null ? g('cloud_cover') : Math.max(cl || 0, cm || 0, ch || 0), cape = g('cape') || 0;
     const ws = u == null || v == null ? null : Math.hypot(u, v), u1 = g('wind_u_component_100m'), v1 = g('wind_v_component_100m');
@@ -2258,7 +2595,7 @@ async function tsProfile(place, ext){
     put('cape', i, cape); put('is_day', i, sunPos(ms, place.lat, place.lon).alt > 0 ? 1 : 0); put('dew_point_2m', i, q1(dewPt(t, rh))); put('shortwave_radiation', i, g('shortwave_radiation'));
     put('apparent_temperature', i, rh == null || ws == null ? q1(t) : q1(t + .33 * (rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t))) - .7 * ws - 4));
     put('wind_speed_80m', i, u1 == null || v1 == null ? null : q1(Math.hypot(u1, v1) * 3.6));
-    for(const l of TSL){ const ul = g('wind_u_component_' + l + 'hPa'), vl = g('wind_v_component_' + l + 'hPa');
+    for(const l of lv){ const ul = g('wind_u_component_' + l + 'hPa'), vl = g('wind_v_component_' + l + 'hPa');
       put('temperature_' + l + 'hPa', i, g('temperature_' + l + 'hPa')); put('relative_humidity_' + l + 'hPa', i, g('relative_humidity_' + l + 'hPa')); put('geopotential_height_' + l + 'hPa', i, g('geopotential_height_' + l + 'hPa'));
       put('wind_speed_' + l + 'hPa', i, ul == null || vl == null ? null : q1(Math.hypot(ul, vl) * 3.6)); put('wind_direction_' + l + 'hPa', i, ul == null || vl == null ? null : dir(ul, vl)); }
   }
@@ -2267,7 +2604,7 @@ async function tsProfile(place, ext){
   for(let d = 0; d < N / 24; d++){ const m0 = (h0 + d * 24) * 36e5; let up = null, dn = null, prev = sunPos(m0, place.lat, place.lon).alt > -.0145;
     for(let k = 1; k <= 720; k++){ const ms = m0 + k * 12e4, cur = sunPos(ms, place.lat, place.lon).alt > -.0145; if(cur !== prev){ const iso = new Date(ms + off * 1000).toISOString().slice(0, 16); if(cur){ if(!up) up = iso; } else dn = iso; prev = cur; } }
     daily.time.push(H.time[d * 24].slice(0, 10)); daily.sunrise.push(up); daily.sunset.push(dn); }
-  const P = buildProfile({hourly: H, elevation: zr, utc_offset_seconds: off, daily}); P.src = ext && sP ? 'ts2' : 'ts'; return P;
+  const P = buildProfile({hourly: H, elevation: zr, utc_offset_seconds: off, daily}); P.src = sP ? 'ts2' : 'ts'; P.st = st; return P;
 }
 
 /* ---------- surfaces et flèches dessinées sur un canevas posé sur la carte ---------- */
@@ -2296,7 +2633,7 @@ async function sfFetch(k, ms){
   const box = sfBox(); let f;
   if(k === 'nowc'){ const a = await Promise.all(SFV.nowc.map(n => omWin(OM_PI, ms, n, box, 9e4))); f = {model: OM_PI, precipitation: a[0], snowfall_water_equivalent: a[1]}; }
   else if(k === 'plaf') f = await plafBuild(ms, box);
-  else f = await omGet(sfVars(k), ms, box, k === 'rain' || k === 'wind');
+  else f = await omGet(sfVars(k), ms, box, k === 'rain' || k === 'wind', k !== 'alt' || altLv !== 800);
   if(!f) return null; const e = {box, f}; SF.rdy.delete(key); SF.rdy.set(key, e); if(SF.rdy.size > 80) SF.rdy.delete(SF.rdy.keys().next().value); return e;
 }
 async function sfLoad(){
@@ -2311,7 +2648,7 @@ async function sfLoad(){
     else if(k === 'regel') await sfRegel(seq);
     else {
       const ms = k === 'nowc' ? RAD.fms : mapMs(), e = await sfFetch(k, ms); if(seq !== SF.seq) return;
-      SF.note = e ? '' : 'Au-delà de l\u2019échéance des champs (4 jours) : valeurs aux villes seulement.'; if(!e) sfUp(false); sfDraw();
+      SF.note = e ? '' : k === 'alt' && altLv === 800 ? 'Au-delà de 4 jours, le vent en altitude n\u2019est disponible qu\u2019à 850 et 700 hPa.' : 'Au-delà de l\u2019échéance des champs : valeurs aux villes seulement.'; if(!e) sfUp(false); sfDraw();
       quiet();
       if(e){ /* le reste de la journée (ou les images suivantes) en tâche de fond, pour un curseur fluide */
         let list = [];
@@ -2321,7 +2658,7 @@ async function sfLoad(){
       }
     }
   }catch(e){ if(seq === SF.seq){ SF.note = 'Surface indisponible (' + e.message + ') : valeurs aux villes seulement.'; sfUp(false); sfDraw(); } }
-  finally{ quiet(); if(seq === SF.seq){ setInfo('wx', SF.note); if(SF.note && LAY.wx) loadWx(); } }
+  finally{ quiet(); if(seq === SF.seq){ wxNote(SF.note); if(SF.note && LAY.wx) loadWx(); } }
 }
 /* neige : cumul entre maintenant et chaque heure à venir (72 h au plus) */
 async function sfSnow(seq){
@@ -2448,8 +2785,8 @@ async function sfRegel(seq){
   const date = mapTimes[mapT].slice(0, 10), box = sfBox(); let c = SF.rg;
   if(!(c && c.date === date && sfIn(c.box))){
     const d0 = Date.parse(date + 'T00:00:00Z') - mapOff * 1000, hs = []; for(let h = -6; h <= 8; h++) hs.push(d0 + h * 36e5);
-    const model = await omPick(box, hs[hs.length - 1], false); if(!model) throw new Error('au-delà de l\u2019échéance des champs');
-    const ix = await omIndex(model), ok = hs.filter(t => t >= ix.t0 - 864e5 && t <= ix.t1); if(ok.length < 6) throw new Error('nuit hors de la période couverte par les champs');
+    const model = await omPick(box, hs[hs.length - 1], false, true); if(!model) throw new Error('au-delà de l\u2019échéance des champs');
+    const has = await Promise.all(hs.map(t => omHas(model, t))), ok = hs.filter((t, n) => has[n]); if(ok.length < 6) throw new Error('nuit hors de la période couverte par les champs');
     const [T, C, dem] = await Promise.all([Promise.all(ok.map(t => omWin(model, t, 'temperature_2m', box).catch(() => null))),
       Promise.all([.2, .5, .8].map(f => omWin(model, ok[Math.floor(ok.length * f)], 'cloud_cover', box).catch(() => null))), demGrid(box)]);
     const Tk = T.filter(Boolean), Ck = C.filter(Boolean), b = Tk[0]; if(Tk.length < 6) throw new Error('champs de la nuit incomplets');
@@ -2494,7 +2831,7 @@ async function zoneFld(seq){
   let c = ZN.fr;
   if(!(c && c.date === date && sfIn(c.box) && c.slots.join() === slots.join())){
     busyOn('Champs AROME');
-    try{ const model = await omPick(box, slots[slots.length - 1], true); if(!model) return false;
+    try{ const model = await omPick(box, slots[slots.length - 1], true, true); if(!model) return false;
       zoneBar('Calcul des zones…');
       const fs = await Promise.all(slots.map(ms => Promise.all(SFV.zone.map(n => omWin(model, ms, n, box)))));
       c = {date, box, slots, model, ras: null, fs: fs.map(a => { const o = {}; SFV.zone.forEach((n, i) => o[n] = a[i]); return o; })};
@@ -2770,7 +3107,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v31 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v32 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -2822,17 +3159,18 @@ function renderSynth(){
   $('#ptSport').innerHTML = SPORTS.map(([k, name]) => `<button data-k="${k}" aria-pressed="${k === S.sport}" aria-label="${name}">${{trail: 'Trail', alpi: 'Alpinisme', ski: 'Ski', vol: 'Parapente'}[k]}</button>`).join('');
   if(!P){ $('#synTxt').textContent = 'Chargement des prévisions…'; $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
   const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], v = P.score[S.sport][i], w = bestWindow(P, S.sport, d), hr = x => +P.time[x].slice(11, 13);
-  $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span><b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
-    `<span class="hr">${w ? 'meilleur créneau du jour : ' + hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`;
+  $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b><span class="hr">score en cours de calcul : lecture du vent et des nuages en altitude</span>'
+    : `<b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
+    `<span class="hr">${w ? 'meilleur créneau du jour : ' + hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`);
   $('#synTxt').textContent = synthDay(P, d);
 }
 /* premier volet : la journée choisie heure par heure (bande horizontale), puis les sept jours (liste) */
 const JR = {key: '', wk: new Map()};
-/* jours au-delà du profil détaillé (4 jours) : résumé quotidien du modèle par défaut, un appel léger gardé 2 h */
+/* jours au-delà du profil détaillé (4 jours) : résumé quotidien lu dans les séries (ECMWF 9 km au-delà d'ARPEGE), sans API, gardé 2 h */
 async function loadWeek(){
-  const p = S.place, k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2), c = JR.wk.get(k); if(c && Date.now() - c.t < 72e5) return;
-  try{ const j = await getJSON(`${API}?latitude=${p.lat}&longitude=${p.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&timezone=Europe%2FParis&forecast_days=7`);
-    JR.wk.set(k, {t: Date.now(), d: j.daily}); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){}
+  const p = S.place, P = S.P, k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2), c = JR.wk.get(k); if(c && Date.now() - c.t < (c.d ? 72e5 : 6e4)) return;
+  JR.wk.set(k, {t: Date.now(), d: null});
+  try{ const d = await tsDaily(p.lat, p.lon, P && P.elev != null ? P.elev : p.elev, p); JR.wk.set(k, {t: Date.now(), d}); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){}
 }
 function renderJour(){
   const P = S.P; if(!P || S.pane !== 'jour') return; const s = P.s, i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], key = S.place.lat + ',' + S.place.lon + '|' + P.time[0] + '|' + d.d + '|' + S.sport;
@@ -2842,11 +3180,14 @@ function renderJour(){
     for(let x = d.i0; x <= d.i1; x++){ const p = s.precipitation[x] || 0, w = s.wind_speed_10m[x], g = s.wind_gusts_10m[x];
       h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? r1(p) + ' mm' : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
     $('#hrs').innerHTML = h;
+    const wkc = JR.wk.get(S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2)), D = wkc && wkc.d;
     $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, gm = 0, best = -1; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13)));
       for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(s.is_day[x] !== 0) best = Math.max(best, P.score[S.sport][x]); }
-      if(mx < -1e8) return '';
-      return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(s.weather_code[mid], 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? r1(pr) + ' mm' : ''}</span><span class="ww">raf. ${r0(gm)}</span><i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i></button>`; }).join('') +
-      (() => { const c = JR.wk.get(S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2)), D = c && c.d, last = P.days[P.days.length - 1].d; if(!D) return '';
+      if(mx < -1e8) return ''; if(partP(P)) best = -1; let wc = s.weather_code[mid];
+      /* dernier jour du profil encore incomplet (AROME seul, avant la suite ARPEGE) : le résumé du jour entier vient des séries, s'il est déjà lu */
+      if(D && q.i1 === P.n - 1 && +P.time[q.i1].slice(11, 13) < 23){ const m = D.time.indexOf(q.d); if(m >= 0 && D.temperature_2m_max[m] != null){ mx = D.temperature_2m_max[m]; mn = D.temperature_2m_min[m]; pr = D.precipitation_sum[m] || 0; gm = D.wind_gusts_10m_max[m] || 0; wc = D.weather_code[m]; } }
+      return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(wc, 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? r1(pr) + ' mm' : ''}</span><span class="ww">raf. ${r0(gm)}</span><i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i></button>`; }).join('') +
+      (() => { const last = P.days[P.days.length - 1].d; if(!D) return '';
         return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? r1(D.precipitation_sum[n]) + ' mm' : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span><i></i></button>`).join(''); })();
     loadWeek();
   }
@@ -2878,22 +3219,31 @@ function renderPlace(){
   const isFav = S.favs.some(f => f.lat === p.lat && f.lon === p.lon);
   $('#fav').setAttribute('aria-pressed', isFav); $('#fav').textContent = isFav ? '★' : '☆'; $('#fav').title = isFav ? 'Retirer des favoris' : 'Ajouter aux favoris';
 }
+let refSeq = 0;
 async function refresh(){
   renderPlace(); showErr('');
+  /* deux ouvertures qui se croisent (un lieu puis un autre avant la fin du premier chargement) : seule la dernière s'affiche */
+  const seq = ++refSeq;
   try{
-    rainNote(); camNear();
-    S.P = await loadProfile(); S.sel = S.P.now; syncSel();
+    rainNote(); camNear(); loadWeek();
+    const P = await loadProfile(); if(seq !== refSeq) return;
+    S.P = P; S.sel = S.P.now; syncSel();
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote();
-    if(S.P.more){ const P0 = S.P; P0.more.then(P2 => { if(!P2 || S.P !== P0) return; S.P = P2; S.sel = Math.min(S.sel, P2.n - 1); JR.key = '';
-      renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); srcNote(); if(S.pane === 'jour') renderJour(); }); }
+    /* profil lu par étapes : chaque version plus complète remplace la précédente, sans changer l'heure choisie ; une étape en échec fait retirer les mentions d'attente */
+    const follow = P0 => { if(P0.more) P0.more.then(P2 => { if(S.P !== P0) return;
+      if(!P2){ if(P0.stop){ JR.key = ''; renderMeteo(); renderDetail(); renderWindows(); renderSnow(); srcNote(); } return; }
+      S.P = P2; S.sel = Math.min(S.sel, P2.n - 1); JR.key = '';
+      renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote(); follow(P2); }); };
+    follow(S.P);
     $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
     refreshBera();
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
-  }catch(e){ showErr(e.message); }
+  }catch(e){ if(seq === refSeq) showErr(e.message); }
 }
 function srcNote(){
   const e = $('#srcNote'), P = S.P, on = !!(P && P.src); e.classList.toggle('hide', !on);
-  if(on) e.textContent = 'Quota de l\'API Open-Meteo atteint : prévisions lues dans les fichiers publics ' + (P.src === 'ts2' ? 'AROME puis ARPEGE' : 'AROME') + ', sans quota (temps déduit de la pluie et des nuages).';
+  if(on) e.textContent = (P.why === 'panne' ? 'API Open-Meteo injoignable' : 'Quota de l\'API Open-Meteo atteint') + ' : prévisions lues dans les fichiers publics ' + (P.src === 'ts2' ? 'AROME puis ARPEGE' : 'AROME') + ', sans quota (temps déduit de la pluie et des nuages).'
+    + (!P.stop ? '' : P.st === 0 ? ' Vent et nuages en altitude indisponibles pour l\'instant : scores estimés sans eux.' : P.st === 1 ? ' Jours suivants (ARPEGE) indisponibles pour l\'instant.' : '');
 }
 function setPlace(p){ if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
   S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
@@ -3021,7 +3371,7 @@ async function openBoard(){
   BD.places = places; BD.Ps = [];
   if(!places.length){ $('#boardT').innerHTML = ''; $('#boardTop').textContent = BD.src === 'favs' ? 'Aucun favori : ouvrez un point puis touchez le bouton ☆ à côté de son nom.' : 'Aucun lieu affiché sur la carte : déplacez-la ou zoomez.'; return; }
   $('#boardTop').textContent = 'Chargement des prévisions de ' + places.length + ' lieu' + (places.length > 1 ? 'x' : '') + '…'; $('#boardT').innerHTML = '';
-  try{ const Ps = await loadProfiles(places); if(seq !== BD.seq) return; BD.Ps = Ps; renderBoard(); }
+  try{ const Ps = await loadProfiles(places, true); if(seq !== BD.seq) return; BD.Ps = Ps; renderBoard(); }
   catch(e){ if(seq === BD.seq) $('#boardTop').textContent = 'Prévisions indisponibles : ' + e.message; }
 }
 function renderBoard(){
@@ -3034,6 +3384,7 @@ function renderBoard(){
   const dayLong = new Date(BD.day + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'}), sp = SPORTS.find(a => a[0] === k)[1].toLowerCase();
   $('#boardTop').innerHTML = good.length ? `<b>${esc(dayLong)}, ${esc(sp)}</b> : ` + good.slice(0, 3).map((r, n) => `<span class="medal">${n + 1}</span>${esc(r.q.name)} (${r.st[di].txt})`).join(' · ')
     : `<b>${esc(dayLong)}, ${esc(sp)}</b> : aucun lieu n'a de créneau favorable d'au moins deux heures.`;
+  if(BD.Ps.some(P => P && P.st === 0)) $('#boardTop').innerHTML += '<br><span class="muted">' + (apiDown() ? 'Quota de l\'API atteint' : 'API injoignable') + ' : classement estimé sans les nuages ni le vent en altitude.</span>';
   $('#boardT').innerHTML = '<tr><th>Lieu</th>' + days.map(d => `<th><button data-day="${d}" aria-pressed="${d === BD.day}">${dl(d)}</button></th>`).join('') + '</tr>' +
     rows.map(r => { const rk = good.indexOf(r);
       return `<tr><td><button data-n="${r.n}">${rk >= 0 && rk < 3 ? `<span class="medal">${rk + 1}</span>` : ''}${esc(r.q.name)}</button></td>` +
@@ -3286,26 +3637,31 @@ $('#fav').addEventListener('click', () => {
   const p = S.place, k = S.favs.findIndex(f => f.lat === p.lat && f.lon === p.lon);
   k >= 0 ? S.favs.splice(k, 1) : S.favs.push(p); store.set('mm_favs', S.favs); renderPlace(); if(LAY.wx) loadWx();
 });
-let qTimer;
+let qTimer, qSeq = 0;
 $('#q').addEventListener('input', e => {
-  clearTimeout(qTimer); const q = e.target.value.trim(), box = $('#results');
+  clearTimeout(qTimer); const q = e.target.value.trim(), box = $('#results'), seq = ++qSeq;
   if(q.length < 2){ box.classList.add('hide'); return; }
   qTimer = setTimeout(async () => {
-    try{
-      const j = await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=8&language=fr&format=json`);
-      box.textContent = '';
-      (j.results || []).forEach(r => {
-        const b = document.createElement('button'), sm = document.createElement('small');
-        b.textContent = r.name + ' '; sm.textContent = [r.admin2, r.admin1, r.country].filter(Boolean).join(', ') + (r.elevation != null ? ' · ' + Math.round(r.elevation) + ' m' : '');
-        b.appendChild(sm);
-        b.onclick = () => { box.classList.add('hide'); $('#q').value = '';
-          if(sheetOpen() || !map) openPoint(r.latitude, r.longitude, r.name);
-          else { closeMenu(); map.setView([r.latitude, r.longitude], 11); L.popup().setLatLng([r.latitude, r.longitude]).setContent(pick(r.latitude, r.longitude, r.name)).openOn(map); } };
-        box.appendChild(b);
-      });
-      if(!box.children.length){ const d = document.createElement('button'); d.textContent = 'Aucun résultat'; d.disabled = true; box.appendChild(d); }
-      box.classList.remove('hide');
-    }catch(err){ showErr(err.message); }
+    let res, local = false;
+    try{ res = (await getJSON(`${GEO}?name=${encodeURIComponent(q)}&count=8&language=fr&format=json`)).results || []; }
+    catch(err){ /* la recherche en ligne ne répond pas : favoris et villes connus de l'appli */
+      const nz = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[-']/g, ' '), k = nz(q);
+      res = S.favs.map(f => ({name: f.name, latitude: f.lat, longitude: f.lon, admin1: 'favori'})).concat(VILLES.map(v => ({name: v.name, latitude: v.lat, longitude: v.lon})))
+        .filter(r => nz(r.name).includes(k)).sort((a, b) => nz(a.name).indexOf(k) - nz(b.name).indexOf(k)).slice(0, 8); local = true; }
+    if(seq !== qSeq) return;   /* une saisie plus récente est en cours : seule sa réponse s'affiche */
+    box.textContent = '';
+    res.forEach(r => {
+      const b = document.createElement('button'), sm = document.createElement('small');
+      b.textContent = r.name + ' '; sm.textContent = [r.admin2, r.admin1, r.country].filter(Boolean).join(', ') + (r.elevation != null ? ' · ' + Math.round(r.elevation) + ' m' : '');
+      b.appendChild(sm);
+      b.onclick = () => { box.classList.add('hide'); $('#q').value = '';
+        if(sheetOpen() || !map) openPoint(r.latitude, r.longitude, r.name);
+        else { closeMenu(); map.setView([r.latitude, r.longitude], 11); L.popup().setLatLng([r.latitude, r.longitude]).setContent(pick(r.latitude, r.longitude, r.name)).openOn(map); } };
+      box.appendChild(b);
+    });
+    if(local){ const d = document.createElement('button'); d.textContent = res.length ? 'Recherche en ligne indisponible : lieux connus de l\'appli' : 'Recherche en ligne indisponible, et aucun lieu connu de l\'appli ne porte ce nom'; d.disabled = true; box.appendChild(d); }
+    if(!box.children.length){ const d = document.createElement('button'); d.textContent = 'Aucun résultat'; d.disabled = true; box.appendChild(d); }
+    box.classList.remove('hide');
   }, 350);
 });
 function selectAt(e){
@@ -3318,8 +3674,13 @@ $('#cv').addEventListener('click', e => { selectAt(e); if(!S.P || !mapTimes) ret
 function cmpAt(e){ const cv = $('#cc'); if(!cv._x) return; S.cmpSel = cv._x(e.clientX - cv.getBoundingClientRect().left); renderCompare(); }
 $('#cc').addEventListener('pointermove', e => { if(e.pointerType === 'mouse' || e.buttons) cmpAt(e); });
 $('#cc').addEventListener('pointerdown', cmpAt);
-$('#cvar').addEventListener('change', renderCompare);
-$('#mleg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; S.off[b.dataset.m] = !S.off[b.dataset.m]; store.set('mm_off', S.off); renderCompare(); });
+$('#cvar').addEventListener('change', () => { renderCompare(); cmpFill(); });
+/* cocher ou décocher un modèle ; le recocher relance une lecture qui avait échoué */
+const mlegTap = e => { const b = e.target.closest('button'), k = b ? MODELS.findIndex(x => x.id === b.dataset.m) : -1, mo = MODELS[k], C = S.cmp; if(!mo) return; S.off[mo.id] = cmpOn(mo); store.set('mm_off', S.off);
+  if(C) Object.keys(C.series[k]).forEach(v => { if(C.series[k][v] === null){ delete C.series[k][v]; delete C.st[k][v]; } }); renderCompare(); cmpFill(); };
+$('#mleg').addEventListener('click', mlegTap); $('#mleg2').addEventListener('click', mlegTap);
+$('#cspan').addEventListener('click', async e => { const b = e.target.closest('button'); if(!b) return; S.cmpN = +b.dataset.n; document.querySelectorAll('#cspan button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  try{ await loadCompare(); renderCompare(); }catch(err){ showErr(err.message); } });
 $('#massif').innerHTML = '<option value="auto">Massif du point (auto)</option>' + Object.keys(MASSIFS).map(k => `<option value="${k}">${MASSIFS[k]}</option>`).join('');
 $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
 $('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif); refreshBera(); });
