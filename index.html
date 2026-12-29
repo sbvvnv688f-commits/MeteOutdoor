@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#191919">
 <script>try{var t=JSON.parse(localStorage.getItem("mm_theme"));if(t!=="auto")document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
 <link rel="preconnect" href="https://openmeteo.s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://openmeteo.s3.us-west-2.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://openmeteo.s3.dualstack.us-west-2.amazonaws.com" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -381,6 +383,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p id="synTxt" class="muted" style="margin:0 0 8px">Chargement des prévisions…</p>
       <div class="hrs" id="hrs"></div>
       <p id="rainIn" class="muted" style="margin:8px 0 0"></p>
+      <p id="srcNote" class="muted hide" style="margin:8px 0 0;font-size:12px"></p>
     </div>
     <div class="card">
       <h2>7 jours</h2>
@@ -597,7 +600,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v30</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v31</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -723,7 +726,10 @@ function quotaAdd(url){
   q.n += Math.round(g('latitude').split(',').length * Math.max(1, nv / 10) * (g('models').split(',').length || 1) * (/ensemble/.test(url) ? 2 : 1)); store.set('mm_quota', q);
 }
 const quotaLow = () => quota().n >= 8500;
-/* les réponses d'Open-Meteo sont gardées 20 minutes sur l'appareil : réouverture immédiate d'un lieu ou de l'appli, et quota ménagé (sauf la pluie au quart d'heure, qui doit rester fraîche) */
+/* quota refusé par l'API : on ne la rappelle plus pendant un moment (1 min, 10 min ou 30 min selon la limite atteinte) ; la carte et le volet du point lisent alors les fichiers publics, sans quota */
+let apiT = +store.get('mm_apidown', 0) || 0;
+const apiDown = () => Date.now() < apiT, API_RE = /\/\/(api|ensemble-api)\.open-meteo\.com\//;
+/* les réponses d'Open-Meteo sont gardées une heure sur l'appareil : réouverture immédiate d'un lieu ou de l'appli, et quota ménagé (sauf la pluie au quart d'heure, qui doit rester fraîche) */
 const JCN = 'oukifebo-json-1';
 /* le cache ne doit jamais retarder un appel : au-delà de 400 ms sans réponse, on s'en passe pour la session */
 let jcOff = false;
@@ -731,13 +737,15 @@ const jcRace = p => Promise.race([p, new Promise(r => setTimeout(() => r(undefin
 async function jcOpen(url){ if(jcOff || !window.caches || !/open-meteo\.com/.test(url) || /minutely_15/.test(url)) return null; return jcRace(caches.open(JCN)); }
 async function getJSON(url){
   const jc = await jcOpen(url);
-  if(jc){ try{ const m = await Promise.race([jc.match(url).then(x => x || null), new Promise(r => setTimeout(() => r(null), 400))]); if(m && Date.now() - +m.headers.get('x-t') < 12e5) return await m.json(); }catch(e){} }
+  if(jc){ try{ const m = await Promise.race([jc.match(url).then(x => x || null), new Promise(r => setTimeout(() => r(null), 400))]); if(m && Date.now() - +m.headers.get('x-t') < 36e5) return await m.json(); }catch(e){} }
+  if(apiDown() && API_RE.test(url)) throw new Error('quota gratuit d\'Open-Meteo atteint, nouvel essai à ' + hm(apiT));
   quotaAdd(url);
   let r;
   try{ r = await tfetch(url); }
   catch(e){ throw new Error(srcName(url) + ' : source injoignable (connexion absente, ou appel refusé par le navigateur).'); }
   const j = await r.json().catch(() => ({}));
-  if(!r.ok || j.error){ let m = j.reason || ('Erreur API ' + r.status); if(/request limit/i.test(m)) m = 'quota gratuit d\'Open-Meteo atteint (' + (/Hourly/i.test(m) ? 'pour l\'heure en cours' : /Daily/i.test(m) ? 'pour la journée' : 'pour la minute en cours') + ') : réessayez plus tard'; srcMark(srcName(url), m); throw new Error(m); }
+  if(!r.ok || j.error){ let m = j.reason || ('Erreur API ' + r.status); if(/request limit/i.test(m)){ apiT = Date.now() + (/Daily/i.test(m) ? 18e5 : /Hourly/i.test(m) ? 6e5 : 6e4); store.set('mm_apidown', apiT); }
+    if(/request limit/i.test(m)) m = 'quota gratuit d\'Open-Meteo atteint (' + (/Hourly/i.test(m) ? 'pour l\'heure en cours' : /Daily/i.test(m) ? 'pour la journée' : 'pour la minute en cours') + ') : réessayez plus tard'; srcMark(srcName(url), m); throw new Error(m); }
   if(jc){ try{ jc.put(url, new Response(JSON.stringify(j), {headers: {'content-type': 'application/json', 'x-t': String(Date.now())}})); }catch(e){} }
   return j;
 }
@@ -769,15 +777,20 @@ function profileUrl(place, model, drop){
   return u;
 }
 async function loadProfile(){
-  const place = S.place, model = S.pmodel, c = profCache.get(profKey(place, model));
+  const place = S.place, model = S.pmodel, key = profKey(place, model), c = profCache.get(key);
   if(c && Date.now() - c.t < 72e5) return c.P;
-  let j, lastErr;
-  for(let drop = 0; drop < 3 && !j; drop++){
+  let j, lastErr, P;
+  if(!apiDown()) for(let drop = 0; drop < 3 && !j; drop++){
     try{ j = await getJSON(profileUrl(place, model, drop)); }
-    catch(e){ lastErr = e; if(/réseau/.test(e.message)) break; }
+    catch(e){ lastErr = e; if(/réseau|quota|injoignable/.test(e.message)) break; }
   }
-  if(!j) throw lastErr;
-  const P = buildProfile(j); profCache.set(profKey(place, model), {t: Date.now(), P}); return P;
+  if(j) P = buildProfile(j);
+  else {
+    /* l'API ne répond pas (quota ou panne) : mêmes prévisions lues dans les fichiers publics. AROME d'abord, puis la suite ARPEGE en tâche de fond */
+    try{ P = await tsProfile(place, false); }catch(e){ throw lastErr || e; }
+    P.more = tsProfile(place, true).then(P2 => { profCache.set(key, {t: Date.now(), P: P2}); return P2; }, () => null);
+  }
+  profCache.set(key, {t: Date.now(), P}); return P;
 }
 /* profils de plusieurs lieux en un seul appel (deux si certains ont une altitude imposée), gardés 30 minutes */
 const profCache = new Map(), profKey = (q, model) => q.lat + ',' + q.lon + ',' + (q.elev != null && q.elev !== '' ? q.elev : '') + ',' + model;
@@ -786,8 +799,10 @@ async function loadProfiles(places){
   for(const withElev of [true, false]){
     const ks = places.map((q, k) => k).filter(k => !out[k] && (places[k].elev != null && places[k].elev !== '') === withElev); if(!ks.length) continue;
     let j, lastErr;
-    for(let drop = 0; drop < 3 && !j; drop++){ try{ j = await getJSON(profileUrl(ks.map(k => places[k]), model, drop)); }catch(e){ lastErr = e; if(/injoignable|limit/i.test(e.message)) break; } }
-    if(!j) throw lastErr;
+    if(!apiDown()) for(let drop = 0; drop < 3 && !j; drop++){ try{ j = await getJSON(profileUrl(ks.map(k => places[k]), model, drop)); }catch(e){ lastErr = e; if(/injoignable|limit|quota/i.test(e.message)) break; } }
+    if(!j){ /* secours sans quota, lieu par lieu */
+      for(const k of ks){ try{ const P = await tsProfile(places[k], false); profCache.set(profKey(places[k], model), {t: Date.now(), P}); out[k] = P; }catch(e){ throw lastErr || e; } }
+      continue; }
     (Array.isArray(j) ? j : [j]).forEach((r, n) => { const P = buildProfile(r); profCache.set(profKey(places[ks[n]], model), {t: Date.now(), P}); out[ks[n]] = P; });
   }
   return out;
@@ -1545,6 +1560,7 @@ function initMap(){
   /* double appui = prévisions du point : le zoom au double appui est désactivé */
   map = L.map('map', {zoomSnap: .5, doubleClickZoom: false});
   v && v.c ? map.setView(v.c, v.z) : map.fitBounds(REGIONS['Alpes du Nord']);
+  setTimes(axisLocal(), parisOff());
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: '© OpenStreetMap'});
   const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
   sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
@@ -1600,6 +1616,9 @@ function lattice(minPx, div, margin, cap){
   return pts.slice(0, cap);
 }
 function inView(lat, lon){ return map.getBounds().contains([lat, lon]); }
+/* axe des heures de la carte : 7 jours à partir d'aujourd'hui 0 h, heure de Paris, construit sur l'appareil (plus besoin d'une réponse de l'API pour démarrer) */
+const parisOff = () => { try{ const t = new Date().toLocaleString('sv-SE', {timeZone: 'Europe/Paris'}).replace(' ', 'T'); const o = Math.round((Date.parse(t + 'Z') - Date.now()) / 9e5) * 900; return o === o ? o : 3600; }catch(e){ return 3600; } };
+function axisLocal(){ const d0 = Math.floor((Date.now() + parisOff() * 1000) / 864e5) * 864e5; return Array.from({length: 168}, (_, i) => new Date(d0 + i * 36e5).toISOString().slice(0, 16)); }
 function setTimes(times, off){
   if(mapTimes && mapTimes.length >= times.length) return;
   const first = !mapTimes; mapTimes = times;
@@ -1617,17 +1636,23 @@ function renderTime(){
   $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
   const ch = $('#days').children; if(ch.length !== nd) renderDays(); else for(let k = 0; k < nd; k++) ch[k].setAttribute('aria-pressed', k === d);
 }
-/* frise des jours : un bouton par jour, avec le temps de 13 h à la ville affichée la plus proche du centre de la carte */
+/* frise des jours : un bouton par jour, avec le temps dominant et le cumul de pluie à la ville affichée la plus proche du centre (un appel léger à l'API par ville, gardé 2 h) ; sans réponse, le temps de 13 h lu dans les champs */
+const DAYS = {c: new Map(), tm: 0, key: ''};
 function renderDays(){
   if(!mapTimes || !map) return;
   const nd = Math.ceil(mapTimes.length / 24), d0 = Math.floor(mapT / 24), c = map.getCenter();
   let ref = null, best = Infinity;
   wxM.forEach(o => { const ll = o.m.getLatLng(), k = (ll.lat - c.lat) ** 2 + ((ll.lng - c.lng) * .7) ** 2; if(k < best){ best = k; ref = o; } });
+  const ll = ref ? ref.m.getLatLng() : c, key = ll.lat.toFixed(2) + ',' + ll.lng.toFixed(2), dd = DAYS.c.get(key), D = dd && dd.d;
   $('#days').innerHTML = Array.from({length: nd}, (_, d) => {
-    const i = Math.min(d * 24 + 13, mapTimes.length - 1), dt = new Date(mapTimes[d * 24].slice(0, 10) + 'T12:00'), wc = ref && ref.h.weather_code[i];
-    let mm = 0; if(ref) for(let k = d * 24; k < Math.min(d * 24 + 24, mapTimes.length); k++) mm += ref.h.precipitation[k] || 0;
+    const i = Math.min(d * 24 + 13, mapTimes.length - 1), ds = mapTimes[d * 24].slice(0, 10), dt = new Date(ds + 'T12:00'), k = D ? D.time.indexOf(ds) : -1;
+    const wc = k >= 0 ? D.weather_code[k] : ref && ref.h.weather_code[i], mm = k >= 0 ? D.precipitation_sum[k] || 0 : 0;
     return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}${mm >= .5 ? '<br><small>' + (mm < 10 ? r1(mm) : r0(mm)) + ' mm</small>' : ''}</button>`; }).join('');
-  $('#days').title = ref ? 'Temps à 13 h et cumul de précipitations du jour à ' + ref.m.options.title : '';
+  $('#days').title = 'Temps dominant et cumul de précipitations du jour ' + (ref ? 'à ' + ref.m.options.title : 'au centre de la carte');
+  DAYS.key = key; clearTimeout(DAYS.tm);
+  if(!dd || Date.now() - dd.t > (D ? 72e5 : 6e5)) DAYS.tm = setTimeout(async () => {
+    let d = null; try{ d = (await getJSON(`${API}?latitude=${ll.lat.toFixed(2)}&longitude=${ll.lng.toFixed(2)}&daily=weather_code,precipitation_sum&timezone=Europe%2FParis&forecast_days=7`)).daily; }catch(e){}
+    DAYS.c.set(key, {t: Date.now(), d}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value); if(d && DAYS.key === key) renderDays(); }, 900);
 }
 /* lecture animée des heures */
 const PLAY_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>', PAUSE_I = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/></svg>';
@@ -1649,7 +1674,7 @@ function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
   if((ZN.on) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
   if(syncSel() && sheetOpen() && !dRaf) dRaf = requestAnimationFrame(() => { dRaf = 0; if(S.P && sheetOpen()) renderDetail(); });
-  if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); sfTick(); drawSea(); if(LAY.aim) aimShow(); });
+  if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); wxTick(); sfTick(); drawSea(); if(LAY.aim) aimShow(); });
   if(LAY.shade || LAY.sunny){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
   if(LAY.sites){ clearTimeout(siteT); siteT = setTimeout(loadSites, 500); }
   if(LAY.radar) radarSync();
@@ -1757,8 +1782,12 @@ const EUM = 'https://view.eumetsat.int/geoserver/wms';
 const rainCache = new Map();
 async function rainIn(lat, lon){
   const k = (+lat).toFixed(2) + ',' + (+lon).toFixed(2), c = rainCache.get(k); if(c && Date.now() - c.t < 6e5) return c.txt;
-  const j = await getJSON(`${API}?latitude=${(+lat).toFixed(3)}&longitude=${(+lon).toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=13&timeformat=unixtime`);
-  const m = j.minutely_15, now = Date.now() / 1000; let a = -1, b = -1;
+  let m;
+  try{ m = (await getJSON(`${API}?latitude=${(+lat).toFixed(3)}&longitude=${(+lon).toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=13&timeformat=unixtime`)).minutely_15; }
+  catch(e){ /* secours sans quota : série AROME au quart d'heure */
+    const q0 = Math.floor(Date.now() / 9e5), s = await tsSeries(OM_PI, ['precipitation'], +lat, +lon, q0, q0 + 13); m = {time: [], precipitation: []};
+    s.precipitation.forEach((v, i) => { if(v === v){ m.time.push((q0 + i) * 900); m.precipitation.push(v); } }); if(m.time.length < 4) throw e; }
+  const now = Date.now() / 1000; let a = -1, b = -1;
   /* chaque valeur est le cumul du quart d'heure qui se termine à l'heure indiquée */
   for(let i = 0; i < m.time.length; i++){ if(m.time[i] <= now) continue; const wet = (m.precipitation[i] || 0) >= .1; if(wet && a < 0) a = i; if(a >= 0 && !wet){ b = i; break; } }
   let txt = 'pas de précipitation prévue dans les 3 h', tot = 0, peak = 0;
@@ -1913,20 +1942,23 @@ function renderLegend(){
 }
 $('#legend').addEventListener('click', () => { store.set('mm_legend', store.get('mm_legend', true) === false); renderLegend(); });
 /* viseur : valeurs prévues au centre de la carte, à l'heure choisie ; un appui ouvre les prévisions de ce point */
-const aimCache = new Map(); let aimT = 0, aimSeq = 0, aimCur = null;
-function aimShow(){
-  const c = aimCur, h = c && c.r.hourly, b = $('#aimTxt'); if(!h || h.temperature_2m[mapT] == null){ b.textContent = ''; return; }
-  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? r1(h.precipitation[mapT]) + ' mm · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + ' · ' + r0(c.r.elevation) + ' m';
+let aimT = 0, aimSeq = 0, aimCur = null;
+function aimShow(quiet){
+  const p = aimCur, h = p && gridCache.get(p.lat + ',' + p.lon), b = $('#aimTxt'); if(!h){ b.textContent = ''; return; }
+  if(h.temperature_2m[mapT] == null){ if(!h._t[mapT] && quiet !== true){ b.textContent = '…'; aimLoad(); } else b.textContent = h._t[mapT] ? '' : 'indisponible'; return; }
+  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? r1(h.precipitation[mapT]) + ' mm · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + (h._z != null && h._z === h._z ? ' · ' + r0(h._z) + ' m' : '');
 }
 function aimLoad(){
-  $('#aim').classList.toggle('hide', !LAY.aim); clearTimeout(aimT); if(!LAY.aim || !map) return;
+  $('#aim').classList.toggle('hide', !LAY.aim); clearTimeout(aimT); if(!LAY.aim || !map || !mapTimes) return;
   aimT = setTimeout(async () => {
-    const c = map.getCenter(), lat = +c.lat.toFixed(3), lon = +c.lng.toFixed(3), key = lat + ',' + lon, seq = ++aimSeq;
+    const c = map.getCenter(), p = {lat: +c.lat.toFixed(3), lon: +c.lng.toFixed(3)}, key = p.lat + ',' + p.lon, seq = ++aimSeq, i = mapT;
     try{
-      if(!aimCache.has(key)){ $('#aimTxt').textContent = '…'; aimCache.set(key, await getJSON(`${API}?latitude=${lat}&longitude=${lon}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&timezone=Europe%2FParis&forecast_days=7`)); }
-      if(seq !== aimSeq) return; aimCur = {lat, lon, r: aimCache.get(key)}; setTimes(aimCur.r.hourly.time, aimCur.r.utc_offset_seconds); aimShow();
+      if(!wxH(p)._t[i]){ if(!aimCur) $('#aimTxt').textContent = '…'; if(!await wxFill(i, [p], true)) await wxApi([p]); }
+      if(seq !== aimSeq) return;
+      if(aimCur && aimCur.key !== key && !VKEY.has(aimCur.key)) gridCache.delete(aimCur.key);
+      aimCur = {lat: p.lat, lon: p.lon, key}; aimShow(true);
     }catch(e){ if(seq === aimSeq) $('#aimTxt').textContent = 'indisponible'; }
-  }, 500);
+  }, 400);
 }
 $('#aimTxt').addEventListener('click', () => { if(aimCur) openPoint(aimCur.lat, aimCur.lon); });
 function refreshLayers(){
@@ -1960,23 +1992,89 @@ function wxPoints(){
   }
   return kept.map(o => o.p);
 }
-async function loadWx(){
-  const pts = wxPoints(), need = pts.filter(p => !gridCache.has(p.lat + ',' + p.lon));
-  try{
-    if(need.length){
-      const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,snowfall,is_day,freezing_level_height,cloud_cover&timezone=Europe%2FParis&forecast_days=7`);
-      (Array.isArray(j) ? j : [j]).forEach((r, k) => { gridCache.set(need[k].lat + ',' + need[k].lon, r.hourly); setTimes(r.hourly.time, r.utc_offset_seconds); });
-    }
-    /* vent en altitude : variables demandées seulement quand ce choix est affiché, puis rangées avec les autres */
-    const needA = mapParam === 'alt' ? pts.filter(p => { const h = gridCache.get(p.lat + ',' + p.lon); return h && !h.wind_speed_850hPa; }) : [];
-    if(needA.length){
-      const j = await getJSON(`${API}?latitude=${needA.map(p => p.lat).join(',')}&longitude=${needA.map(p => p.lon).join(',')}&hourly=${ALTV.join(',')}&timezone=Europe%2FParis&forecast_days=7`);
-      (Array.isArray(j) ? j : [j]).forEach((r, k) => { const h = gridCache.get(needA[k].lat + ',' + needA[k].lon); ALTV.forEach(v => h[v] = r.hourly[v] || []); h._elev = r.elevation; });
-    }
-    setInfo('wx', '');
-  }catch(err){ setInfo('wx', 'Prévisions : ' + err.message); }
-  drawWx();
+/* Pictogrammes, viseur et vent des décollages lus dans les champs complets (ni clé ni quota) : une lecture par heure pour toute la vue,
+   au lieu d'un appel à l'API par ville. La température est ramenée de l'altitude du modèle (HSURF) à celle du lieu, à 0,65 °C par 100 m,
+   comme le fait l'API ; le code de temps est déduit de la pluie, de la neige, des nuages et de l'instabilité. Au-delà de l'échéance des champs
+   (4 jours), on retombe sur l'API pour les seules villes affichées. */
+const WXV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'cape', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m'];
+const WXK = ['temperature_2m', 'precipitation', 'snowfall', 'weather_code', 'is_day', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'freezing_level_height'];
+const WXF = {seq: 0, tm: 0}, VKEY = new Set(), HSW = new Map();
+function wmoOf(pr, swe, cc, cape){
+  if(pr >= .1){
+    if(swe >= pr * .5){ const cm = swe * .7; return cm < .5 ? 71 : cm < 2 ? 73 : 75; }
+    if(cape >= 1200 && pr >= 1) return 95;
+    if(cape >= 400) return pr < 2.5 ? 80 : pr < 7.6 ? 81 : 82;
+    return pr < .5 ? 51 : pr < 2.5 ? 61 : pr < 7.6 ? 63 : 65;
+  }
+  return cc < 20 ? 0 : cc < 50 ? 1 : cc < 80 ? 2 : 3;
 }
+const msAt = i => Date.parse(mapTimes[i] + ':00Z') - mapOff * 1000;
+function wxH(p){
+  const k = p.lat + ',' + p.lon; let h = gridCache.get(k);
+  if(!h || !h._t){ h = {time: mapTimes, _t: new Uint8Array(mapTimes.length)}; WXK.forEach(n => h[n] = new Array(mapTimes.length).fill(null)); gridCache.set(k, h); }
+  return h;
+}
+/* relief du modèle sur une étendue (même forme qu'une fenêtre de champ) */
+function hsWin(model, box){
+  const c = HSW.get(model); if(c && omCovers(c.box, box)) return c.p;
+  const big = [box[0] - .4, box[1] - .6, box[2] + .4, box[3] + .6], o = {box: big};
+  o.p = (async () => {
+    const g = await tsGrid(model), lib = await omLib(), dy = (g.bb[2] - g.bb[0]) / (g.ny - 1), dx = (g.bb[3] - g.bb[1]) / (g.nx - 1);
+    const y0 = clamp(Math.floor((big[0] - g.bb[0]) / dy), 0, g.ny), y1 = clamp(Math.ceil((big[2] - g.bb[0]) / dy) + 1, 0, g.ny), x0 = clamp(Math.floor((big[1] - g.bb[1]) / dx), 0, g.nx), x1 = clamp(Math.ceil((big[3] - g.bb[1]) / dx) + 1, 0, g.nx);
+    if(y1 - y0 < 2 || x1 - x0 < 2) return null;
+    const d = await g.hs.read({type: lib.OmDataType.FloatArray, ranges: [{start: y0, end: y1}, {start: x0, end: x1}]});
+    return {d, w: x1 - x0, h: y1 - y0, la: g.bb[0] + y0 * dy, lo: g.bb[1] + x0 * dx, dy, dx};
+  })();
+  HSW.set(model, o); o.p.catch(() => { if(HSW.get(model) === o) HSW.delete(model); }); return o.p;
+}
+/* remplit l'heure i pour les lieux donnés ; renvoie false au-delà de l'échéance des champs */
+async function wxFill(i, pts, tiny){
+  const need = pts.filter(p => !wxH(p)._t[i]); if(!need.length) return true;
+  const ms = msAt(i), b = map.getBounds().pad(.25), vb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()], model = await omPick(vb, ms, false); if(!model) return false;
+  const nb = [Math.min(...need.map(p => p.lat)) - .04, Math.min(...need.map(p => p.lon)) - .04, Math.max(...need.map(p => p.lat)) + .04, Math.max(...need.map(p => p.lon)) + .04];
+  /* une fenêtre déjà en mémoire qui couvre les lieux suffit ; sinon on lit toute la vue, pour que les déplacements suivants ne coûtent rien */
+  const have = WXV.every(n => { const c = OM.win.get(model + '|' + ms + '|' + n); return c && omCovers(c.box, nb); }), box = have || tiny || !omCovers(vb, nb) ? nb : vb;
+  const [a, hs, dem] = await Promise.all([Promise.all(WXV.map(n => omWin(model, ms, n, box))), hsWin(model, box).catch(() => null), demGrid(box).catch(() => null)]);
+  for(const p of need){
+    const h = wxH(p), g = k => omAt(a[k], p.lat, p.lon); h._t[i] = 1; let t = g(0); if(t !== t) continue;
+    let zr = p.elev != null && p.elev !== '' ? +p.elev : dem ? dem(p.lat, p.lon) : NaN; const zm = hs ? omAt(hs, p.lat, p.lon) : NaN;
+    if(zr === zr && zm === zm) t += clamp(zm - zr, -1500, 1500) * .0065;
+    const pr = Math.max(0, g(1) || 0), swe = Math.max(0, g(2) || 0), cc = Math.max(g(3) || 0, g(4) || 0, g(5) || 0), u = g(7), v = g(8);
+    h.temperature_2m[i] = t; h.precipitation[i] = pr; h.snowfall[i] = swe * .7; h.cloud_cover[i] = cc; h.weather_code[i] = wmoOf(pr, swe, cc, g(6) || 0);
+    h.is_day[i] = sunPos(ms, p.lat, p.lon).alt > 0 ? 1 : 0; h.wind_speed_10m[i] = Math.hypot(u, v) * 3.6; h.wind_direction_10m[i] = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360; h.wind_gusts_10m[i] = g(9) * 3.6;
+    if(zr === zr) h._z = zr;
+  }
+  return true;
+}
+/* au-delà des champs : l'API, pour les seules villes affichées (une fois par ville) */
+async function wxApi(pts){
+  const need = pts.filter(p => !wxH(p)._api); if(!need.length) return;
+  const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=weather_code,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,snowfall,is_day,freezing_level_height,cloud_cover&timezone=Europe%2FParis&forecast_days=7`);
+  (Array.isArray(j) ? j : [j]).forEach((r, k) => { const h = wxH(need[k]), o = mapTimes.indexOf(r.hourly.time[0]); h._api = 1; if(o < 0) return;
+    r.hourly.time.forEach((_, n) => { const i = o + n; if(i >= mapTimes.length || r.hourly.temperature_2m[n] == null) return;
+      if(h.temperature_2m[i] == null){ WXK.forEach(q => { if(r.hourly[q]) h[q][i] = r.hourly[q][n]; }); h._t[i] = 1; } else if(r.hourly.freezing_level_height) h.freezing_level_height[i] = r.hourly.freezing_level_height[n]; }); });
+}
+/* les pictogrammes ne sont chargés que s'ils servent : mode Temps, surface indisponible, ou sites de vol (vent au décollage) */
+const wxNeed = () => (LAY.wx && (mapParam === 'wx' || (!!SF.note && !SF.up))) || (LAY.sites && S.sport === 'vol');
+async function loadWx(){
+  if(!map || !mapTimes) return; const seq = ++WXF.seq, i0 = mapT;
+  if(!wxNeed()){ drawWx(); return; }
+  const pts = wxPoints(); pts.forEach(p => { if(!p.top) VKEY.add(p.lat + ',' + p.lon); });
+  if(pts.some(p => !wxH(p)._t[i0])){
+    busyOn('Prévisions de la carte');
+    let far = false;
+    try{ if(!await wxFill(i0, pts)){ far = true; await wxApi(pts); } if(mapParam === 'wx') setInfo('wx', ''); }
+    catch(err){ setInfo('wx', (far ? 'Au-delà de 4 jours, les prévisions de la carte passent par l\'API Open-Meteo : ' : 'Prévisions : ') + err.message); }
+    finally{ busyOff('Prévisions de la carte'); }
+  }
+  if(seq !== WXF.seq) return; drawWx();
+  /* heures voisines en tâche de fond, sans barre de chargement : le curseur reste fluide */
+  const d0 = Math.floor(i0 / 24) * 24, list = []; for(let i = Math.max(d0, i0 - 3); i <= Math.min(d0 + 23, i0 + 6, mapTimes.length - 1); i++) if(i !== i0) list.push(i);
+  list.sort((x, y) => Math.abs(x - i0) - Math.abs(y - i0));
+  const run = async () => { while(list.length && seq === WXF.seq){ try{ if(!await wxFill(list.shift(), pts)) return; }catch(e){ return; } } }; run(); run();
+}
+/* curseur : si l'heure choisie n'est pas encore lue, on la charge (les étiquettes gardent l'heure précédente en attendant) */
+function wxTick(){ if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, 120); } }
 const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const windCol = v => v == null ? '#888' : v < 15 ? '#0aac23' : v < 30 ? '#fbb315' : v < 50 ? '#f18a59' : '#dc3c3d';
 let wxM = [];
@@ -2008,18 +2106,23 @@ const OM_HD = 'meteofrance_arome_france_hd', OM_25 = 'meteofrance_arome_france00
 const OM_NAME = {[OM_HD]: 'AROME', [OM_25]: 'AROME', [OM_ARP]: 'ARPEGE', [OM_PI]: 'AROME'};
 const OM = {lib: null, idx: new Map(), rd: new Map(), win: new Map()};
 const omLib = () => OM.lib || (OM.lib = import(OMLIB).catch(() => { OM.lib = null; throw new Error('lecteur des champs injoignable'); }));
-/* lectures limitées à 8 à la fois, avec deux nouvelles tentatives en cas de coupure réseau */
-const OMQ = {n: 0, q: []};
+/* lectures réparties sur trois adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse) : 18 à la fois au lieu de 6,
+   avec deux nouvelles tentatives sur l'adresse principale en cas de coupure. Les trois adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert). */
+const OMH = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com'];
+const OMQ = {n: 0, q: [], f: [0, 0, 0]};
+/* une adresse secondaire qui échoue trois fois de suite est abandonnée pour la session */
+function omHost(url, range){ let h = 0; const s = url + range; for(let i = Math.max(0, s.length - 48); i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h %= 3; return OMQ.f[h] >= 3 ? 0 : h; }
 async function omFetch(url, range){
-  if(OMQ.n >= 8) await new Promise(r => OMQ.q.push(r)); OMQ.n++;
-  try{ for(let k = 0; ; k++){ try{ return await fetch(url, {headers: {Range: range}}); }catch(e){ if(k >= 2) throw new Error('champs météo injoignables'); await new Promise(r => setTimeout(r, 300 * (k + 1))); } } }
+  if(OMQ.n >= 18) await new Promise(r => OMQ.q.push(r)); OMQ.n++;
+  try{ for(let k = 0; ; k++){ const h = k ? 0 : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
+    try{ const r = await fetch(u, {headers: {Range: range}}); OMQ.f[h] = 0; return r; }catch(e){ OMQ.f[h]++; if(k >= 2) throw new Error('champs météo injoignables'); await new Promise(r => setTimeout(r, 300 * k)); } } }
   finally{ OMQ.n--; const r = OMQ.q.shift(); if(r) r(); }
 }
 /* accès au fichier : la fin (table des variables) est lue en une fois, le reste par plages */
 class OmTail {
-  constructor(url){ this.url = url; }
+  constructor(url, n){ this.url = url; this.n = n || 131072; }
   async init(){
-    const r = await omFetch(this.url, 'bytes=-131072'); if(!r.ok) throw new Error('champ absent (' + r.status + ')');
+    const r = await omFetch(this.url, 'bytes=-' + this.n); if(!r.ok) throw new Error('champ absent (' + r.status + ')');
     const b = new Uint8Array(await r.arrayBuffer()); this.size = +((r.headers.get('content-range') || '').split('/')[1]) || b.length; this.t0 = this.size - b.length; this.tail = b; return this;
   }
   async getBytes(o, n){
@@ -2052,7 +2155,7 @@ function omReader(url){
 const omCovers = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
 /* fenêtre d'une variable à une échéance. box = [sud, ouest, nord, est] ; alignée sur les blocs de 32 points du fichier ; cap : nombre de points au-delà duquel la fenêtre est allégée */
 function omWin(model, ms, name, box, cap){
-  const key = model + '|' + ms + '|' + name, c = OM.win.get(key); if(c && omCovers(c.box, box)) return c.p;
+  const key = model + '|' + ms + '|' + name, c = OM.win.get(key); if(c && omCovers(c.box, box)){ OM.win.delete(key); OM.win.set(key, c); return c.p; }
   const o = {box, p: null};
   o.p = (async () => {
     const ix = await omIndex(model), rd = await omReader(omUrl(model, ix, ms)), lib = await omLib(), v = await rd.getChildByName(name);
@@ -2067,7 +2170,7 @@ function omWin(model, ms, name, box, cap){
       d = t; w = W; h = H; }
     return {d, w, h, la: la0 + (y0 + (s - 1) / 2) * dy, lo: lo0 + (x0 + (s - 1) / 2) * dx, dy: dy * s, dx: dx * s};
   })();
-  OM.win.set(key, o); o.p.catch(() => { if(OM.win.get(key) === o) OM.win.delete(key); }); if(OM.win.size > 40) OM.win.delete(OM.win.keys().next().value);
+  OM.win.set(key, o); o.p.catch(() => { if(OM.win.get(key) === o) OM.win.delete(key); }); if(OM.win.size > 120) OM.win.delete(OM.win.keys().next().value);
   return o.p;
 }
 /* valeur interpolée en un point (NaN hors de la fenêtre) */
@@ -2082,6 +2185,89 @@ async function omPick(box, ms, hd){
 async function omGet(names, ms, box, hd){
   const model = await omPick(box, ms, hd); if(!model) return null;
   const a = await Promise.all(names.map(n => omWin(model, ms, n, box))), o = {model}; names.forEach((n, i) => o[n] = a[i]); return o;
+}
+
+/* ---------- séries temporelles d'Open-Meteo sur le même stockage public : data/<modèle>/<variable>/chunk_<n>.om (grille × temps, CC BY 4.0, ni clé ni quota).
+   Ce sont les fichiers que lit l'API elle-même : la série d'un point s'y lit en trois petites requêtes par variable et par fichier.
+   Vérifié en réel le 29/12/2026 : AROME 0,025° en fichiers de 108 h, ARPEGE Europe de 186 h, AROME au quart d'heure de 48 pas ;
+   n° de fichier = partie entière de (temps Unix / pas / longueur) ; relief du modèle dans static/HSURF.om ; description dans static/meta.json. ---------- */
+const TSB = 'https://openmeteo.s3.amazonaws.com/data/';
+const TS = {g: new Map(), rd: new Map(), ser: new Map()};
+function tsReader(url){
+  let p = TS.rd.get(url);
+  if(!p){ p = (async () => { const lib = await omLib(); return lib.OmFileReader.create(await new OmTail(url, 4096).init()); })(); TS.rd.set(url, p); p.catch(() => TS.rd.delete(url)); if(TS.rd.size > 600) TS.rd.delete(TS.rd.keys().next().value); }
+  return p;
+}
+function tsGrid(model){
+  let o = TS.g.get(model); if(o && Date.now() - o.t < 9e5) return o.p;
+  o = {t: Date.now()};
+  o.p = (async () => {
+    let r; try{ r = await fetch(TSB + model + '/static/meta.json'); }catch(e){ throw new Error('fichiers de prévision injoignables'); }
+    if(!r.ok) throw new Error('fichiers de prévision : erreur ' + r.status);
+    const j = await r.json(), m = /BBOX\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(j.crs_wkt || ''); if(!m || !j.chunk_time_length) throw new Error('fichiers de prévision : grille non reconnue');
+    const hs = await tsReader(TSB + model.replace('_15min', '') + '/static/HSURF.om'), d = hs.getDimensions();
+    return {model, len: j.chunk_time_length, res: j.temporal_resolution_seconds || 3600, end: j.data_end_time * 1000, bb: m.slice(1).map(Number), ny: d[0], nx: d[1], hs};
+  })();
+  TS.g.set(model, o); o.p.catch(() => { if(TS.g.get(model) === o) TS.g.delete(model); }); return o.p;
+}
+/* séries de plusieurs variables au nœud de grille le plus proche, du pas s0 au pas s1 (pas du modèle depuis 1970) ; zm = altitude du modèle en ce nœud */
+function tsSeries(model, names, lat, lon, s0, s1, tick){
+  const key = [model, lat, lon, s0, s1, names.length].join('|'), c = TS.ser.get(key); if(c && Date.now() - c.t < 36e5) return c.p;
+  const o = {t: Date.now()};
+  o.p = (async () => {
+    const g = await tsGrid(model), lib = await omLib(), y = Math.round((lat - g.bb[0]) / (g.bb[2] - g.bb[0]) * (g.ny - 1)), x = Math.round((lon - g.bb[1]) / (g.bb[3] - g.bb[1]) * (g.nx - 1));
+    if(y < 0 || x < 0 || y >= g.ny || x >= g.nx) throw new Error('lieu hors du domaine du modèle');
+    const out = {}, last = Math.min(s1, Math.floor(g.end / 1000 / g.res)), cks = []; for(let ck = Math.floor(s0 / g.len); ck <= Math.floor(last / g.len); ck++) cks.push(ck);
+    let ok = 0;
+    const zm = g.hs.read({type: lib.OmDataType.FloatArray, ranges: [{start: y, end: y + 1}, {start: x, end: x + 1}]}).then(a => a[0] === a[0] ? Math.max(0, a[0]) : NaN, () => NaN);
+    await Promise.all(names.map(async n => {
+      const a = new Float32Array(s1 - s0 + 1).fill(NaN);
+      await Promise.all(cks.map(async ck => { try{
+        const rd = await tsReader(`${TSB}${model}/${n}/chunk_${ck}.om`), d = await rd.read({type: lib.OmDataType.FloatArray, ranges: [{start: y, end: y + 1}, {start: x, end: x + 1}, {start: 0, end: g.len}]});
+        for(let i = 0; i < d.length; i++){ const s = ck * g.len + i; if(s >= s0 && s <= s1) a[s - s0] = d[i]; } ok++; }catch(e){} }));
+      out[n] = a; if(tick) tick();
+    }));
+    if(!ok) throw new Error('fichiers de prévision injoignables');
+    out.zm = await zm; return out;
+  })();
+  TS.ser.set(key, o); o.p.catch(() => { if(TS.ser.get(key) === o) TS.ser.delete(key); }); if(TS.ser.size > 16) TS.ser.delete(TS.ser.keys().next().value); return o.p;
+}
+/* profil complet d'un lieu reconstruit depuis les séries, sous la forme d'une réponse de l'API : 4 jours, AROME 0,025° (puis ARPEGE si ext),
+   onze niveaux de 1000 à 500 hPa. Calculés ici : vitesse et direction du vent, point de rosée, température ressentie, neige en cm (équivalent en eau × 0,7),
+   code de temps (wmoOf), jour ou nuit, lever et coucher du soleil ; la nébulosité par niveau est estimée d'après l'humidité, comme quand l'API ne la donne pas. */
+const TSS = ['temperature_2m', 'relative_humidity_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m', 'cape', 'shortwave_radiation', 'wind_u_component_100m', 'wind_v_component_100m'];
+const TSL = [1000, 950, 925, 900, 850, 800, 750, 700, 650, 600, 500], TSP = ['temperature', 'relative_humidity', 'wind_u_component', 'wind_v_component', 'geopotential_height'];
+const TSN = TSS.concat(...TSL.map(l => TSP.map(v => v + '_' + l + 'hPa')));
+async function tsProfile(place, ext){
+  const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5), N = 96, lab = 'Prévisions sans quota (fichiers ' + (ext ? 'ARPEGE' : 'AROME') + ')';
+  const run = async model => { let left = TSN.length; TSN.forEach(() => busyOn(lab));
+    try{ return await tsSeries(model, TSN, place.lat, place.lon, h0, h0 + N - 1, () => { if(left > 0){ left--; busyOff(lab); } }); } finally{ while(left-- > 0) busyOff(lab); } };
+  const sP = ext ? await run(OM_ARP).catch(() => null) : null, sA = await run(OM_25);
+  let zr = place.elev != null && place.elev !== '' ? +place.elev : await elevAt(place.lat, place.lon).catch(() => null); if(zr == null || zr !== zr) zr = sA.zm === sA.zm ? sA.zm : 0;
+  const H = {time: []}, q1 = v => v == null ? null : Math.round(v * 10) / 10, put = (k, i, v) => { (H[k] || (H[k] = new Array(N).fill(null)))[i] = v; }, dir = (u, v) => Math.round((Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360);
+  for(let i = 0; i < N; i++){
+    const ms = (h0 + i) * 36e5; H.time.push(new Date(ms + off * 1000).toISOString().slice(0, 16));
+    const s = sA.temperature_2m[i] === sA.temperature_2m[i] ? sA : sP && sP.temperature_2m[i] === sP.temperature_2m[i] ? sP : null; if(!s) continue;
+    const g = n => { const v = s[n] ? s[n][i] : NaN; return v === v ? v : null; };
+    const t = g('temperature_2m') + (s.zm === s.zm ? clamp(s.zm - zr, -1500, 1500) * .0065 : 0), rh = g('relative_humidity_2m'), pr = Math.max(0, g('precipitation') || 0), swe = Math.max(0, g('snowfall_water_equivalent') || 0);
+    const u = g('wind_u_component_10m'), v = g('wind_v_component_10m'), cl = g('cloud_cover_low'), cm = g('cloud_cover_mid'), ch = g('cloud_cover_high'), cc = g('cloud_cover') != null ? g('cloud_cover') : Math.max(cl || 0, cm || 0, ch || 0), cape = g('cape') || 0;
+    const ws = u == null || v == null ? null : Math.hypot(u, v), u1 = g('wind_u_component_100m'), v1 = g('wind_v_component_100m');
+    put('temperature_2m', i, q1(t)); put('relative_humidity_2m', i, rh == null ? null : Math.round(rh)); put('precipitation', i, q1(pr)); put('snowfall', i, Math.round(swe * 70) / 100);
+    put('weather_code', i, wmoOf(pr, swe, cc, cape)); put('cloud_cover', i, Math.round(cc)); put('cloud_cover_low', i, cl); put('cloud_cover_mid', i, cm); put('cloud_cover_high', i, ch);
+    put('wind_speed_10m', i, ws == null ? null : q1(ws * 3.6)); put('wind_direction_10m', i, ws == null ? null : dir(u, v)); put('wind_gusts_10m', i, g('wind_gusts_10m') == null ? null : q1(g('wind_gusts_10m') * 3.6));
+    put('cape', i, cape); put('is_day', i, sunPos(ms, place.lat, place.lon).alt > 0 ? 1 : 0); put('dew_point_2m', i, q1(dewPt(t, rh))); put('shortwave_radiation', i, g('shortwave_radiation'));
+    put('apparent_temperature', i, rh == null || ws == null ? q1(t) : q1(t + .33 * (rh / 100 * 6.105 * Math.exp(17.27 * t / (237.7 + t))) - .7 * ws - 4));
+    put('wind_speed_80m', i, u1 == null || v1 == null ? null : q1(Math.hypot(u1, v1) * 3.6));
+    for(const l of TSL){ const ul = g('wind_u_component_' + l + 'hPa'), vl = g('wind_v_component_' + l + 'hPa');
+      put('temperature_' + l + 'hPa', i, g('temperature_' + l + 'hPa')); put('relative_humidity_' + l + 'hPa', i, g('relative_humidity_' + l + 'hPa')); put('geopotential_height_' + l + 'hPa', i, g('geopotential_height_' + l + 'hPa'));
+      put('wind_speed_' + l + 'hPa', i, ul == null || vl == null ? null : q1(Math.hypot(ul, vl) * 3.6)); put('wind_direction_' + l + 'hPa', i, ul == null || vl == null ? null : dir(ul, vl)); }
+  }
+  if(!H.temperature_2m || H.temperature_2m.every(v => v == null)) throw new Error('aucune prévision dans les fichiers publics pour ce lieu');
+  const daily = {time: [], sunrise: [], sunset: []};
+  for(let d = 0; d < N / 24; d++){ const m0 = (h0 + d * 24) * 36e5; let up = null, dn = null, prev = sunPos(m0, place.lat, place.lon).alt > -.0145;
+    for(let k = 1; k <= 720; k++){ const ms = m0 + k * 12e4, cur = sunPos(ms, place.lat, place.lon).alt > -.0145; if(cur !== prev){ const iso = new Date(ms + off * 1000).toISOString().slice(0, 16); if(cur){ if(!up) up = iso; } else dn = iso; prev = cur; } }
+    daily.time.push(H.time[d * 24].slice(0, 10)); daily.sunrise.push(up); daily.sunset.push(dn); }
+  const P = buildProfile({hourly: H, elevation: zr, utc_offset_seconds: off, daily}); P.src = ext && sP ? 'ts2' : 'ts'; return P;
 }
 
 /* ---------- surfaces et flèches dessinées sur un canevas posé sur la carte ---------- */
@@ -2118,13 +2304,15 @@ async function sfLoad(){
   if(k !== SF.kd){ SF.kd = k; SF.note = ''; sfUp(false); }
   if(!k || k === 'zone'){ sfDraw(); return; }
   if(!mapTimes && k !== 'nowc') return;
-  busyOn('Champs AROME');
+  /* la barre de chargement ne couvre que ce qu'on attend : les heures voisines se chargent ensuite en silence */
+  let bo = true; const quiet = () => { if(bo){ bo = false; busyOff('Champs AROME'); } }; busyOn('Champs AROME');
   try{
     if(k === 'snow') await sfSnow(seq);
     else if(k === 'regel') await sfRegel(seq);
     else {
       const ms = k === 'nowc' ? RAD.fms : mapMs(), e = await sfFetch(k, ms); if(seq !== SF.seq) return;
       SF.note = e ? '' : 'Au-delà de l\u2019échéance des champs (4 jours) : valeurs aux villes seulement.'; if(!e) sfUp(false); sfDraw();
+      quiet();
       if(e){ /* le reste de la journée (ou les images suivantes) en tâche de fond, pour un curseur fluide */
         let list = [];
         if(k === 'nowc'){ const n = RAD.fut.indexOf(ms); list = RAD.fut.slice(n + 1, n + 4); }
@@ -2133,7 +2321,7 @@ async function sfLoad(){
       }
     }
   }catch(e){ if(seq === SF.seq){ SF.note = 'Surface indisponible (' + e.message + ') : valeurs aux villes seulement.'; sfUp(false); sfDraw(); } }
-  finally{ busyOff('Champs AROME'); if(seq === SF.seq) setInfo('wx', SF.note); }
+  finally{ quiet(); if(seq === SF.seq){ setInfo('wx', SF.note); if(SF.note && LAY.wx) loadWx(); } }
 }
 /* neige : cumul entre maintenant et chaque heure à venir (72 h au plus) */
 async function sfSnow(seq){
@@ -2322,7 +2510,7 @@ function drawWx(rebuild){
   if(!LAY.wx){ G.wx.clearLayers(); wxM = []; return; }
   /* changement d'heure : seules les étiquettes dont le contenu change sont réécrites */
   const put = (o, html) => { if(html !== o.html){ const el = o.m.getElement(); if(el) el.innerHTML = html; o.html = html; } };
-  if(rebuild === false && wxM.length){ wxM.forEach(o => put(o, wxHtml(o.h, mapParam))); return; }
+  if(rebuild === false && wxM.length){ wxM.forEach(o => { const html = wxHtml(o.h, mapParam); if(html || !o.h._t || o.h._t[mapT]) put(o, html); }); return; }
   /* déplacement de la carte : les étiquettes déjà en place sont conservées, on n'ajoute et ne retire que la différence */
   const old = new Map(wxM.filter(o => o.par === mapParam && G.wx.hasLayer(o.m)).map(o => [o.k, o])), next = [];
   if(!old.size) G.wx.clearLayers();
@@ -2582,7 +2770,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v30 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v31 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -2695,11 +2883,17 @@ async function refresh(){
   try{
     rainNote(); camNear();
     S.P = await loadProfile(); S.sel = S.P.now; syncSel();
-    renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra();
+    renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote();
+    if(S.P.more){ const P0 = S.P; P0.more.then(P2 => { if(!P2 || S.P !== P0) return; S.P = P2; S.sel = Math.min(S.sel, P2.n - 1); JR.key = '';
+      renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); srcNote(); if(S.pane === 'jour') renderJour(); }); }
     $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
     refreshBera();
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
   }catch(e){ showErr(e.message); }
+}
+function srcNote(){
+  const e = $('#srcNote'), P = S.P, on = !!(P && P.src); e.classList.toggle('hide', !on);
+  if(on) e.textContent = 'Quota de l\'API Open-Meteo atteint : prévisions lues dans les fichiers publics ' + (P.src === 'ts2' ? 'AROME puis ARPEGE' : 'AROME') + ', sans quota (temps déduit de la pluie et des nuages).';
 }
 function setPlace(p){ if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
   S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }

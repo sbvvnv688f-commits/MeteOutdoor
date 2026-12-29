@@ -48,6 +48,8 @@ Demande du 28/12, faite en v18 : volet du point simplifié, avec choix d'un seul
 
 Demande du 28/12, faite en v19 : choix du thème (automatique, clair, sombre) dans le menu de la carte.
 
+Demandes du 29/12, faites en v29 à v31 : page d'un point ouverte en grand par appui long ou double appui ; liens directs vers le BERA du massif, risque du jour et du lendemain ; thème clair par défaut ; couverture nuageuse croisée avec le relief ; Plafond et Regel en surfaces colorées ; radar préchargé ; carte sans appel à l'API à quota (pictogrammes et viseur lus dans les champs) et page d'un point lue dans les fichiers publics quand le quota est atteint.
+
 ## À faire
 
 **Répondre à « où ki fé bo ? »**
