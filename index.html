@@ -56,7 +56,7 @@ header{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1
 .frow .fedit,.frow .fok{flex:0 0 46px;width:46px;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--grid);color:var(--ink2);padding:0}
 .frow .fok{color:var(--accent);font-weight:600}
 .frow input{flex:1;min-width:0;font-size:16px;padding:8px 10px;border:0;background:var(--page);outline:2px solid var(--accent);outline-offset:-2px}
-.ptabs button{border:0;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
+.ptabs button{border:0;background:none;padding:9px 7px;font-size:13.5px;cursor:pointer;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
 .ptabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:12px}
 .card{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:12px}
@@ -238,8 +238,26 @@ section{animation:pop .2s ease-out}
 .sheet{position:fixed;left:0;right:0;top:var(--hdr, 57px);bottom:0;z-index:900;background:var(--page);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px calc(16px + env(safe-area-inset-bottom, 0px));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .grab{display:none}
-.synhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.synth h1{font-size:19px;margin:0;flex:1;min-width:0}
+.synhead{display:flex;align-items:center;gap:8px;padding:2px 0 0}
+.synhead h1{font-size:18px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px 2px;touch-action:pan-x}
+.hrs::-webkit-scrollbar{display:none}
+.hrs button{flex:0 0 54px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid transparent;background:var(--page);border-radius:10px;padding:6px 2px;color:var(--ink);cursor:pointer;font-size:12px;line-height:1.15}
+.hrs button[aria-pressed=true]{border-color:var(--accent)}
+.hrs button.nt{opacity:.72}
+.hrs .hh{color:var(--ink2)}
+.hrs b{font-size:15px}
+.hrs .pp{color:var(--accent);font-weight:600;font-size:11px;white-space:nowrap}
+.hrs .ww{display:flex;align-items:center;gap:1px;white-space:nowrap}
+.hrs .gg{color:var(--ink2);font-size:10.5px;white-space:nowrap}
+.wk button{display:grid;grid-template-columns:62px 30px 1fr 58px 62px 12px;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--grid);background:none;color:var(--ink);padding:8px 2px;font-size:13.5px;text-align:left;cursor:pointer}
+.wk button:first-child{border-top:0}
+.wk button:disabled{cursor:default;color:var(--ink);opacity:.8}
+.wk button[aria-pressed=true]{background:var(--page);border-radius:8px;font-weight:600}
+.wk .tt{white-space:nowrap}.wk .tt span{color:var(--ink2);font-weight:400}
+.wk .pp{color:var(--accent);text-align:right;white-space:nowrap}
+.wk .ww{color:var(--ink2);text-align:right;white-space:nowrap;font-weight:400}
+.wk i{width:10px;height:10px;border-radius:50%}
 .synhead .btn{flex:0 0 auto;width:44px;height:40px;font-size:19px;padding:0;color:#f6b400;background:var(--page)}
 .synhead .btn[aria-pressed=true]{background:var(--page);border-color:#f6b400;color:#f6b400}
 .synth .chips{margin-bottom:10px;gap:5px}
@@ -261,7 +279,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 @media (max-width:899px){
   .sheet{transition:top .22s ease-out}
   #sheet.mid{top:54dvh;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.3)}
-  #sheet.mid .synth{touch-action:none;cursor:grab}
+  #sheet.mid .synhead{touch-action:none;cursor:grab}
   #sheet .grab{display:block;position:sticky;top:0;z-index:3;width:100%;height:24px;margin:0;padding:0;border:0;background:var(--page);cursor:grab;touch-action:none}
   #sheet .grab i{display:block;width:44px;height:5px;border-radius:3px;background:var(--axis);margin:9px auto 0}
   #sheet .sheethead{top:24px}
@@ -341,23 +359,43 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 
   <div id="sheet" class="sheet hide" role="dialog" aria-label="Prévisions du point">
     <button class="grab" id="sheetGrab" aria-label="Agrandir ou réduire le panneau"><i></i></button>
-    <div class="card synth" id="synth">
-      <div class="synhead"><h1 id="synName">—</h1><button class="btn" id="fav" aria-pressed="false" aria-label="Ajouter aux favoris ou retirer">☆</button></div>
+    <div class="synhead" id="synth"><h1 id="synName">—</h1><button class="btn" id="fav" aria-pressed="false" aria-label="Ajouter aux favoris ou retirer">☆</button><button class="x" id="sheetClose" aria-label="Fermer et revenir à la carte">×</button></div>
+    <div class="sheethead">
+      <div class="ptabs" role="tablist">
+        <button data-pane="jour" role="tab" aria-selected="true">Prévisions</button>
+        <button data-pane="prev" role="tab" aria-selected="false">Météogramme</button>
+        <button data-pane="sport" role="tab" aria-selected="false">Créneaux</button>
+        <button data-pane="neige" role="tab" aria-selected="false">Neige</button>
+        <button data-pane="mod" role="tab" aria-selected="false">Avancé</button>
+      </div>
+    </div>
+  <section id="tab-jour" class="hide">
+    <div class="card">
+      <h2 id="hrTitle">Aujourd'hui</h2>
+      <p id="synTxt" class="muted" style="margin:0 0 8px">Chargement des prévisions…</p>
+      <div class="hrs" id="hrs"></div>
+      <p id="rainIn" class="muted" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>7 jours</h2>
+      <div class="wk" id="wk"></div>
+    </div>
+  </section>
+  <section id="tab-sport" class="hide">
+    <div class="card synth">
       <div class="chips" id="ptSport" role="group" aria-label="Sport"></div>
       <div class="sscore" id="synScore"></div>
-      <p id="synTxt">Chargement des prévisions…</p>
-      <p id="rainIn" class="muted" style="margin:4px 0 0"></p>
       <p id="volLine" class="volonly" role="status"></p>
       <div class="tiles" id="now"></div>
     </div>
-    <div class="sheethead">
-      <div class="ptabs" role="tablist">
-        <button data-pane="prev" role="tab" aria-selected="true">Prévisions</button>
-        <button data-pane="neige" role="tab" aria-selected="false">Neige &amp; BERA</button>
-        <button data-pane="mod" role="tab" aria-selected="false">Avancé</button>
-      </div>
-      <button class="x" id="sheetClose" aria-label="Fermer et revenir à la carte">×</button>
+    <div class="card" id="winCard">
+      <h2 id="winTitle">Meilleurs créneaux</h2>
+      <div class="tw"><table id="win"></table></div>
+      <div class="tw" style="margin-top:10px"><table id="sunT"></table></div>
+      <p class="muted" id="sunDirect" style="margin:8px 0 0"></p>
+      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Plafond nuageux : chaque sport perd des points quand la base des nuages est à moins de 600 m au-dessus du point (1 000 m en vol), davantage encore dans les nuages. Parapente : score pensé pour le vol thermique, il baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis il est modulé par le potentiel thermique (formule publiée par Soaringmeteo : vitesse des thermiques, épaisseur volable, vent moyen de la couche ; la vitesse vient du flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne » ; le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, qui monte jusqu'à devenir plus froide que l'air ambiant, borné par la base des cumulus (125 m par degré d'écart entre température et point de rosée) et par les nuages. En mode parapente, le météogramme colore le vent selon sa force, teinte en jaune l'air instable et trace ce plafond ; le sondage montre le profil à l'heure choisie. Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
     </div>
+  </section>
   <section id="tab-prev" class="hide">
     <div class="card">
       <h2>Météogramme</h2>
@@ -390,13 +428,6 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <p class="muted" id="sndNote" style="margin:6px 0 0"></p></div>
       <details class="fold"><summary>Tout le détail de l'heure choisie</summary><div class="detail" id="detail"></div></details>
       <details class="fold hide" id="camNear"><summary id="camNearS">Webcam la plus proche</summary><div id="camNearB"></div></details>
-    </div>
-    <div class="card">
-      <h2 id="winTitle">Meilleurs créneaux</h2>
-      <div class="tw"><table id="win"></table></div>
-      <div class="tw" style="margin-top:10px"><table id="sunT"></table></div>
-      <p class="muted" id="sunDirect" style="margin:8px 0 0"></p>
-      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Plafond nuageux : chaque sport perd des points quand la base des nuages est à moins de 600 m au-dessus du point (1 000 m en vol), davantage encore dans les nuages. Parapente : score pensé pour le vol thermique, il baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis il est modulé par le potentiel thermique (formule publiée par Soaringmeteo : vitesse des thermiques, épaisseur volable, vent moyen de la couche ; la vitesse vient du flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne » ; le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, qui monte jusqu'à devenir plus froide que l'air ambiant, borné par la base des cumulus (125 m par degré d'écart entre température et point de rosée) et par les nuages. En mode parapente, le météogramme colore le vent selon sa force, teinte en jaune l'air instable et trace ce plafond ; le sondage montre le profil à l'heure choisie. Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
     </div>
   </section>
 
@@ -559,7 +590,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v27</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v28</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1125,7 +1156,7 @@ function renderDetail(){
     `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
     `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>` + (S.sport === 'vol' ? volDetail(P, i) : '');
   { const al = S.sport === 'vol' ? volAlerts(P, i) : []; $('#volLine').textContent = al.length ? 'À surveiller : ' + al.join(' · ') + '.' : ''; }
-  renderNow(); renderSynth(); if(S.pane === 'mod' && XS.data) drawXs();
+  renderNow(); renderSynth(); renderJour(); if(S.pane === 'mod' && XS.data) drawXs();
 }
 function bestWindow(P, k, d){
   let best = null, cur = null;
@@ -1462,9 +1493,9 @@ function initMap(){
   /* double appui = prévisions du point : le zoom au double appui est désactivé */
   map = L.map('map', {zoomSnap: .5, doubleClickZoom: false});
   v && v.c ? map.setView(v.c, v.z) : map.fitBounds(REGIONS['Alpes du Nord']);
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 17, attribution: '© OpenStreetMap'});
-  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
-  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: '© OpenStreetMap'});
+  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
+  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
   BASES = {'Plan': osm, 'Topographique': topo, 'Satellite': sat};
   if(!store.get('mm_basev', 0)){ store.set('mm_base', 'Plan'); store.set('mm_basev', 2); }
   setBase(store.get('mm_base', 'Plan'));
@@ -1513,11 +1544,13 @@ function setTimes(times, off){
   if(first){ const nowS = new Date(Date.now() + (off || 0)*1000).toISOString().slice(0,13); mapT = Math.max(0, times.findIndex(t => t.slice(0,13) === nowS)); }
   renderTime();
 }
+const dayTxt = {};
 function renderTime(){
   if(!mapTimes) return;
   const d = Math.floor(mapT / 24), nd = Math.ceil(mapTimes.length / 24);
   $('#mapHour').max = Math.min(23, mapTimes.length - 1 - d * 24); $('#mapHour').value = mapT % 24;
-  $('#mapTime').textContent = new Date(mapTimes[mapT].slice(0,10) + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'}) + ' · ' + (mapT % 24) + ' h';
+  const dk = mapTimes[mapT].slice(0, 10); if(!dayTxt[dk]) dayTxt[dk] = new Date(dk + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'});
+  $('#mapTime').textContent = dayTxt[dk] + ' · ' + (mapT % 24) + ' h';
   $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
   const ch = $('#days').children; if(ch.length !== nd) renderDays(); else for(let k = 0; k < nd; k++) ch[k].setAttribute('aria-pressed', k === d);
 }
@@ -1542,7 +1575,7 @@ function play(on){
     playT = setInterval(() => mapT >= mapTimes.length - 1 ? play(false) : setMapT(mapT + 1), 700); }
   const b = $('#playBtn'); b.innerHTML = playT ? PAUSE_I : PLAY_I; b.setAttribute('aria-pressed', !!playT); b.title = playT ? 'Arrêter le défilement' : 'Faire défiler les heures';
 }
-let tRaf = 0, mapOff = 3600;
+let tRaf = 0, dRaf = 0, mapOff = 3600;
 /* même heure sur la carte et dans le panneau du point */
 function syncSel(){
   if(!S.P || !mapTimes) return false;
@@ -1552,7 +1585,7 @@ function syncSel(){
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
   if((ZN.on || plafOn()) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
-  if(syncSel() && sheetOpen()) renderDetail();
+  if(syncSel() && sheetOpen() && !dRaf) dRaf = requestAnimationFrame(() => { dRaf = 0; if(S.P && sheetOpen()) renderDetail(); });
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); sfTick(); drawSea(); if(LAY.aim) aimShow(); });
   if(LAY.shade || LAY.sunny){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
   if(LAY.sites){ clearTimeout(siteT); siteT = setTimeout(loadSites, 500); }
@@ -1781,7 +1814,7 @@ function renderLegend(){
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join(''));
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
   if(LAY.shade) out.push('<b>Ombres du relief</b>' + sw('rgba(20,30,70,.55)', 'à l\'ombre à l\'heure choisie, par ciel dégagé'));
-  if(LAY.radar || LAY.sat || LAY.flash) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.radar && sk !== 'nowc' ? '<br>radar, mm/h : ' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') : '') + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
+  if((LAY.radar && sk !== 'nowc') || LAY.sat || LAY.flash) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.radar && sk !== 'nowc' ? '<br>radar, mm/h : ' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') : '') + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
   if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
   const el = $('#legend'), min = store.get('mm_legend', true) === false; el.classList.toggle('min', min && out.length > 0);
   el.title = 'Toucher pour ' + (min ? 'déplier' : 'replier') + ' la légende'; el.setAttribute('aria-expanded', !min);
@@ -2116,20 +2149,26 @@ async function zoneFld(seq){
     }catch(e){ ZN.err = e.message; return false; }finally{ busyOff('Champs AROME'); }
     if(seq !== ZN.seq || !ZN.on) return true; ZN.fr = c;
   }
-  SF.kd = 'zone'; sfDraw(); drawWx(); zoneBar(dayLabel(date) + ' · ' + OM_NAME[c.model] + ' · touchez la carte'); return true;
+  SF.kd = 'zone'; sfDraw(); drawWx(); renderLegend(); zoneBar(dayLabel(date) + ' · ' + OM_NAME[c.model] + ' · touchez la carte'); return true;
 }
 function drawWx(rebuild){
   if(!map || !G.wx) return;
   if(sfHides()){ if(rebuild !== false || !wxM.length){ G.wx.clearLayers(); wxM = wxPoints().map(q => { const h = gridCache.get(q.lat + ',' + q.lon); return h ? {m: L.marker([q.lat, q.lon], {title: q.name}), h} : null; }).filter(Boolean); renderDays(); }
     return; }
   if(!LAY.wx){ G.wx.clearLayers(); wxM = []; return; }
-  if(rebuild === false && wxM.length){ wxM.forEach(o => { const el = o.m.getElement(); if(el) el.innerHTML = wxHtml(o.h, mapParam); }); return; }
-  G.wx.clearLayers(); wxM = [];
+  /* changement d'heure : seules les étiquettes dont le contenu change sont réécrites */
+  const put = (o, html) => { if(html !== o.html){ const el = o.m.getElement(); if(el) el.innerHTML = html; o.html = html; } };
+  if(rebuild === false && wxM.length){ wxM.forEach(o => put(o, wxHtml(o.h, mapParam))); return; }
+  /* déplacement de la carte : les étiquettes déjà en place sont conservées, on n'ajoute et ne retire que la différence */
+  const old = new Map(wxM.filter(o => o.par === mapParam && G.wx.hasLayer(o.m)).map(o => [o.k, o])), next = [];
+  if(!old.size) G.wx.clearLayers();
   wxPoints().forEach(p => {
-    const h = gridCache.get(p.lat + ',' + p.lon); if(!h) return;
-    const m = L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : mapParam === 'snow' ? [72, 58] : mapParam === 'alt' ? [76, 44] : mapParam === 'regel' ? [76, 40] : [64, 46], html: wxHtml(h, mapParam)}), title: p.name}).on('click', () => openPoint(p.lat, p.lon, p.name, p.elev)).addTo(G.wx);
-    wxM.push({m, h});
+    const k = p.lat + ',' + p.lon, h = gridCache.get(k); if(!h) return; let o = old.get(k); const html = wxHtml(h, mapParam);
+    if(o){ old.delete(k); o.h = h; put(o, html); }
+    else o = {k, h, html, par: mapParam, m: L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'wx', iconSize: mapParam === 'wind' ? [70, 22] : mapParam === 'snow' ? [72, 58] : mapParam === 'alt' ? [76, 44] : mapParam === 'regel' ? [76, 40] : [64, 46], html}), title: p.name}).on('click', () => openPoint(p.lat, p.lon, p.name, p.elev)).addTo(G.wx)};
+    next.push(o);
   });
+  old.forEach(o => G.wx.removeLayer(o.m)); wxM = next;
   renderDays();
 }
 
@@ -2382,7 +2421,7 @@ function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
   pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v27 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v28 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
     'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
@@ -2444,11 +2483,47 @@ function renderSynth(){
     `<span class="hr">${w ? 'meilleur créneau du jour : ' + hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`;
   $('#synTxt').textContent = synthDay(P, d);
 }
+/* premier volet : la journée choisie heure par heure (bande horizontale), puis les sept jours (liste) */
+const JR = {key: '', wk: new Map()};
+/* jours au-delà du profil détaillé (4 jours) : résumé quotidien du modèle par défaut, un appel léger gardé 2 h */
+async function loadWeek(){
+  const p = S.place, k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2), c = JR.wk.get(k); if(c && Date.now() - c.t < 72e5) return;
+  try{ const j = await getJSON(`${API}?latitude=${p.lat}&longitude=${p.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&timezone=Europe%2FParis&forecast_days=7`);
+    JR.wk.set(k, {t: Date.now(), d: j.daily}); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){}
+}
+function renderJour(){
+  const P = S.P; if(!P || S.pane !== 'jour') return; const s = P.s, i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], key = S.place.lat + ',' + S.place.lon + '|' + P.time[0] + '|' + d.d + '|' + S.sport;
+  if(key !== JR.key){
+    JR.key = key; let h = '';
+    $('#hrTitle').textContent = new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}).replace(/^./, c => c.toUpperCase());
+    for(let x = d.i0; x <= d.i1; x++){ const p = s.precipitation[x] || 0, w = s.wind_speed_10m[x], g = s.wind_gusts_10m[x];
+      h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? r1(p) + ' mm' : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
+    $('#hrs').innerHTML = h;
+    $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, gm = 0, best = -1; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13)));
+      for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(s.is_day[x] !== 0) best = Math.max(best, P.score[S.sport][x]); }
+      if(mx < -1e8) return '';
+      return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(s.weather_code[mid], 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? r1(pr) + ' mm' : ''}</span><span class="ww">raf. ${r0(gm)}</span><i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i></button>`; }).join('') +
+      (() => { const c = JR.wk.get(S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2)), D = c && c.d, last = P.days[P.days.length - 1].d; if(!D) return '';
+        return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? r1(D.precipitation_sum[n]) + ' mm' : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span><i></i></button>`).join(''); })();
+    loadWeek();
+  }
+  let cur = null; $('#hrs').querySelectorAll('button').forEach(b => { const on = +b.dataset.i === i; b.setAttribute('aria-pressed', on); if(on) cur = b; });
+  $('#wk').querySelectorAll('button[data-k]').forEach(b => b.setAttribute('aria-pressed', P.days[+b.dataset.k] === d));
+  if(cur && JR.scr !== key + '|' + i){ JR.scr = key + '|' + i; const box = $('#hrs'), x = cur.offsetLeft - box.offsetLeft; if(x < box.scrollLeft + 8 || x > box.scrollLeft + box.clientWidth - 70) box.scrollLeft = Math.max(0, x - 60); }
+}
+/* choisir une heure depuis le volet : le curseur de la carte suit */
+function pickHour(i){
+  const P = S.P; if(!P) return; S.sel = clamp(i, 0, P.n - 1);
+  if(mapTimes){ const k = mapTimes.findIndex(t => t.slice(0, 13) === P.time[S.sel].slice(0, 13)); if(k >= 0 && k !== mapT){ setMapT(k); } }
+  renderDetail();
+}
+$('#hrs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) pickHour(+b.dataset.i); });
+$('#wk').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b || !S.P) return; const P = S.P, q = P.days[+b.dataset.k], hh = +P.time[S.sel].slice(11, 13); let i = q.i0; for(let x = q.i0; x <= q.i1; x++) if(+P.time[x].slice(11, 13) <= hh) i = x; pickHour(i); });
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
 function setSport(k){
   S.sport = k; store.set('mm_sport', k); renderSynth(); if(k !== 'vol' && mapParam === 'plaf'){ mapParam = 'wx'; store.set('mm_param', mapParam); if(map) refreshLayers(); } if(ZN.on){ renderLegend(); loadZones(); }
   document.body.classList.toggle('vol', k === 'vol');
-  if(S.P){ renderGutter(); renderMeteo(); renderDetail(); renderWindows(); volExtra(); }
+  if(S.P){ JR.key = ''; renderGutter(); renderMeteo(); renderDetail(); renderWindows(); volExtra(); }
   if(map && LAY.wx && (mapParam === 'wind' || mapParam === 'alt')){ renderLegend(); drawWx(); }
 }
 function renderPlace(){
@@ -2534,13 +2609,13 @@ $('#xsFile').addEventListener('change', e => { const f = e.target.files && e.tar
   rd.onload = () => { try{ XS.track = parseGpx(String(rd.result)); }catch(err){ XS.track = null; } loadXs('gpx'); }; rd.onerror = () => { $('#xsNote').textContent = 'Lecture du fichier impossible.'; }; rd.readAsText(f); });
 
 /* ---------- panneau du point (Prévisions, Neige & BERA, Avancé) et menu de la carte ---------- */
-S.pane = 'prev';
+S.pane = 'jour';
 const sheetOpen = () => !$('#sheet').classList.contains('hide');
 function openPoint(lat, lon, name, elev, pane){
   const p = {name: name || `Point ${(+lat).toFixed(3)}° N, ${(+lon).toFixed(3)}° E`, lat: +(+lat).toFixed(4), lon: +(+lon).toFixed(4)};
   if(elev) p.elev = elev;
   const same = S.place.lat === p.lat && S.place.lon === p.lon && (S.P || sheetOpen());
-  openSheet(pane || 'prev', sheetOpen() ? null : pane ? 'full' : 'mid');
+  openSheet(pane || 'jour', sheetOpen() ? null : pane ? 'full' : 'mid');
   if(!same) setPlace(p); else markPoint();
 }
 /* sur téléphone, le panneau s'ouvre à mi-hauteur (la carte reste visible) ; on le tire vers le haut pour tout voir, vers le bas pour le fermer */
@@ -2574,7 +2649,8 @@ let grabY = null;
 async function setPane(t){
   S.pane = t;
   document.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === t));
-  ['prev', 'neige', 'mod'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
+  ['jour', 'prev', 'sport', 'neige', 'mod'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
+  if(t === 'jour' && S.P){ JR.key = ''; renderJour(); }
   if(t === 'mod'){ if(XS.data && S.P) drawXs(); try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
   if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
@@ -2837,7 +2913,7 @@ $('#favList').addEventListener('click', e => { const b = e.target.closest('butto
     row.appendChild(inp); row.appendChild(ok); inp.focus(); inp.select(); return; }
   if(b.dataset.ok != null){ e.stopPropagation(); favRename(+b.dataset.ok, b.parentNode.querySelector('input').value); favList(true); return; }
   const f = S.favs[+b.dataset.f];
-  favList(false); closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('prev', sheetOpen() ? null : 'mid'); setPlace(f); });
+  favList(false); closeMenu(); if(map) map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); openSheet('jour', sheetOpen() ? null : 'mid'); setPlace(f); });
 /* ma position */
 $('#btnLocate').addEventListener('click', () => {
   const btn = $('#btnLocate');
