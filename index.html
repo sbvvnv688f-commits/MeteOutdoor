@@ -3496,7 +3496,10 @@ function synthDay(P, d){
   const out = [];
   out.push(k1 && k2 && k1 !== k2 ? SKY[k1] + ' le matin, ' + SKY[k2] + ' l\'après-midi' : SKY[k1 || k2] + (k1 && k2 ? ' toute la journée' : ''));
   const wet = dayI.filter(i => (s.precipitation[i] || 0) >= .1);
-  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0), amt = cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm';
+  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0);
+    /* le cumul est celui des heures de jour : on le précise dès que la nuit en ajoute 1 mm, sinon il contredit le total du jour de la liste « 7 jours » */
+    let night = 0; for(let i = d.i0; i <= d.i1; i++) if(s.is_day[i] === 0) night += s.precipitation[i] || 0;
+    const amt = (cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm') + (night >= 1 ? ' de jour' : '');
     /* pluie ou neige du matin au soir : le cumul suit la première mention, au lieu de « neige toute la journée, neige dès le matin (7 cm) » */
     if(k1 && k1 === k2 && ['rain1', 'rain', 'snow', 'storm'].includes(k1) && hr(wet[0]) <= hr(a)) out[0] += ' (' + amt + ')';
     else out.push((cm > mm * .5 ? 'neige' : 'précipitations') + (hr(wet[0]) > hr(a) ? ' à partir de ' + hr(wet[0]) + ' h' : ' dès le matin') + ' (' + amt + ')'); }
@@ -3533,6 +3536,8 @@ function renderJour(){
   if(key !== JR.key){
     JR.key = key; let h = '';
     $('#hrTitle').textContent = new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}).replace(/^./, c => c.toUpperCase());
+    /* « pluie dans les 3 h » parle de maintenant : sous les heures d'un autre jour, la ligne se lirait comme une contradiction */
+    $('#rainIn').classList.toggle('hide', !(P.now >= d.i0 && P.now <= d.i1));
     for(let x = d.i0; x <= d.i1; x++){ const p = s.precipitation[x] || 0, w = s.wind_speed_10m[x], g = s.wind_gusts_10m[x];
       h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? r1(p) + ' mm' : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
     $('#hrs').innerHTML = h;
