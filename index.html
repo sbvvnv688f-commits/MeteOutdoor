@@ -898,7 +898,7 @@ function buildProfile(j){
   P.days = []; const idx = {};
   for(let i = 0; i < n; i++){ const d = P.time[i].slice(0,10); if(!(d in idx)){ idx[d] = P.days.length; P.days.push({d, i0: i, i1: i}); } P.days[idx[d]].i1 = i; }
   const nowS = new Date(Date.now() + P.off*1000).toISOString().slice(0,13);
-  P.now = Math.max(0, P.time.findIndex(t => t.slice(0,13) === nowS));
+  P.now = Math.max(0, Math.min(n - 1, P.time.findIndex(t => t.slice(0,13) === nowS)));
   return P;
 }
 /* isotherme 0 °C : croisement le plus haut ; -Infinity = sous le point, Infinity = au-dessus du profil */
@@ -1874,12 +1874,15 @@ function play(on){
   const b = $('#playBtn'); b.innerHTML = playT ? PAUSE_I : PLAY_I; b.setAttribute('aria-pressed', !!playT); b.title = playT ? 'Arrêter le défilement' : 'Faire défiler les heures';
 }
 let tRaf = 0, dRaf = 0, mapOff = 3600;
-/* même heure sur la carte et dans le panneau du point */
+/* même heure sur la carte et dans le panneau du point. L'axe des heures d'un profil peut être plus long que ses données (profil lu par étapes : AROME seul
+   au début, 4 jours annoncés) : une heure au-delà de P.n n'est pas reprise. selLate : l'heure de la carte attend une étape plus complète (voir refresh). */
+let selLate = false;
 function syncSel(){
   if(!S.P || !mapTimes) return false;
   const k = S.P.time.findIndex(t => t.slice(0,13) === mapTimes[mapT].slice(0,13));
-  if(k < 0 || k === S.sel) return false; S.sel = k; return true;
+  if(k < 0 || k >= S.P.n || k === S.sel) return false; S.sel = k; return true;
 }
+const selSame = () => !!(S.P && mapTimes && S.P.time[S.sel] && S.P.time[S.sel].slice(0, 13) === mapTimes[mapT].slice(0, 13));
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
   if((ZN.on) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
@@ -3513,7 +3516,7 @@ function renderJour(){
 }
 /* choisir une heure depuis le volet : le curseur de la carte suit */
 function pickHour(i){
-  const P = S.P; if(!P) return; S.sel = clamp(i, 0, P.n - 1);
+  const P = S.P; if(!P) return; S.sel = clamp(i, 0, P.n - 1); selLate = false;
   if(mapTimes){ const k = mapTimes.findIndex(t => t.slice(0, 13) === P.time[S.sel].slice(0, 13)); if(k >= 0 && k !== mapT){ setMapT(k); } }
   renderDetail();
 }
@@ -3544,14 +3547,18 @@ async function refresh(){
     rainNote(); camNear(); loadWeek(); vigLine();
     refreshBera().catch(e => { S.bera = null; S.beraMsg = 'Bulletin illisible (' + e.message + ').'; try{ renderBera(); }catch(e2){} });
     const P = await loadProfile(); if(seq !== refSeq) return;
-    S.P = P; S.sel = S.P.now; syncSel();
+    S.P = P; S.sel = S.P.now; syncSel(); selLate = !!P.more && !selSame();
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote();
     if(S.bera) renderBera();   /* le bulletin, lu en parallèle, est souvent arrivé avant : il lui manquait l'altitude du point */
     /* profil lu par étapes : chaque version plus complète remplace la précédente, sans changer l'heure choisie ; une étape en échec fait retirer les mentions d'attente */
     const follow = P0 => { if(P0.more) P0.more.then(P2 => { if(S.P !== P0) return;
       if(!P2){ if(P0.stop){ JR.key = ''; renderMeteo(); renderDetail(); renderWindows(); renderSnow(); srcNote(); } return; }
       S.P = P2; S.sel = Math.min(S.sel, P2.n - 1); JR.key = '';
-      renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote(); follow(P2); }); };
+      /* l'heure choisie sur la carte n'était pas encore couverte : le volet la rejoint, sauf si une autre heure a été choisie entre-temps */
+      const late = selLate && syncSel(); if(late || !P2.more) selLate = false;
+      renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote();
+      if(late) $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
+      follow(P2); }); };
     follow(S.P);
     $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
@@ -3618,7 +3625,7 @@ function drawXs(){
   ctx.fillStyle = ink2; ctx.textBaseline = 'alphabetic'; const ends = D.mode === 'we' ? ['Ouest', 'Est'] : D.mode === 'sn' ? ['Sud', 'Nord'] : ['Départ', 'Arrivée'];
   ctx.textAlign = 'left'; ctx.fillText(ends[0], L0, H - 6); ctx.textAlign = 'right'; ctx.fillText(ends[1] + ' · ' + r1(tot) + ' km', W - R0, H - 6);
   if(D.mode !== 'gpx'){ const x = X(tot / 2); ctx.strokeStyle = ink; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x, T0); ctx.lineTo(x, T0 + ih); ctx.stroke(); ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.fillText(D.name.slice(0, 28), x, H - 6); }
-  const hh = +S.P.time[S.sel].slice(11, 13), missing = D.Ps.every(P => !P || P.time.findIndex(t => t.slice(0, 13) === iso) < 0);
+  const hh = +S.P.time[S.sel].slice(11, 13), missing = D.Ps.every(P => { const i = P ? P.time.findIndex(t => t.slice(0, 13) === iso) : -1; return i < 0 || i >= P.n; });
   $('#xsNote').textContent = (D.mode === 'gpx' ? 'Trace de ' + r1(tot) + ' km' : 'Coupe de ' + r1(tot) + ' km centrée sur le point') + ', le ' + dayLabel(iso.slice(0, 10)) + ' à ' + hh + ' h' + (D.mode === 'gpx' ? ' (toute la trace est montrée à la même heure)' : '') +
     '. Nuages en gris, isotherme 0 °C en bleu, vent en km/h : cinq profils du modèle répartis le long de l\'axe. ' + (missing ? 'Aucune donnée du modèle à cette échéance.' : 'Relief à maille d\'environ 50 m, exagéré en hauteur.');
 }
@@ -3987,7 +3994,7 @@ $('#q').addEventListener('input', e => {
 });
 function selectAt(e){
   if(!S.P) return; const r = $('#cv').getBoundingClientRect();
-  S.sel = clamp(Math.floor((e.clientX - r.left) / PXH), 0, S.P.n - 1); renderDetail();
+  S.sel = clamp(Math.floor((e.clientX - r.left) / PXH), 0, S.P.n - 1); selLate = false; renderDetail();
 }
 $('#cv').addEventListener('pointermove', e => { if(e.pointerType === 'mouse') selectAt(e); });
 $('#cv').addEventListener('click', e => { selectAt(e); if(!S.P || !mapTimes) return;
