@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>OÙKIFÉBO</title>
 <meta name="theme-color" content="#191919">
-<script>try{var t=JSON.parse(localStorage.getItem("mm_theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("mm_theme"));if(t!=="auto")document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+<link rel="preconnect" href="https://openmeteo.s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="OÙKIFÉBO">
@@ -550,7 +553,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <p id="altRow" class="hide" style="margin:8px 0 0;font-size:13.5px">Altitude du vent : <select id="altLv" aria-label="Altitude du vent" style="margin-left:4px;padding:4px 6px;border:1px solid var(--axis);border-radius:6px;background:var(--page);font-size:16px"><option value="850">vers 1 500 m</option><option value="800">vers 2 000 m</option><option value="700">vers 3 000 m</option></select></p></div>
     <div class="card mc"><h2>Couches</h2>
         <div class="opts tl" id="optLay">
-          <label title="Mer de nuages"><input type="checkbox" name="lay" value="sea"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M8 11l4-7 4 7"/></svg><span>Mer de nuages</span></label>
+          <label title="Couverture nuageuse, croisée avec le relief"><input type="checkbox" name="lay" value="sea"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M8 11l4-7 4 7"/></svg><span>Nuages</span></label>
           <label title="BERA : risque d'avalanche par massif"><input type="checkbox" name="lay" value="bera"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 19h18zM12 10v4M12 16.4v.2"/></svg><span>BERA</span></label>
           <label title="Pentes de 30° et plus"><input type="checkbox" name="lay" value="slope"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L3 6zM9.5 20a6.5 6.5 0 0 0-2-4.7"/></svg><span>Pentes 30°</span></label>
           <label title="Ombres du relief à l'heure choisie"><input type="checkbox" name="lay" value="shade"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Ombres</span></label>
@@ -584,17 +587,17 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     </div>
     <div class="card"><h2>État des sources</h2>
       <div class="srcst" id="srcState"></div>
-      <div class="bkey"><button class="btn" id="diagBtn">Diagnostic mer de nuages</button><button class="btn hide" id="diagCopy">Copier</button></div>
+      <div class="bkey"><button class="btn" id="diagBtn">Diagnostic couverture nuageuse</button><button class="btn hide" id="diagCopy">Copier</button></div>
       <textarea id="diag" class="hide" readonly style="width:100%;height:180px;margin-top:8px;font:11px/1.3 ui-monospace,monospace;background:var(--page);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:6px"></textarea>
     </div>
     <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couches « Pentes » et « Ombres du relief » : calculées à partir d'un relief à maille d'environ 10 à 50 m, elles lissent les petites barres et couloirs et ne remplacent ni la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-      <p class="muted"><b>Mer de nuages</b> : voile blanc sur le relief situé sous le sommet de la couche (dense dans la couche, léger dessous). Étendue théorique, calculée avec AROME puis ARPEGE (4 jours maximum) et un modèle numérique de terrain ; une mer de nuages est retenue quand une couche basse a son sommet sous les reliefs situés à moins de 15 km, avec un ciel dégagé au-dessus (peu de nuages moyens et élevés) ; le brouillard prévu au sol compte aussi. Seuls les points de grille situés sous 1 000 m ou sous une couche servent à en juger. Altitudes à ± 200 m.</p>
+      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile blanc : le terrain est dans le nuage. Voile gris : le terrain est sous les nuages (plus il est sombre, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal du jour (1 à 5) publié par Météo-France ; touchez un massif pour le détail. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v29</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v30</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -720,13 +723,22 @@ function quotaAdd(url){
   q.n += Math.round(g('latitude').split(',').length * Math.max(1, nv / 10) * (g('models').split(',').length || 1) * (/ensemble/.test(url) ? 2 : 1)); store.set('mm_quota', q);
 }
 const quotaLow = () => quota().n >= 8500;
+/* les réponses d'Open-Meteo sont gardées 20 minutes sur l'appareil : réouverture immédiate d'un lieu ou de l'appli, et quota ménagé (sauf la pluie au quart d'heure, qui doit rester fraîche) */
+const JCN = 'oukifebo-json-1';
+/* le cache ne doit jamais retarder un appel : au-delà de 400 ms sans réponse, on s'en passe pour la session */
+let jcOff = false;
+const jcRace = p => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), 400))]).then(v => { if(v === undefined) jcOff = true; return v || null; }, () => null);
+async function jcOpen(url){ if(jcOff || !window.caches || !/open-meteo\.com/.test(url) || /minutely_15/.test(url)) return null; return jcRace(caches.open(JCN)); }
 async function getJSON(url){
+  const jc = await jcOpen(url);
+  if(jc){ try{ const m = await Promise.race([jc.match(url).then(x => x || null), new Promise(r => setTimeout(() => r(null), 400))]); if(m && Date.now() - +m.headers.get('x-t') < 12e5) return await m.json(); }catch(e){} }
   quotaAdd(url);
   let r;
   try{ r = await tfetch(url); }
   catch(e){ throw new Error(srcName(url) + ' : source injoignable (connexion absente, ou appel refusé par le navigateur).'); }
   const j = await r.json().catch(() => ({}));
   if(!r.ok || j.error){ let m = j.reason || ('Erreur API ' + r.status); if(/request limit/i.test(m)) m = 'quota gratuit d\'Open-Meteo atteint (' + (/Hourly/i.test(m) ? 'pour l\'heure en cours' : /Daily/i.test(m) ? 'pour la journée' : 'pour la minute en cours') + ') : réessayez plus tard'; srcMark(srcName(url), m); throw new Error(m); }
+  if(jc){ try{ jc.put(url, new Response(JSON.stringify(j), {headers: {'content-type': 'application/json', 'x-t': String(Date.now())}})); }catch(e){} }
   return j;
 }
 function niceStep(range, n){
@@ -1507,11 +1519,11 @@ function renderCompare(){
 /* ---------- carte : socle, échéance, couches ---------- */
 let mapParam = store.get('mm_param', 'wx'), altLv = store.get('mm_altlv', 800);
 const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa', 'wind_direction_800hPa', 'wind_speed_700hPa', 'wind_direction_700hPa', 'boundary_layer_height'];
-let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null, seaPts = [];
+let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null;
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, shade: false, radar: false, sat: false, flash: false}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const ZN = {on: false, g: null, Ps: null, seq: 0, fr: null};
-const G = {}, gridCache = new Map(), seaCache = new Map(), SEA_LV = [1000,950,925,900,850,800,750,700,650,600];
+const G = {}, gridCache = new Map();
 const info = {};
 /* décollage dans l'axe : vent prévu au lieu affiché le plus proche (moins de 20 km), comparé aux orientations favorables du site */
 const DIR16 = {N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSO: 202.5, SO: 225, OSO: 247.5, O: 270, ONO: 292.5, NO: 315, NNO: 337.5};
@@ -1548,7 +1560,7 @@ function initMap(){
   map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 600); });
   /* un appui : altitude de la mer de nuages si elle est affichée ; attendre de savoir si un second appui suit */
   map.on('click', e => { clearTimeout(clickT); if((e.originalEvent && e.originalEvent._bera) || Date.now() - gT < 900) return;
-    clickT = setTimeout(() => { if(LAY.sea && seaPts.length) pickPopup(e.latlng.lat, e.latlng.lng); else if(sfKind() && (SF.up || ZN.fr || RAD.fms)) sfPopup(e.latlng.lat, e.latlng.lng); else if(LAY.radar) rainPopup(e.latlng.lat, e.latlng.lng); }, 320); });
+    clickT = setTimeout(() => { if(LAY.sea && CLD.cur) pickPopup(e.latlng.lat, e.latlng.lng); else if(sfKind() && (SF.up || ZN.fr || RAD.fms)) sfPopup(e.latlng.lat, e.latlng.lng); else if(LAY.radar) rainPopup(e.latlng.lat, e.latlng.lng); }, 320); });
   map.on('dblclick', e => gOpen(e.latlng));
   /* appui long (ou clic droit) : même effet que le double appui */
   map.on('contextmenu', e => gOpen(e.latlng));
@@ -1577,7 +1589,7 @@ function pick(lat, lon, name, elev){
 }
 function pickPopup(lat, lon){
   const el = document.createElement('div');
-  if(LAY.sea && seaPts.length){ const v = seaAt(lat, lon); el.innerHTML = (v[2] >= .5 ? `<b>Mer de nuages</b><br>Sommet vers ${r0(v[0]/50)*50} m, base vers ${r0(v[1]/50)*50} m` : 'Pas de mer de nuages prévue ici à cette échéance') + '<br>'; }
+  if(LAY.sea && CLD.cur) el.innerHTML = clText(lat, lon) + '<br>';
   el.appendChild(pick(lat, lon)); L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
 }
 function lattice(minPx, div, margin, cap){
@@ -1635,7 +1647,7 @@ function syncSel(){
 }
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
-  if((ZN.on || plafOn()) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
+  if((ZN.on) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
   if(syncSel() && sheetOpen() && !dRaf) dRaf = requestAnimationFrame(() => { dRaf = 0; if(S.P && sheetOpen()) renderDetail(); });
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); sfTick(); drawSea(); if(LAY.aim) aimShow(); });
   if(LAY.shade || LAY.sunny){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
@@ -1798,7 +1810,7 @@ async function loadLive(){
     const j = await getJSON('https://api.rainviewer.com/public/weather-maps.json'), fr = j.radar && j.radar.past;
     if(!fr || !fr.length) throw new Error('aucune image disponible');
     const first = !LIVE.radar, fms = RAD.fms; RAD.host = j.host; RAD.fr = fr; RAD.k = fr.length - 1; radarAt = Date.now();
-    if(!LIVE.radar) LIVE.radar = radarLayer(); else { LIVE.radar._path = fr[RAD.k].path; LIVE.radar.redraw(); }
+    if(!LIVE.radar) LIVE.radar = radarLayer(); else radarSet(fr[RAD.k].path);
     if(LAY.radar && !map.hasLayer(LIVE.radar)) LIVE.radar.addTo(map);
     await radarFut(); bar(true); if(first) radarSync(); else radarShow(fms && RAD.fut.includes(fms) ? fr.length + RAD.fut.indexOf(fms) : fr.length - 1);
   }catch(e){ setInfo('radar', 'Radar de pluie : ' + e.message); }
@@ -1815,20 +1827,48 @@ function rvRecolor(d){
     if(p !== lk){ lk = p; lv = RVM.get((p & 255) << 16 | (p >> 8 & 255) << 8 | (p >> 16 & 255)); if(lv === undefined) lv = a < 250 ? RAINP[0][1] : p; }
     u[i] = lv; }
 }
+/* chaque tuile recolorée est gardée en mémoire : changer d'image ne recharge rien, et toutes les images de la vue sont préchargées */
+const RVT = new Map();
+function rvTile(path, co){
+  const url = RAD.host + path + '/256/' + co.z + '/' + co.x + '/' + co.y + '/2/1_1.png'; let p = RVT.get(url); if(p) return p;
+  p = new Promise(res => { const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d', {willReadFrequently: true}); c.drawImage(img, 0, 0, 256, 256);
+      try{ const im = c.getImageData(0, 0, 256, 256); rvRecolor(im.data); c.putImageData(im, 0, 0); }catch(e){} p.cv = cv; res(cv); };
+    img.onerror = () => { RVT.delete(url); res(null); }; img.src = url; });
+  RVT.set(url, p); if(RVT.size > 900) RVT.delete(RVT.keys().next().value); return p;
+}
+function rvPaint(cv, path){
+  cv._want = path; const p = rvTile(path, cv._co), put = src => { if(cv._want !== path) return; const c = cv.getContext('2d'); c.clearRect(0, 0, 256, 256); if(src) c.drawImage(src, 0, 0); };
+  if(p.cv){ put(p.cv); return Promise.resolve(); } return p.then(put);
+}
 let RadarTiles = null;
 function radarLayer(){
   if(!RadarTiles) RadarTiles = L.GridLayer.extend({createTile(co, done){
-    const cv = document.createElement('canvas'), sz = this.getTileSize(), img = new Image(); cv.width = sz.x; cv.height = sz.y; img.crossOrigin = 'anonymous';
-    img.onload = () => { const c = cv.getContext('2d', {willReadFrequently: true}); c.drawImage(img, 0, 0, sz.x, sz.y); try{ const im = c.getImageData(0, 0, sz.x, sz.y); rvRecolor(im.data); c.putImageData(im, 0, 0); }catch(e){} done(null, cv); };
-    img.onerror = () => done(null, cv); img.src = RAD.host + this._path + '/256/' + co.z + '/' + co.x + '/' + co.y + '/2/1_1.png'; return cv; }});
-  const l = new RadarTiles({opacity: 1, zIndex: 350, maxNativeZoom: 7, attribution: 'Radar : RainViewer'}); l._path = RAD.fr[RAD.k].path; return l;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; cv._co = co; rvPaint(cv, this._path).then(() => done(null, cv)); return cv; }});
+  const l = new RadarTiles({opacity: 1, zIndex: 350, maxNativeZoom: 7, attribution: 'Radar : RainViewer'}); l._path = RAD.fr[RAD.k].path; l.on('load', radarPre); return l;
+}
+const radarSet = path => { const l = LIVE.radar; l._path = path; for(const k in l._tiles){ const t = l._tiles[k]; if(t.el && t.el._co) rvPaint(t.el, path); } };
+/* préchargement : toutes les images observées pour les tuiles affichées (les plus proches de l'image courante d'abord), puis la pluie prévue */
+let radarPreSeq = 0;
+async function radarPre(){
+  const l = LIVE.radar; if(!l || !LAY.radar || !RAD.fr.length) return; const seq = ++radarPreSeq, cos = Object.values(l._tiles).map(t => t.coords), n = RAD.fr.length, k0 = Math.min(RAD.k, n - 1);
+  const jobs = []; RAD.fr.map((f, i) => [Math.abs(i - k0), f]).sort((a, b) => a[0] - b[0]).forEach(a => cos.forEach(co => { const u = RAD.host + a[1].path + '/256/' + co.z + '/' + co.x + '/' + co.y + '/2/1_1.png'; if(!RVT.has(u)) jobs.push([a[1].path, co]); }));
+  const fut = RAD.fut.filter(ms => { const e = SF.rdy.get('nowc|' + ms); return !(e && sfIn(e.box)); });
+  if(!jobs.length && !fut.length) return;
+  busyOn('Radar (préchargement)');
+  try{
+    const run = async () => { while(jobs.length && seq === radarPreSeq && LAY.radar){ const j = jobs.shift(); await rvTile(j[0], j[1]); } };
+    await Promise.all([run(), run(), run(), run(), run(), run()]);
+    const runF = async () => { while(fut.length && seq === radarPreSeq && LAY.radar){ try{ await sfFetch('nowc', fut.shift()); }catch(e){ return; } } };
+    await Promise.all([runF(), runF()]);
+  }finally{ busyOff('Radar (préchargement)'); }
 }
 const RAD = {host: '', fr: [], k: 0, fut: [], fms: 0, play: 0};
 /* curseur du radar : les images observées (2 h), puis la pluie prévue par AROME au quart d'heure (jusqu'à 6 h) */
 function radarShow(k){
   const n = RAD.fr.length; if(!n) return; k = clamp(k, 0, n - 1 + RAD.fut.length); RAD.k = k; $('#radarR').value = k;
   const fut = k >= n, f = fut ? null : RAD.fr[k], was = RAD.fms;
-  if(LIVE.radar){ if(!fut && LIVE.radar._path !== f.path){ LIVE.radar._path = f.path; LIVE.radar.redraw(); } LIVE.radar.setOpacity(fut ? 0 : 1); }
+  if(LIVE.radar){ if(!fut && LIVE.radar._path !== f.path) radarSet(f.path); LIVE.radar.setOpacity(fut ? 0 : 1); }
   RAD.fms = fut ? RAD.fut[k - n] : 0;
   $('#radarLbl').textContent = fut ? 'Prévu · ' + hm(RAD.fms) : 'Radar · ' + hm(f.time * 1000);
   setInfo('radar', fut ? 'Pluie prévue par le modèle AROME (pas de 15 min) : une prévision, pas le prolongement du radar.' : 'Radar de pluie observé' + (RAD.fut.length ? ' ; poussez le curseur à droite pour la pluie prévue' : '') + ' · touchez la carte pour savoir quand il pleuvra à cet endroit.');
@@ -1846,22 +1886,22 @@ async function radarFut(){
 }
 function radarPlay(on){
   clearInterval(RAD.play); RAD.play = 0; $('#radarPlay').setAttribute('aria-pressed', !!on); $('#radarPlay').textContent = on ? '❚❚' : '▶';
-  if(on) RAD.play = setInterval(() => { if(!LAY.radar) return radarPlay(false); const m = RAD.fr.length - 1 + RAD.fut.length; radarShow(RAD.k >= m ? 0 : RAD.k + 1); }, 650);
+  if(on) RAD.play = setInterval(() => { if(!LAY.radar) return radarPlay(false); const m = RAD.fr.length - 1 + RAD.fut.length; radarShow(RAD.k >= m ? 0 : RAD.k + 1); }, 450);
 }
 function renderLegend(){
   const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, out = [];
   const sk = sfKind(), sws = P => P.map((a, i) => sw(a[2], (i === P.length - 1 ? '≥ ' : '') + String(a[0]).replace('.', ','))).join(''), ALTN = {850: 'vers 1 500 m', 800: 'vers 2 000 m', 700: 'vers 3 000 m'};
   if(ZN.on) out.push('<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>' + (ZN.fr ? 'score du meilleur créneau de jour, calculé partout sur la carte' : 'score du meilleur créneau de 3 h de jour, au centre de chaque case'));
-  else if(plafOn()) out.push('<b>Plafond estimé des thermiques</b>0<i class="zgrad"></i>1 500 m au-dessus du sol<br>le plus haut de la journée, estimation grossière (deux niveaux du modèle) ; chiffre : altitude en m');
+  else if(plafOn()) out.push('<b>Plafond estimé des thermiques</b>' + PLAFP.map((a, i) => sw(a[2], (i === PLAFP.length - 1 ? '≥ ' : '') + a[0])).join('') + '<br>couleur : hauteur au-dessus du sol, en m, à l\'heure choisie ; chiffre : altitude du plafond');
   if(sk === 'nowc') out.push('<b>Pluie prévue, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') + '<br>modèle AROME au quart d\'heure : une prévision, pas le prolongement du radar');
   else if(LAY.wx && (mapParam === 'wind' || mapParam === 'alt') && SF.up) out.push('<b>Vent ' + (mapParam === 'alt' ? ALTN[altLv] : 'à 10 m') + ', km/h</b>' + [['< 20', 10], ['20 à 30', 25], ['30 à 40', 35], ['40 à 50', 45], ['≥ 50', 55]].map(a => sw(VOLC(a[1]), a[0])).join('') + (mapParam === 'alt' ? '<br>en montagne, ce niveau peut passer sous le relief' : ''));
   else if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
   else if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + ALTN[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
   if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure, mm</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige'));
   if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Neige prévue, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>cumul entre maintenant et l\'heure choisie' : '<b>Neige fraîche prévue, cm</b>cumul des 72 h avant l\'heure choisie ; dessous, isotherme 0 °C');
-  if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu');
+  if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join(''));
-  if(LAY.sea) out.push('<b>Mer de nuages</b>' + sw('rgba(255,255,255,.9)', 'voile blanc : vallées sous les nuages'));
+  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(252,252,254,.95)', 'dans le nuage') + sw('rgba(84,94,114,.7)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join(''));
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
   if(LAY.shade) out.push('<b>Ombres du relief</b>' + sw('rgba(20,30,70,.55)', 'à l\'ombre à l\'heure choisie, par ciel dégagé'));
@@ -1891,7 +1931,7 @@ function aimLoad(){
 $('#aimTxt').addEventListener('click', () => { if(aimCur) openPoint(aimCur.lat, aimCur.lon); });
 function refreshLayers(){
   if(!map) return;
-  renderLegend(); aimLoad(); if(ZN.on || plafOn()) loadZones(); else if(G.zone) G.zone.clearLayers(); sfLoad(); $('#btnRadar').classList.toggle('on', !!LAY.radar); $('#btnRadar').setAttribute('aria-pressed', !!LAY.radar); dense();
+  renderLegend(); aimLoad(); if(ZN.on) loadZones(); else if(G.zone) G.zone.clearLayers(); sfLoad(); $('#btnRadar').classList.toggle('on', !!LAY.radar); $('#btnRadar').setAttribute('aria-pressed', !!LAY.radar); dense();
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
   LAY.bera ? loadBeraMap() : (beraSeq++, G.bera.clearLayers());
   LAY.wx ? loadWx() : G.wx.clearLayers();
@@ -2059,9 +2099,9 @@ const SFV = {rain: ['precipitation', 'temperature_2m'], wind: ['wind_u_component
   zone: ['temperature_2m', 'precipitation', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'relative_humidity_2m', 'cape'], nowc: ['precipitation', 'snowfall_water_equivalent']};
 const sfVars = k => k === 'alt' ? ['wind_u_component_' + altLv + 'hPa', 'wind_v_component_' + altLv + 'hPa'] : SFV[k], sfKey = k => k === 'alt' ? 'alt' + altLv : k;
 const plafOn = () => S.sport === 'vol' && LAY.wx && mapParam === 'plaf';
-function sfKind(){ return LAY.radar && RAD.fms ? 'nowc' : ZN.on ? 'zone' : LAY.wx && ['rain', 'wind', 'snow', 'alt'].includes(mapParam) ? mapParam : ''; }
+function sfKind(){ return LAY.radar && RAD.fms ? 'nowc' : ZN.on ? 'zone' : plafOn() ? 'plaf' : LAY.wx && ['rain', 'wind', 'snow', 'alt', 'regel'].includes(mapParam) ? mapParam : ''; }
 /* les étiquettes des villes s'effacent quand une surface chiffrée les remplace */
-const sfHides = () => (SF.up && ['wind', 'alt', 'snow', 'rain'].includes(sfKind())) || (ZN.on && !!ZN.fr) || plafOn();
+const sfHides = () => (SF.up && ['wind', 'alt', 'snow', 'rain', 'plaf', 'regel'].includes(sfKind())) || (ZN.on && !!ZN.fr);
 function sfBox(){ const b = map.getBounds().pad(.2); return [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]; }
 const sfIn = box => { const b = map.getBounds(); return box[0] <= b.getSouth() && box[1] <= b.getWest() && box[2] >= b.getNorth() && box[3] >= b.getEast(); };
 function sfUp(on){ if(SF.up !== on){ SF.up = on; drawWx(); renderLegend(); } }
@@ -2069,6 +2109,7 @@ async function sfFetch(k, ms){
   const key = sfKey(k) + '|' + ms, c = SF.rdy.get(key); if(c && sfIn(c.box)) return c;
   const box = sfBox(); let f;
   if(k === 'nowc'){ const a = await Promise.all(SFV.nowc.map(n => omWin(OM_PI, ms, n, box, 9e4))); f = {model: OM_PI, precipitation: a[0], snowfall_water_equivalent: a[1]}; }
+  else if(k === 'plaf') f = await plafBuild(ms, box);
   else f = await omGet(sfVars(k), ms, box, k === 'rain' || k === 'wind');
   if(!f) return null; const e = {box, f}; SF.rdy.delete(key); SF.rdy.set(key, e); if(SF.rdy.size > 80) SF.rdy.delete(SF.rdy.keys().next().value); return e;
 }
@@ -2080,14 +2121,15 @@ async function sfLoad(){
   busyOn('Champs AROME');
   try{
     if(k === 'snow') await sfSnow(seq);
+    else if(k === 'regel') await sfRegel(seq);
     else {
       const ms = k === 'nowc' ? RAD.fms : mapMs(), e = await sfFetch(k, ms); if(seq !== SF.seq) return;
       SF.note = e ? '' : 'Au-delà de l\u2019échéance des champs (4 jours) : valeurs aux villes seulement.'; if(!e) sfUp(false); sfDraw();
       if(e){ /* le reste de la journée (ou les images suivantes) en tâche de fond, pour un curseur fluide */
         let list = [];
         if(k === 'nowc'){ const n = RAD.fut.indexOf(ms); list = RAD.fut.slice(n + 1, n + 4); }
-        else { const d0 = Math.floor(mapT / 24) * 24; for(let i = d0; i < d0 + 24 && i < mapTimes.length; i++) if(i !== mapT) list.push([Math.abs(i - mapT), Date.parse(mapTimes[i] + ':00Z') - mapOff * 1000]); list = list.sort((a, b) => a[0] - b[0]).map(a => a[1]); }
-        const run = async () => { while(list.length && seq === SF.seq){ try{ await sfFetch(k, list.shift()); }catch(e){ return; } } }; await Promise.all([run(), run()]);
+        else { const d0 = Math.floor(mapT / 24) * 24; for(let i = d0; i < d0 + 24 && i < mapTimes.length; i++) if(i !== mapT && (k !== 'plaf' || Math.abs(i - mapT) <= 3)) list.push([Math.abs(i - mapT), Date.parse(mapTimes[i] + ':00Z') - mapOff * 1000]); list = list.sort((a, b) => a[0] - b[0]).map(a => a[1]); }
+        const run = async () => { while(list.length && seq === SF.seq){ try{ await sfFetch(k, list.shift()); }catch(e){ return; } } }; await Promise.all([run(), run(), run()]);
       }
     }
   }catch(e){ if(seq === SF.seq){ SF.note = 'Surface indisponible (' + e.message + ') : valeurs aux villes seulement.'; sfUp(false); sfDraw(); } }
@@ -2148,7 +2190,7 @@ function zoneAt(c, la, lo, k){
 function sfDraw(){
   const cv = SF.cv; if(!cv || !map) return; const k = sfKind(), sz = map.getSize(), dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d');
   let e = null;
-  if(k === 'zone') e = ZN.fr && sfIn(ZN.fr.box) ? ZN.fr : null; else if(k === 'snow') e = sfSnowAt(mapMs()); else if(k){ e = SF.rdy.get(sfKey(k) + '|' + (k === 'nowc' ? RAD.fms : mapMs())); if(e && !sfIn(e.box)) e = null; }
+  if(k === 'zone') e = ZN.fr && sfIn(ZN.fr.box) ? ZN.fr : null; else if(k === 'snow') e = sfSnowAt(mapMs()); else if(k === 'regel') e = sfRegelAt(); else if(k){ e = SF.rdy.get(sfKey(k) + '|' + (k === 'nowc' ? RAD.fms : mapMs())); if(e && !sfIn(e.box)) e = null; }
   if(k && !e){ cv.style.opacity = .4; return; } /* image pas encore chargée : on garde la précédente, estompée */
   L.DomUtil.setPosition(cv, map.containerPointToLayerPoint([0, 0]));
   if(cv.width !== Math.round(sz.x * dpr) || cv.height !== Math.round(sz.y * dpr)){ cv.width = Math.round(sz.x * dpr); cv.height = Math.round(sz.y * dpr); cv.style.width = sz.x + 'px'; cv.style.height = sz.y + 'px'; }
@@ -2166,18 +2208,89 @@ function sfDraw(){
     if(!e.ras || e.ras.key !== key){ const sp = S.sport; e.ras = sfRaster(sz, 4, (la, lo) => { const v = zoneAt(e, la, lo, sp); return v === v ? ZONEL[Math.round(v)] : 0; }); e.ras.key = key; }
     put(e.ras); sfGrid(sz, 62, (x, y, la, lo) => { const v = zoneAt(e, la, lo, S.sport); if(v === v) sfText(c, String(Math.round(v)), x, y); });
   }
+  else if(k === 'plaf'){ SF.note = f.night ? 'Plafond : de nuit, pas de thermiques. Choisissez une heure de jour.' : ''; setInfo('wx', SF.note);
+    if(!f.night){ put(sfRaster(sz, 4, (la, lo) => { const v = omAt(f.agl, la, lo); return v === v ? stepCol(PLAFP, v) : 0; }));
+      sfGrid(sz, 66, (x, y, la, lo) => { const v = omAt(f.alt, la, lo); if(v === v && omAt(f.agl, la, lo) >= 100) sfText(c, String(Math.round(v / 50) * 50), x, y); }); } }
+  else if(k === 'regel'){ put(sfRaster(sz, 3, (la, lo) => { const r = regelAt(e, la, lo); return r ? REGC[r[0]] : 0; }));
+    sfGrid(sz, 62, (x, y, la, lo) => { const r = regelAt(e, la, lo); if(r) sfText(c, Math.round(r[1]) + '°', x, y); }); }
   if(k !== 'zone' && k !== 'nowc') sfUp(true);
+}
+/* ---------- relief à basse résolution, pour les calculs sur les champs (plafond, regel) ---------- */
+async function demGrid(box){
+  const a = (box[2] - box[0]) * (box[3] - box[1]), z = a <= 12 ? 8 : a <= 45 ? 7 : 6, n = 1 << z, R = Math.PI / 180;
+  const fx = lon => (lon + 180) / 360 * n, fy = lat => (1 - Math.log(Math.tan(lat * R) + 1 / Math.cos(lat * R)) / Math.PI) / 2 * n, T = new Map(), jobs = [];
+  for(let y = Math.floor(fy(box[2])); y <= Math.floor(fy(box[0])); y++) for(let x = Math.floor(fx(box[1])); x <= Math.floor(fx(box[3])); x++) jobs.push(demTile(z, x, y).then(el => { if(el) T.set(x + '/' + y, el); }));
+  await Promise.all(jobs);
+  return (lat, lon) => { const X = fx(lon), Y = fy(lat), x = Math.floor(X), y = Math.floor(Y), el = T.get(x + '/' + y); if(!el) return NaN; const v = el[Math.min(255, (Y - y) * 256 | 0) * 256 + Math.min(255, (X - x) * 256 | 0)]; return v > 0 ? v : 0; };
+}
+/* altitude moyenne autour d'un point : approche le relief lissé du modèle (maille d'environ 2,5 km) */
+const demAvg = (dem, la, lo, r) => { let t = 0, n = 0; for(let j = -1; j <= 1; j++) for(let i = -1; i <= 1; i++){ const v = dem(la + j * r, lo + i * r * 1.4); if(v === v){ t += v; n++; } } return n ? t / n : NaN; };
+/* géopotentiel des niveaux : il varie peu, on le lit une fois par demi-journée et par étendue */
+const CLV = [950, 925, 900, 850, 800, 750, 700, 650, 600], CLZ = [540, 760, 990, 1460, 1950, 2470, 3010, 3590, 4200], CLB = 250, CLN = 20;
+const CLD = {rdy: new Map(), gh: new Map(), seq: 0, cur: null, tm: 0, note: ''};
+function ghFor(model, ms, box){
+  let g = CLD.gh.get(model);
+  if(!(g && omCovers(g.box, box) && Math.abs(g.ms - ms) < 432e5)){ g = {box, ms, p: Promise.all(CLV.map(l => omWin(model, ms, 'geopotential_height_' + l + 'hPa', box)))}; CLD.gh.set(model, g); g.p.catch(() => { if(CLD.gh.get(model) === g) CLD.gh.delete(model); }); }
+  return g.p;
+}
+/* plafond des thermiques sur les champs : particule partie du sol avec 1,5 °C d'avance, refroidie de 0,98 °C par 100 m, arrêtée quand elle rejoint l'air ambiant ou la base des cumulus */
+const PLAFP = pal([[0, '#dc3c3d', 120], [300, '#f1701e', 120], [600, '#fbb315', 122], [900, '#b5cc2e', 124], [1200, '#0aac23', 128], [1800, '#0a8fd0', 132]]);
+const PLV = [925, 900, 850, 800, 750, 700, 650, 600];
+async function plafBuild(ms, box){
+  const model = await omPick(box, ms, false); if(!model) return null;
+  const [t2, rh, cl, tl, gh, dem] = await Promise.all([omWin(model, ms, 'temperature_2m', box), omWin(model, ms, 'relative_humidity_2m', box), omWin(model, ms, 'cloud_cover_low', box),
+    Promise.all(PLV.map(l => omWin(model, ms, 'temperature_' + l + 'hPa', box))), ghFor(model, ms, box), demGrid(box)]);
+  const st = Math.max(1, Math.ceil(Math.sqrt(t2.w * t2.h / 25000))), W = Math.floor((t2.w - 1) / st) + 1, H = Math.floor((t2.h - 1) / st) + 1, agl = new Float32Array(W * H), alt = new Float32Array(W * H), ctr = map.getCenter();
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){
+    const la = t2.la + j * st * t2.dy, lo = t2.lo + i * st * t2.dx, n = j * W + i, T = t2.d[j * st * t2.w + i * st], zg = demAvg(dem, la, lo, t2.dy / 3), R = clamp(omAt(rh, la, lo) || 50, 1, 100);
+    if(!(T === T && zg === zg)){ agl[n] = alt[n] = NaN; continue; }
+    const g = Math.log(R / 100) + 17.62 * T / (243.12 + T), td = 243.12 * g / (17.62 - g), lcl = Math.max(0, T - td) * 125, tp = z => T + 1.5 - .0098 * (z - zg);
+    let pz = zg, pt = T, top = null;
+    for(let k = 0; k < PLV.length; k++){ let z = omAt(gh[k + 1], la, lo); if(z !== z) z = CLZ[k + 1]; const te = omAt(tl[k], la, lo); if(!(z > zg + 50) || te !== te) continue;
+      const d0 = tp(pz) - pt, d1 = tp(z) - te; if(d1 < 0){ top = pz + (z - pz) * d0 / (d0 - d1) - zg; break; } pz = z; pt = te; }
+    if(top == null) top = pz - zg;
+    const v = omAt(cl, la, lo) >= 90 && R >= 98 ? 0 : Math.max(0, Math.min(top, lcl)); agl[n] = v; alt[n] = zg + v;
+  }
+  const w = d => ({d, w: W, h: H, la: t2.la, lo: t2.lo, dy: t2.dy * st, dx: t2.dx * st});
+  return {model, agl: w(agl), alt: w(alt), night: sunPos(ms, ctr.lat, ctr.lng).alt <= .03};
+}
+/* regel de la nuit (18 h la veille à 8 h le jour choisi) : température minimale des champs, ramenée à l'altitude du terrain (0,65 °C par 100 m), et nébulosité moyenne de la nuit */
+const REGC = [pk('#dc3c3d', 118), pk('#fbb315', 118), pk('#0aac23', 122)], REGN = ['nul', 'moyen', 'bon'];
+async function sfRegel(seq){
+  const date = mapTimes[mapT].slice(0, 10), box = sfBox(); let c = SF.rg;
+  if(!(c && c.date === date && sfIn(c.box))){
+    const d0 = Date.parse(date + 'T00:00:00Z') - mapOff * 1000, hs = []; for(let h = -6; h <= 8; h++) hs.push(d0 + h * 36e5);
+    const model = await omPick(box, hs[hs.length - 1], false); if(!model) throw new Error('au-delà de l\u2019échéance des champs');
+    const ix = await omIndex(model), ok = hs.filter(t => t >= ix.t0 - 864e5 && t <= ix.t1); if(ok.length < 6) throw new Error('nuit hors de la période couverte par les champs');
+    const [T, C, dem] = await Promise.all([Promise.all(ok.map(t => omWin(model, t, 'temperature_2m', box).catch(() => null))),
+      Promise.all([.2, .5, .8].map(f => omWin(model, ok[Math.floor(ok.length * f)], 'cloud_cover', box).catch(() => null))), demGrid(box)]);
+    const Tk = T.filter(Boolean), Ck = C.filter(Boolean), b = Tk[0]; if(Tk.length < 6) throw new Error('champs de la nuit incomplets');
+    const tm = new Float32Array(b.w * b.h), cc = new Float32Array(b.w * b.h);
+    for(let j = 0; j < b.h; j++) for(let i = 0; i < b.w; i++){ const la = b.la + j * b.dy, lo = b.lo + i * b.dx, n = j * b.w + i; let m = 99; for(const f of Tk){ const v = omAt(f, la, lo); if(v < m) m = v; }
+      let s = 0, q = 0; for(const f of Ck){ const v = omAt(f, la, lo); if(v === v){ s += v; q++; } } tm[n] = m === 99 ? NaN : m; cc[n] = q ? s / q : 50; }
+    c = {date, box, model, dem, r: b.dy / 3, tm: Object.assign({}, b, {d: tm}), cc: Object.assign({}, b, {d: cc})};
+    if(sfKind() !== 'regel') return; SF.rg = c;
+  }
+  if(seq === SF.seq){ SF.note = ''; sfDraw(); }
+}
+function sfRegelAt(){ const c = SF.rg; return c && mapTimes && c.date === mapTimes[mapT].slice(0, 10) && sfIn(c.box) ? c : null; }
+/* [classe 0 nul, 1 moyen, 2 bon ; température minimale estimée au sol] */
+function regelAt(c, la, lo){
+  let t = omAt(c.tm, la, lo); if(t !== t) return null; const z = c.dem(la, lo), zg = demAvg(c.dem, la, lo, c.r); if(z === z && zg === zg) t += .0065 * (zg - z);
+  const cc = omAt(c.cc, la, lo); return [(t <= -2 && cc <= 40) || t <= -5 ? 2 : t <= 0 || (t <= 3 && cc <= 20) ? 1 : 0, t];
 }
 /* curseur d'heure : dessin immédiat si l'heure est en mémoire, sinon chargement après une courte pause */
 function sfTick(){
   const k = sfKind(); if(!k || k === 'zone' || k === 'nowc' || !mapTimes) return; sfDraw();
-  if(k !== 'snow' && !SF.rdy.has(sfKey(k) + '|' + mapMs())){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, 220); }
+  if(k === 'regel' ? !sfRegelAt() : k !== 'snow' && !SF.rdy.has(sfKey(k) + '|' + mapMs())){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, 220); }
 }
 /* appui sur une surface : valeur sous le doigt, puis accès aux prévisions */
 function sfPopup(lat, lon){
   const k = sfKind(), el = document.createElement('div'); let t = '';
   if(k === 'zone' && ZN.fr){ const v = zoneAt(ZN.fr, lat, lon, S.sport); if(v === v) t = '<b>' + SPORTS.find(a => a[0] === S.sport)[1] + ' : ' + Math.round(v) + ' / 100</b>'; }
   else if(k === 'snow'){ const e = sfSnowAt(mapMs()), v = e && e.w ? omAt(e.w, lat, lon) : e && e.zero ? 0 : NaN; if(v === v) t = '<b>Neige prévue d\u2019ici là : ' + (v < 1 ? 'moins de 1' : Math.round(v)) + ' cm</b>'; }
+  else if(k === 'regel'){ const e = sfRegelAt(), r = e && regelAt(e, lat, lon); if(r) t = '<b>Regel ' + REGN[r[0]] + '</b> · minimum de la nuit vers ' + Math.round(r[1]) + ' °C'; }
+  else if(k === 'plaf'){ const e = SF.rdy.get('plaf|' + mapMs()), f = e && e.f, v = f ? omAt(f.agl, lat, lon) : NaN; if(v === v) t = f.night ? 'De nuit : pas de thermiques' : '<b>Plafond vers ' + Math.round(omAt(f.alt, lat, lon) / 50) * 50 + ' m</b> · ' + Math.round(v / 50) * 50 + ' m au-dessus du sol'; }
   else { const e = SF.rdy.get(sfKey(k) + '|' + (k === 'nowc' ? RAD.fms : mapMs())), f = e && e.f;
     if(f && (k === 'rain' || k === 'nowc')){ const p = omAt(f.precipitation, lat, lon) * (k === 'nowc' ? 4 : 1); if(p === p) t = '<b>' + (p < .1 ? 'Pas de précipitation' : r1(p) + ' mm/h') + '</b>' + (k === 'nowc' ? ' prévu à ' + hm(RAD.fms) : ''); }
     else if(f){ const n = sfVars(k), u = omAt(f[n[0]], lat, lon), v = omAt(f[n[1]], lat, lon); if(u === u){ const g = k === 'wind' ? omAt(f.wind_gusts_10m, lat, lon) * 3.6 : NaN, dir = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360) / 45) % 8];
@@ -2223,7 +2336,7 @@ function drawWx(rebuild){
   renderDays();
 }
 
-/* ---------- couche mer de nuages ---------- */
+/* ---------- mer de nuages au point (volet) ---------- */
 /* couche basse la plus proche du sol, sommet < 3200 m, ciel dégagé au-dessus ; altitudes interpolées au seuil de 50 % */
 function seaLayer(col){
   const c = col.filter(x => x.z <= 5000); let a = -1, b = -1;
@@ -2237,28 +2350,48 @@ function seaLayer(col){
   if(!above.length || above.reduce((t, x) => t + x.cc, 0) / above.length > 30) return null;
   return {base, top, ground: !dn};
 }
+/* ---------- couche couverture nuageuse : champs AROME croisés avec le relief ---------- */
 /* relief : altitudes décodées une fois par tuile, puis repeintes sans rechargement */
-const seaRaw = new Map(), demStat = {ok: 0, err: 0, last: ''};
-const demMax = new Map();
+const demStat = {ok: 0, err: 0, last: ''};
 const demCache = new Map(), liveTiles = new Map(), tkey = c => c.z + '/' + c.x + '/' + c.y;
 let seaImg = null;
+const clMs = () => mapTimes ? mapMs() : Math.floor(Date.now() / 36e5) * 36e5;
+/* par nœud de la grille et par tranche de 250 m d'altitude : part de nuage à cette altitude (inC) et couverture du ciel au-dessus (ab), de 0 à 255 */
+async function clFetch(ms){
+  const c = CLD.rdy.get(ms); if(c && sfIn(c.box)) return c;
+  const box = sfBox(), model = await omPick(box, ms, false); if(!model) return null;
+  const [gh, rh, cv] = await Promise.all([ghFor(model, ms, box), Promise.all(CLV.map(l => omWin(model, ms, 'relative_humidity_' + l + 'hPa', box))), Promise.all(['low', 'mid', 'high'].map(n => omWin(model, ms, 'cloud_cover_' + n, box)))]);
+  const b = rh[0], st = Math.max(1, Math.ceil(Math.sqrt(b.w * b.h / 30000))), W = Math.floor((b.w - 1) / st) + 1, H = Math.floor((b.h - 1) / st) + 1, inC = new Uint8Array(W * H * CLN), ab = new Uint8Array(W * H * CLN), K = CLV.length, z = new Float32Array(K), cf = new Float32Array(K);
+  for(let j = 0; j < H; j++) for(let i = 0; i < W; i++){
+    const la = b.la + j * st * b.dy, lo = b.lo + i * st * b.dx, q = (j * W + i) * CLN, cl = (omAt(cv[0], la, lo) || 0) / 100, cm = (omAt(cv[1], la, lo) || 0) / 100, ch = (omAt(cv[2], la, lo) || 0) / 100;
+    let low = 0, mid = 0;
+    for(let k = 0; k < K; k++){ let zk = omAt(gh[k], la, lo); if(zk !== zk) zk = CLZ[k]; const r = omAt(rh[k], la, lo); z[k] = zk;
+      /* l'humidité situe la couche en altitude ; la nébulosité du modèle borne sa présence */
+      cf[k] = Math.min(r === r ? rhToCc(r) / 100 : 0, (zk < 2500 ? cl : Math.max(cl, cm)) + .15); if(zk < 3000) low = Math.max(low, cf[k]); else mid = Math.max(mid, cf[k]); }
+    const unk = cl >= .5 && low < .3; /* nuages bas annoncés mais couche trop mince pour être située : ciel couvert sous 2 500 m */
+    for(let n = 0; n < CLN; n++){ const zb = n * CLB; let ic, mx = 0;
+      if(zb <= z[0]) ic = cf[0]; else if(zb >= z[K - 1]) ic = zb - z[K - 1] < 300 ? cf[K - 1] : 0; else { let k = 0; while(z[k + 1] < zb) k++; ic = cf[k] + (cf[k + 1] - cf[k]) * (zb - z[k]) / Math.max(1, z[k + 1] - z[k]); }
+      for(let k = 0; k < K; k++) if(z[k] > zb + 60 && cf[k] > mx) mx = cf[k];
+      if(unk && zb < 2500) mx = Math.max(mx, cl);
+      inC[q + n] = ic * 255; ab[q + n] = (1 - (1 - mx) * (1 - (mid < .3 && zb < 4500 ? cm : 0)) * (1 - .5 * ch)) * 255; }
+  }
+  const e = {box, model, ms, w: W, h: H, la: b.la, lo: b.lo, dy: b.dy * st, dx: b.dx * st, inC, ab};
+  CLD.rdy.delete(ms); CLD.rdy.set(ms, e); if(CLD.rdy.size > 30) CLD.rdy.delete(CLD.rdy.keys().next().value); return e;
+}
 async function loadSea(){
   if(!seaTiles){
     const SeaTiles = L.GridLayer.extend({createTile(coords, done){
       const cv = document.createElement('canvas'), key = tkey(coords); cv.width = cv.height = 256; cv._c = coords; liveTiles.set(key, cv);
       if(demCache.has(key)){ paintSea(cv, demCache.get(key), coords); setTimeout(() => done(null, cv)); return cv; }
       const img = new Image(); img.crossOrigin = 'anonymous'; let tried = 0;
-      const fail = () => { demStat.err++; setInfo('sea', 'Mer de nuages : relief (modèle numérique de terrain) inaccessible, emprise non tracée.'); done(null, cv); };
+      const fail = () => { demStat.err++; setInfo('sea', 'Couverture nuageuse : relief (modèle numérique de terrain) inaccessible, emprise non tracée.'); done(null, cv); };
       img.onload = () => {
         try{
           const x = cv.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0, 256, 256);
           const d = x.getImageData(0, 0, 256, 256).data, el = new Int16Array(65536);
           for(let i = 0; i < 65536; i++) el[i] = d[i*4] * 256 + d[i*4+1] - 32768;
-          let mx = -1e4; for(let i = 0; i < 65536; i++) if(el[i] > mx) mx = el[i];
-          const n2 = Math.pow(2, coords.z), ll = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n2))) * 180 / Math.PI, x / n2 * 360 - 180], a = ll(coords.x, coords.y), b = ll(coords.x + 1, coords.y + 1);
-          demMax.set(key, {max: mx, n: a[0], w: a[1], s: b[0], e: b[1]});
-          demCache.set(key, el); if(demCache.size > 160){ const old = demCache.keys().next().value; demCache.delete(old); demMax.delete(old); }
-          paintSea(cv, el, coords); demStat.ok++;
+          demCache.set(key, el); if(demCache.size > 160) demCache.delete(demCache.keys().next().value);
+          x.clearRect(0, 0, 256, 256); paintSea(cv, el, coords); demStat.ok++;
         }catch(e){ demStat.last = String(e && e.message || e); return fail(); }
         done(null, cv);
       };
@@ -2268,95 +2401,73 @@ async function loadSea(){
     }});
     seaTiles = new SeaTiles({maxNativeZoom: 12, opacity: 1, zIndex: 400, attribution: 'Relief : Mapzen / AWS Terrain Tiles'});
     seaTiles.on('tileunload', e => liveTiles.delete(tkey(e.coords)));
-    seaTiles.on('load', () => drawSea());
   }
   if(!map.hasLayer(seaTiles)) seaTiles.addTo(map);
-  const pts = lattice(84, 7, true, 56), need = pts.filter(p => !seaCache.has(p.lat + ',' + p.lon));
+  const seq = ++CLD.seq, ms = clMs(); busyOn('Champs AROME');
   try{
-    if(need.length){
-      $('#seaInfo').textContent = 'Mer de nuages : chargement des profils verticaux…';
-      const vars = ['cloud_cover','relative_humidity','geopotential_height'].map(v => SEA_LV.map(l => v + '_' + l + 'hPa').join(',')).join(',') + ',weather_code,cloud_cover_high';
-      const j = await getJSON(`${API}?latitude=${need.map(p => p.lat).join(',')}&longitude=${need.map(p => p.lon).join(',')}&hourly=${vars}&models=meteofrance_seamless&forecast_days=4&timezone=Europe%2FParis`);
-      (Array.isArray(j) ? j : [j]).forEach((r, k) => {
-        const h = r.hourly, ground = r.elevation || 0; setTimes(h.time, r.utc_offset_seconds); seaRaw.set(need[k].lat + ',' + need[k].lon, r);
-        /* par heure : couche {base, top} ; null = pas de mer de nuages ; false = point trop haut pour en juger ; undefined = hors échéance */
-        seaCache.set(need[k].lat + ',' + need[k].lon, h.time.map((_, i) => {
-          const col = [];
-          for(const l of SEA_LV){
-            const z = h['geopotential_height_'+l+'hPa'] ? h['geopotential_height_'+l+'hPa'][i] : null; if(z == null || z < ground - 100) continue;
-            let cc = h['cloud_cover_'+l+'hPa'] ? h['cloud_cover_'+l+'hPa'][i] : null;
-            if(cc == null) cc = rhToCc(h['relative_humidity_'+l+'hPa'] ? h['relative_humidity_'+l+'hPa'][i] : null);
-            col.push({z, cc});
-          }
-          if(!col.length) return undefined;
-          col.sort((x, y) => x.z - y.z);
-          let Lr = seaLayer(col);
-          const wc = h.weather_code ? h.weather_code[i] : null;
-          if(!Lr && (wc === 45 || wc === 48)){ const z1 = col.find(c => c.z > ground + 50); Lr = {base: ground, top: ground + Math.min(300, z1 ? (z1.z - ground) / 2 : 200), ground: true}; }
-          if(Lr && h.cloud_cover_high && h.cloud_cover_high[i] > 60) return null; /* voile élevé : pas de ciel bleu au-dessus */
-          return Lr || (ground > 1000 ? false : null);
-        }));
-      });
-    }
-    setInfo('sea', '');
-  }catch(err){ demStat.api = err.message; setInfo('sea', 'Mer de nuages : ' + err.message); }
-  drawSea();
+    if(!(CLD.rdy.get(ms) && sfIn(CLD.rdy.get(ms).box))) $('#seaInfo').textContent = 'Couverture nuageuse : lecture des champs…';
+    const e = await clFetch(ms); if(seq !== CLD.seq) return;
+    CLD.note = e ? '' : 'Couverture nuageuse : au-delà de l\u2019échéance des champs (4 jours).'; CLD.fail = e ? null : ms; setInfo('sea', ''); drawSea();
+    /* heures voisines en tâche de fond, pour un curseur fluide */
+    const list = []; for(let d = 1; d <= 4; d++) list.push(ms + d * 36e5, ms - d * 36e5);
+    const run = async () => { while(list.length && seq === CLD.seq && LAY.sea){ try{ await clFetch(list.shift()); }catch(e){ return; } } }; await Promise.all([run(), run()]);
+  }catch(err){ if(seq === CLD.seq){ demStat.api = err.message; CLD.note = 'Couverture nuageuse : ' + err.message; CLD.fail = ms; drawSea(); } }
+  finally{ busyOff('Champs AROME'); }
 }
+/* repeint les tuiles pour l'heure choisie ; si elle n'est pas en mémoire, garde l'image précédente et lance le chargement */
 function drawSea(){
-  if(!map || !G.sea || !LAY.sea) return;
-  seaPts = []; let known = 0, out = 0, over = 0;
-  lattice(84, 7, true, 56).forEach(p => {
-    const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return;
-    const Lr = ls[mapT]; if(Lr === undefined){ out++; return; } if(Lr === false) return;
-    let L2 = Lr;
-    if(L2){ const sm = summitNear(p.lat, p.lon); if(sm != null && L2.top > sm - 100){ L2 = null; over++; } } /* nuages au-dessus des sommets proches : ciel couvert, pas une mer de nuages */
-    known++; seaPts.push({lat: p.lat, lon: p.lon, L: L2});
-  });
-  const tops = seaPts.filter(p => p.L).map(p => p.L.top).sort((a, b) => a - b), bases = seaPts.filter(p => p.L).map(p => p.L.base).sort((a, b) => a - b);
-  const med = a => r0(a[Math.floor(a.length/2)]/50)*50;
-  $('#seaInfo').textContent = !known ? (out ? 'Mer de nuages : échéance au-delà de la portée des modèles français (4 jours).' : seaCache.size ? 'Mer de nuages : aucun point de vallée dans la vue pour en juger, dézoomez un peu.' : '')
-    : !tops.length ? (over ? 'Mer de nuages : couche nuageuse prévue, mais au-dessus des sommets proches (ciel couvert).' : 'Mer de nuages : aucune couche basse prévue à cette heure sur la zone affichée.')
-    : `Mer de nuages prévue sur ${Math.round(tops.length / known * 100)} % des points de vallée · sommet ${med(tops)} m (${r0(tops[0]/50)*50} à ${r0(tops[tops.length-1]/50)*50} m) · base ${med(bases)} m`;
+  if(!map || !LAY.sea || !seaTiles) return;
+  const ms = clMs(), e = CLD.rdy.get(ms), ok = e && sfIn(e.box);
+  if(!ok && CLD.fail !== ms){ clearTimeout(CLD.tm); CLD.tm = setTimeout(() => { if(LAY.sea && !(CLD.rdy.get(clMs()) && sfIn(CLD.rdy.get(clMs()).box))) loadSea(); }, 250); return; }
+  const cur = ok ? e : null; if(cur) CLD.note = ''; $('#seaInfo').textContent = CLD.note || 'Couverture nuageuse · ' + OM_NAME[cur.model] + ' · blanc : dans le nuage, gris : sous les nuages · touchez la carte pour le détail';
+  if(CLD.cur === cur && CLD.drawn === liveTiles.size) return; CLD.cur = cur; CLD.drawn = liveTiles.size;
   liveTiles.forEach((cv, key) => { const el = demCache.get(key); if(el) paintSea(cv, el, cv._c); });
 }
-/* altitude du plus haut relief à moins de 15 km (d'après les tuiles de relief déjà chargées) */
-function summitNear(lat, lon){
-  let mx = null; const k = Math.cos(lat * Math.PI / 180), m = 15 / 111;
-  demMax.forEach(t => { if(lat <= t.n + m && lat >= t.s - m && lon >= t.w - m / k && lon <= t.e + m / k && (mx == null || t.max > mx)) mx = t.max; });
-  return mx;
+/* altitude du relief en un point, d'après les tuiles affichées */
+function demAt(lat, lon){
+  const R = Math.PI / 180;
+  for(const [key, cv] of liveTiles){ const c = cv._c, el = demCache.get(key); if(!el) continue; const n = Math.pow(2, c.z), x = (lon + 180) / 360 * n - c.x, y = (1 - Math.log(Math.tan(lat * R) + 1 / Math.cos(lat * R)) / Math.PI) / 2 * n - c.y;
+    if(x >= 0 && x < 1 && y >= 0 && y < 1) return el[(y * 256 | 0) * 256 + (x * 256 | 0)]; }
+  return null;
 }
-/* interpolation entre points de grille : [sommet, base, part de points voisins sous une mer de nuages] */
-function seaAt(lat, lon){
-  let sw = 0, sp = 0, st = 0, sb = 0; const k = Math.cos(lat * Math.PI / 180);
-  for(const p of seaPts){
-    const dx = (p.lon - lon) * k, dy = p.lat - lat, d2 = dx*dx + dy*dy + 1e-6, w = 1 / (d2 * d2);
-    sw += w; if(p.L){ sp += w; st += w * p.L.top; sb += w * p.L.base; }
-  }
-  return sp ? [st / sp, sb / sp, sp / sw] : [-1e5, -1e5, 0];
+/* profil du nœud le plus proche : [part de nuage, couverture au-dessus] par tranche */
+function clProf(e, lat, lon){ const j = Math.round((lat - e.la) / e.dy), i = Math.round((lon - e.lo) / e.dx); if(j < 0 || i < 0 || j >= e.h || i >= e.w) return null; const q = (j * e.w + i) * CLN; return [e.inC.subarray(q, q + CLN), e.ab.subarray(q, q + CLN)]; }
+function clText(lat, lon){
+  const e = CLD.cur, pr = e && clProf(e, lat, lon), z = demAt(lat, lon); if(!pr || z == null) return 'Couverture nuageuse : pas de valeur ici';
+  const n = clamp(Math.round(z / CLB), 0, CLN - 1), ic = pr[0][n] / 255, cov = Math.round(pr[1][n] / 255 * 10) * 10; let b = -1, t = -1;
+  for(let k = n; k < CLN; k++){ if(pr[0][k] >= 128){ if(b < 0) b = k; t = k; } else if(b >= 0) break; }
+  const lay = b >= 0 ? ' Couche vers ' + (b * CLB) + ' à ' + ((t + 1) * CLB) + ' m.' : '';
+  if(ic >= .5) return '<b>Dans le nuage</b> (terrain vers ' + Math.round(z / 50) * 50 + ' m).' + lay;
+  if(cov >= 30) return '<b>Sous les nuages</b> : ciel couvert à ' + cov + ' %.' + lay;
+  let under = false; for(let k = 0; k < n; k++) if(pr[0][k] >= 128) under = true;
+  return under ? '<b>Au-dessus des nuages</b> : ciel dégagé à ' + Math.round(z / 50) * 50 + ' m.' : '<b>Ciel dégagé</b>' + (cov ? ' (' + cov + ' % de nuages)' : '') + '.';
 }
 function paintSea(cv, el, c){
-  const ctx = cv.getContext('2d', {willReadFrequently: true});
-  if(!seaPts.some(p => p.L)){ ctx.clearRect(0, 0, 256, 256); return; }
-  const N = 16, M = N + 1, n2 = Math.pow(2, c.z), top = new Float32Array(M*M), base = new Float32Array(M*M), pres = new Float32Array(M*M);
+  const ctx = cv.getContext('2d', {willReadFrequently: true}), e = CLD.cur;
+  if(!e){ ctx.clearRect(0, 0, 256, 256); return; }
+  const N = c.z <= 8 ? 32 : 16, M = N + 1, n2 = Math.pow(2, c.z), B = CLN, tin = new Uint8Array(M * M * B), tab = new Uint8Array(M * M * B), ei = e.inC, ea = e.ab;
   let any = 0;
-  for(let j = 0; j <= N; j++) for(let i = 0; i <= N; i++){
-    const lon = (c.x + i/N) / n2 * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + j/N) / n2))) * 180 / Math.PI, v = seaAt(lat, lon), q = j*M + i;
-    top[q] = v[0]; base[q] = v[1]; pres[q] = v[2]; if(v[2] >= .5) any = 1;
+  for(let j = 0; j <= N; j++){
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (c.y + j / N) / n2))) * 180 / Math.PI, y = (lat - e.la) / e.dy, y0 = Math.floor(y), fy = y - y0; if(y0 < 0 || y0 >= e.h - 1) continue;
+    for(let i = 0; i <= N; i++){
+      const lon = (c.x + i / N) / n2 * 360 - 180, x = (lon - e.lo) / e.dx, x0 = Math.floor(x), fx = x - x0; if(x0 < 0 || x0 >= e.w - 1) continue;
+      const q = (j * M + i) * B, a = (y0 * e.w + x0) * B, b = a + B, g = a + e.w * B, h = g + B, w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+      for(let k = 0; k < B; k++){ const vi = ei[a + k] * w0 + ei[b + k] * w1 + ei[g + k] * w2 + ei[h + k] * w3, va = ea[a + k] * w0 + ea[b + k] * w1 + ea[g + k] * w2 + ea[h + k] * w3; tin[q + k] = vi; tab[q + k] = va; if(vi > 8 || va > 8) any = 1; }
+    }
   }
   if(!any){ ctx.clearRect(0, 0, 256, 256); return; }
   if(!seaImg) seaImg = ctx.createImageData(256, 256);
-  const d = seaImg.data;
+  const d = seaImg.data, zmax = B - 1.001;
   for(let y = 0; y < 256; y++){
     const fy = y / 256 * N, j = Math.min(N - 1, fy | 0), ty = fy - j;
     for(let x = 0; x < 256; x++){
-      const fx = x / 256 * N, i = Math.min(N - 1, fx | 0), tx = fx - i, q = j*M + i, o = (y * 256 + x) * 4;
-      const w00 = (1-tx)*(1-ty), w10 = tx*(1-ty), w01 = (1-tx)*ty, w11 = tx*ty;
-      let a = 0;
-      if(pres[q]*w00 + pres[q+1]*w10 + pres[q+M]*w01 + pres[q+M+1]*w11 >= .5){
-        const tp = top[q]*w00 + top[q+1]*w10 + top[q+M]*w01 + top[q+M+1]*w11, e = el[y*256 + x];
-        if(e <= tp){ const bs = base[q]*w00 + base[q+1]*w10 + base[q+M]*w01 + base[q+M+1]*w11, f = (tp - e) / 60; a = (e >= bs ? 235 : 150) * (f < .4 ? .4 : f > 1 ? 1 : f); }
-      }
-      d[o] = 255; d[o+1] = 255; d[o+2] = 255; d[o+3] = a;
+      const fx = x / 256 * N, i = Math.min(N - 1, fx | 0), tx = fx - i, o = (y * 256 + x) * 4;
+      let zb = el[y * 256 + x] / CLB; if(zb < 0) zb = 0; else if(zb > zmax) zb = zmax;
+      const b0 = zb | 0, tb = zb - b0, sb = 1 - tb, q0 = (j * M + i) * B + b0, q1 = q0 + B, q2 = q0 + M * B, q3 = q2 + B, w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+      const vi = ((tin[q0] * sb + tin[q0 + 1] * tb) * w00 + (tin[q1] * sb + tin[q1 + 1] * tb) * w10 + (tin[q2] * sb + tin[q2 + 1] * tb) * w01 + (tin[q3] * sb + tin[q3 + 1] * tb) * w11) / 255;
+      const va = ((tab[q0] * sb + tab[q0 + 1] * tb) * w00 + (tab[q1] * sb + tab[q1 + 1] * tb) * w10 + (tab[q2] * sb + tab[q2 + 1] * tb) * w01 + (tab[q3] * sb + tab[q3 + 1] * tb) * w11) / 255;
+      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va * .78, sI * .93);
+      d[o] = 84 + 168 * sI; d[o + 1] = 94 + 158 * sI; d[o + 2] = 114 + 140 * sI; d[o + 3] = al * 255;
     }
   }
   ctx.putImageData(seaImg, 0, 0);
@@ -2470,20 +2581,13 @@ async function loadSites(){
 
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
-  const c = map.getCenter(), pts = lattice(84, 7, true, 56), st = {couche: 0, aucune: 0, trop_haut: 0, hors_echeance: 0, non_charge: 0};
-  pts.forEach(p => { const ls = seaCache.get(p.lat + ',' + p.lon); if(!ls) return st.non_charge++; const v = ls[mapT]; v === undefined ? st.hors_echeance++ : v === false ? st.trop_haut++ : v === null ? st.aucune++ : st.couche++; });
-  const out = ['OÙKIFÉBO v29 · ' + new Date().toISOString(), 'couche active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
-    'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · points : ' + pts.length + ' ' + JSON.stringify(st),
-    'sommet proche du centre : ' + summitNear(c.lat, c.lng) + ' m',
+  const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
+  const out = ['OÙKIFÉBO v30 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+    'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
-    'api : ' + (demStat.api || 'ok') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
-  pts.map(p => ({p, d: Math.hypot(p.lat - c.lat, (p.lon - c.lng) * .7)})).sort((a, b) => a.d - b.d).slice(0, 4).forEach(o => {
-    const key = o.p.lat + ',' + o.p.lon, r = seaRaw.get(key), ls = seaCache.get(key);
-    if(!r){ out.push(key + ' : non chargé'); return; }
-    const h = r.hourly, g = (v, l) => { const a = h[v + '_' + l + 'hPa']; return a ? a[mapT] : 'abs'; };
-    out.push(key + ' alt ' + r.elevation + ' wc ' + (h.weather_code ? h.weather_code[mapT] : 'abs') + ' haut ' + (h.cloud_cover_high ? h.cloud_cover_high[mapT] : 'abs') + ' sommet ' + summitNear(o.p.lat, o.p.lon) + ' → ' + JSON.stringify(ls && ls[mapT]));
-    out.push('  ' + SEA_LV.map(l => l + ':z' + g('geopotential_height', l) + '/cc' + g('cloud_cover', l) + '/rh' + g('relative_humidity', l)).join(' '));
-  });
+    'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
+  const pr = e && clProf(e, c.lat, c.lng);
+  if(pr){ out.push('au centre, par altitude : part de nuage % / ciel couvert au-dessus %'); out.push('  ' + Array.from(pr[0], (v, k) => (k * CLB) + ' m:' + Math.round(v / 2.55) + '/' + Math.round(pr[1][k] / 2.55)).join(' ')); }
   return out.join('\n');
 }
 function layout(){
@@ -2784,7 +2888,7 @@ function zoneBar(txt){
   $('#zSport').innerHTML = SPORTS.map(([k, , short]) => `<button data-k="${k}" aria-pressed="${k === S.sport}">${short}</button>`).join(''); $('#zTxt').textContent = txt;
 }
 async function loadZones(){
-  if(!(ZN.on || plafOn()) || !map) return; const seq = ++ZN.seq; if(ZN.on && await zoneFld(seq)) return; if(seq !== ZN.seq) return;
+  if(!(ZN.on) || !map) return; const seq = ++ZN.seq; if(ZN.on && await zoneFld(seq)) return; if(seq !== ZN.seq) return;
   if(ZN.fr){ ZN.fr = null; drawWx(); } if(ZN.on) sfDraw();
   const g = zoneGrid(ZN.on ? 120 : 60), date = mapTimes ? mapTimes[mapT].slice(0, 10) : new Date().toISOString().slice(0, 10);
   const need = g.pts.filter(q => { const c = zoneCache.get(zoneKey(q, date)); return !(c && Date.now() - c.t < 72e5); });
@@ -2799,10 +2903,10 @@ async function loadZones(){
   if(S.sport === 'vol' && ZN.on){ const fk = [...new Set(g.pts.map(q => q.fk))].filter(q => !fluxCache.has(q + ',' + date));
     if(fk.length){ try{ const j = await getJSON(`${API}?latitude=${fk.map(q => q.split(',')[0]).join(',')}&longitude=${fk.map(q => q.split(',')[1]).join(',')}&hourly=sensible_heat_flux&models=icon_seamless&timezone=auto&start_date=${date}&end_date=${date}`);
       (Array.isArray(j) ? j : [j]).forEach((r, n) => fluxCache.set(fk[n] + ',' + date, r.hourly.sensible_heat_flux.map(v => v == null ? null : -v))); }catch(e){} } }
-  if(seq === ZN.seq && (ZN.on || plafOn())) drawZones();
+  if(seq === ZN.seq && (ZN.on)) drawZones();
 }
 function drawZones(){
-  if(!G.zone) return; G.zone.clearLayers(); if(!(ZN.on || plafOn()) || !ZN.g || (ZN.on && ZN.fr)) return;
+  if(!G.zone) return; G.zone.clearLayers(); if(!(ZN.on) || !ZN.g || (ZN.on && ZN.fr)) return;
   const date = ZN.day, k = S.sport, g = ZN.g; let n = 0, past = 0;
   const px = map.latLngToContainerPoint([g.pts[0].la0, g.pts[0].lo0 + g.step]).x - map.latLngToContainerPoint([g.pts[0].la0, g.pts[0].lo0]).x;
   const plaf = !ZN.on && plafOn();
@@ -2851,7 +2955,7 @@ function closeMenu(){ $('#menu').classList.add('hide'); $('#settings').classList
 /* configurations d'affichage : fond, météo et couches, par défaut une par sport ; créées, renommées et supprimées par l'utilisateur (clé mm_configs) */
 const CFG_LAY = ['sea', 'bera', 'slope', 'shade', 'sunny', 'bal', 'radar', 'sat', 'flash', 'sites', 'cam', 'aim'];
 const CFG_WXN = {wx: 'Temps', wind: 'Vent', rain: 'Pluie et neige', alt: 'Vent en altitude', snow: 'Neige fraîche', regel: 'Regel', off: 'Sans météo'};
-const CFG_LAYN = {sea: 'mer de nuages', bera: 'BERA', slope: 'pentes', shade: 'ombres', sunny: 'pentes au soleil', bal: 'balises', radar: 'radar', sat: 'satellite', flash: 'foudre', sites: 'sites', cam: 'webcams', aim: 'viseur'};
+const CFG_LAYN = {sea: 'nuages', bera: 'BERA', slope: 'pentes', shade: 'ombres', sunny: 'pentes au soleil', bal: 'balises', radar: 'radar', sat: 'satellite', flash: 'foudre', sites: 'sites', cam: 'webcams', aim: 'viseur'};
 const CFG_DEF = () => [{name: 'Trail / rando', sport: 'trail', wx: 'wx', lay: []}, {name: 'Alpinisme / escalade', sport: 'alpi', wx: 'wx', lay: ['sea']},
   {name: 'Ski de rando', sport: 'ski', wx: 'snow', lay: ['bera', 'slope']}, {name: 'Parapente', sport: 'vol', wx: 'wind', lay: ['bal', 'sites']}];
 let CFGS = store.get('mm_configs', null), cfgUi = null;
@@ -2910,7 +3014,7 @@ $('#cfgList').addEventListener('keydown', e => { if(e.target.tagName !== 'INPUT'
   else if(e.key === 'Escape'){ e.stopPropagation(); cfgUi = null; renderCfg(); } });
 $('#cfgReset').addEventListener('click', () => { CFG_DEF().reverse().forEach(d => { const k = CFGS.findIndex(c => c.name === d.name); if(k >= 0) CFGS.splice(k, 1); CFGS.unshift(d); }); store.set('mm_configs', CFGS); cfgUi = null; renderCfg(); });
 function syncMenu(){
-  document.querySelectorAll('#optTheme input').forEach(i => i.checked = i.value === store.get('mm_theme', 'auto'));
+  document.querySelectorAll('#optTheme input').forEach(i => i.checked = i.value === store.get('mm_theme', 'light'));
   renderCfg();
   document.querySelectorAll('#optBase input').forEach(i => i.checked = BASES && BASES[i.value] === baseLayer);
   document.querySelectorAll('#optWx input').forEach(i => i.checked = i.value === (LAY.wx ? mapParam : 'off'));
@@ -3054,8 +3158,8 @@ function applyTheme(t){
   if(S.P && sheetOpen()){ renderMeteo(); } if(S.cmp && sheetOpen() && S.pane === 'mod') renderCompare();
 }
 $('#optTheme').addEventListener('change', e => { store.set('mm_theme', e.target.value); applyTheme(e.target.value); });
-applyTheme(store.get('mm_theme', 'auto'));
-window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => applyTheme(store.get('mm_theme', 'auto')));
+applyTheme(store.get('mm_theme', 'light'));
+window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => applyTheme(store.get('mm_theme', 'light')));
 /* zoom de page bloqué hors de la carte : pincement (Safari), Ctrl + molette et Ctrl + ou - (ordinateur) */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive: false}));
 document.addEventListener('wheel', e => { if(e.ctrlKey && !e.target.closest('#map')) e.preventDefault(); }, {passive: false});
@@ -3063,6 +3167,9 @@ document.addEventListener('touchmove', e => { if(e.touches.length > 1 && !e.targ
 const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].some(k => { try{ return localStorage.getItem(k) != null; }catch(e){ return true; } });
 layout();
 initMap();
+/* après le premier affichage : lecteur et index des champs prêts d'avance, réponses périmées effacées */
+setTimeout(() => { omLib().then(() => Promise.all([omIndex(OM_HD), omIndex(OM_25)])).catch(() => {});
+  if(window.caches) caches.open(JCN).then(async c => { for(const k of await c.keys()){ const m = await c.match(k); if(m && Date.now() - +m.headers.get('x-t') > 216e5) c.delete(k); } }).catch(() => {}); }, 2500);
 if(firstRun) welcome();
 </script>
 </body>

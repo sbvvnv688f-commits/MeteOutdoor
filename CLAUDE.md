@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v29 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v30 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -48,6 +48,11 @@ Un appui simple sur la carte : altitude de la mer de nuages si la couche est aff
 - Gestes (v29) : la page d'un point s'ouvre en grand ; appui long (600 ms) et double appui détectés par nos propres écouteurs tactiles sur le conteneur de la carte (`gOpen`, garde de 900 ms contre les doubles détections), en plus des événements Leaflet. Test headless : fermer d'abord `#welcome`, qui recouvre la carte dans un profil neuf
 - Nuages du météogramme (v29) : nébulosité interpolée entre niveaux et entre heures sur une trame au demi-pixel, agrandie avec lissage (plus de pavés)
 - BERA dans l'onglet Neige (v29) : table `BMF` (identifiant de massif → page publique `meteofrance.com/meteo-montagne/<massif>` et région, adresses vérifiées le 29/12/2026 ; centre approximatif), `beraLinks` (liens toujours affichés, même sans clé), `nearMassif` (sans clé : massif estimé par proximité, signalé « à vérifier », fiabilité mesurée d'environ 73 %), pastilles « Aujourd'hui » et « Demain » dans `renderBera`. Le bulletin XML ne chiffre que le jour et le lendemain (`RISQUEMAXI`, `RISQUEMAXIJ2`) : ne rien inventer au-delà. Aucun niveau de risque ni contour de massif n'est accessible sans clé ; ne pas utiliser l'API interne du site meteofrance.com
+- Couverture nuageuse (v30, remplace la couche « Mer de nuages » ; clé `sea` de `mm_layers` conservée) : `clFetch` lit dans les champs l'humidité à neuf niveaux (`CLV`, 950 à 600 hPa), le géopotentiel (`ghFor`, relu une fois par demi-journée) et la nébulosité basse, moyenne et haute, puis range par nœud et par tranche de 250 m (`CLB`, `CLN`) la part de nuage à cette altitude (`inC`) et la couverture du ciel au-dessus (`ab`) ; `paintSea` croise ces tables avec le relief pixel par pixel (blanc : terrain dans le nuage ; gris : sous les nuages ; rien : dégagé ou au-dessus) ; `drawSea` repeint au curseur, `loadSea` précharge les 4 heures voisines ; `clText` (appui sur la carte), `demAt`, `seaDiag`. État : `CLD` (attention, `CL` est déjà le tracé d'un pictogramme)
+- Plafond et Regel en surfaces (v30) : `plafBuild` (méthode de la particule sur les champs : température à 2 m et à 8 niveaux, relief moyen `demAvg` pour approcher le sol du modèle, base des cumulus par l'écart au point de rosée ; palette `PLAFP` ; heure du curseur, plus « le plus haut de la journée ») ; `sfRegel`, `regelAt` (minimum de 18 h la veille à 8 h, ramené à l'altitude du terrain à 0,65 °C par 100 m, nébulosité moyenne de la nuit ; même règle que le tableau, sans le vent) ; relief basse résolution `demGrid`. L'ancien calcul par points ne sert plus au plafond
+- Radar préchargé (v30) : `rvTile` garde chaque tuile recolorée (`RVT`), `rvPaint` et `radarSet` changent d'image sans recréer les tuiles, `radarPre` précharge les 13 images de la vue puis la pluie prévue (barre « Radar (préchargement) »)
+- Chargements (v30) : `getJSON` garde 20 min les réponses d'Open-Meteo dans le cache du navigateur (`JCN`, jamais la pluie au quart d'heure ; abandonné pour la session s'il ne répond pas en 400 ms, `jcOff`) ; lecteur et index des champs chargés d'avance 2,5 s après le démarrage ; `preconnect` vers les trois hôtes principaux
+- Thème (v30) : clair par défaut tant que rien n'est choisi (`mm_theme` absent) ; « auto » reste proposé dans les paramètres
 - Volet du point (v28) : onglets `jour` (Prévisions : bande horaire `#hrs` et 7 jours `#wk`, `renderJour`, `pickHour`, `loadWeek`), `prev` (Météogramme), `sport` (Créneaux : score, tuiles, créneaux), `neige`, `mod`
 - Champ de vent par points (v26, remplacé en v28 par les champs complets) : `volField` (sport Parapente, couche météo, choix Vent ou Vent en altitude), `loadWind` (verrou `WF.busy`), `loadWind1` (maille `zoneGrid(60)`, 9 variables `WFV`, un seul jour, cache `windCache` de 2 h), `windArrow` (flèche colorée `VOLC`, point gris sous le relief), `drawWind`, groupe `G.wind` ; les étiquettes des villes sont alors masquées, `wxM` reste rempli pour la frise des jours
 - Quota Open-Meteo (10 000 appels par jour et par connexion, épuisé le 28/12 par les essais) : `quota`, `quotaAdd` (dans `getJSON`), `quotaLow` (à 8 500, champ de vent et zones suspendus avec un message) ; caches `profCache`, `volCache`, `windCache`, `zoneCache` de 2 h ; carte rechargée 600 ms après un déplacement. Limiter aussi les essais headless : une vue à peu de points
@@ -99,29 +104,16 @@ Constats réels du 28/12/2026 (Edge headless, depuis http://127.0.0.1:8000) : Pi
 
 Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie dans l'application (jamais dans le code).
 
-## 4. Mer de nuages : la priorité
+## 4. Couverture nuageuse (ex-mer de nuages)
 
-**Définition de l'utilisateur** : des nuages bas, sous les sommets proches, avec du ciel bleu au-dessus. Montrer l'emprise réelle sur le relief (vallées remplies, sommets émergés), sans icône ni étiquette.
-
-**Fonctionnement**
-
-1. Profils AROME/ARPEGE (`meteofrance_seamless`) lus sur une grille de points : nébulosité, humidité et altitude à 10 niveaux de pression, de 1000 à 600 hPa.
-2. `seaLayer` cherche la couche la plus basse à nébulosité ≥ 50 %, avec un sommet ≤ 3 500 m et moins de 30 % de nuages en moyenne dans les 1 800 m au-dessus.
-3. La couche est rejetée s'il y a plus de 60 % de nuages élevés.
-4. `summitNear` la rejette si son sommet n'est pas au moins 100 m sous le plus haut relief à environ 15 km.
-5. Le brouillard au sol (codes 45 et 48) crée une couche de 300 m au plus.
-6. `paintSea` croise le résultat avec le relief, pixel par pixel.
-
-**Corrigé en v12** : en v11 le voile était dessiné sous le fond de carte (le sélecteur de fonds Leaflet, `autoZIndex`, donne aux fonds les rangs 1 à 3 ; la couche était à 1). Correction : `zIndex: 400` sur `SeaTiles`. Preuve : Edge headless, fond Topographique, z-index lus dans le DOM : v11 voile 1 / fond 2, v12 voile 400 / fond 2. Le rendu du voile avec de vraies données reste à constater (étape 4).
+**Demande de l'utilisateur (29/12/2026)** : montrer la couverture nuageuse en tenant compte du relief : un fond de vallée peut être sous les nuages et les reliefs voisins non. La détection stricte d'une « mer de nuages » (ciel bleu au-dessus, sommets émergés) ne subsiste que dans le volet du point (`seaLayer`).
 
 **Faiblesses connues**
 
-- D'après la documentation d'Open-Meteo, la nébulosité par niveau d'AROME est approchée à partir de l'humidité relative et peut différer de `cloud_cover_low`. Un stratus peut donc être manqué. Piste : utiliser aussi `cloud_cover_low` comme signal de présence, et les profils pour l'altitude.
-- Les niveaux sont espacés d'environ 250 à 550 m : une couche mince peut passer entre deux.
-- `summitNear` ne connaît que les tuiles de relief déjà chargées, et retient le maximum de toute la tuile : le rayon réel dépend du zoom (et les tuiles de zooms différents se mélangent dans `demMax`).
-- Chaque déplacement peut demander 56 points × 32 variables. Vérifier le décompte du quota gratuit d'Open-Meteo et réduire si nécessaire.
-
-**Méthode imposée** : regarder les vraies données avant de changer un seuil. Le bouton « Diagnostic mer de nuages », sous la carte, donne les valeurs du modèle, le résultat de la détection et l'état du relief. Comparer avec une webcam ou une image satellite à la même heure. Consigner les cas dans `docs/mer-de-nuages.md`.
+- L'altitude des couches vient de l'humidité à neuf niveaux espacés de 250 à 600 m (`rhToCc`) : précision d'environ 200 m, une couche mince peut passer entre deux niveaux (elle est alors rendue comme « ciel couvert sous 2 500 m », sans altitude).
+- Sous 540 m (niveau 950 hPa) le brouillard de plaine n'est pas situé.
+- Le géopotentiel est relu une fois par demi-journée seulement.
+- Constaté en réel le 29/12/2026 à 14 h (Annecy sous une couche vers 1 000 à 1 250 m, Chamonix dégagé) ; jamais comparé à une webcam ou à une image satellite. Méthode : regarder les vraies données (bouton « Diagnostic couverture nuageuse ») avant de changer un seuil.
 
 ## 5. Exigences validées, à conserver
 
@@ -130,7 +122,7 @@ Le BERA et les webcams demandent chacun une clé personnelle gratuite, saisie da
 - Le zoom au doigt agit dans la carte seulement, jamais sur la page (`touch-action`, viewport, événements `gesture*`).
 - Interface épurée : textes d'aide et réglages dans le volet replié. Volet du point : un seul sport à la fois (score, quatre tuiles utiles à ce sport, une ligne de score dans le météogramme, ses créneaux) ; légende, détail complet et explications repliés ; altitude et modèle dans l'onglet Avancé.
 - Curseur limité à 24 h, changement de jour par les flèches, heure conservée.
-- Couches affichables et masquables depuis le menu de la carte : Temps, Vent, Pluie, Mer de nuages, BERA, Balises, Sites parapente, Webcams.
+- Couches affichables et masquables depuis le menu de la carte : Temps, Vent, Pluie, Nuages (couverture nuageuse), BERA, Balises, Sites parapente, Webcams.
 - Pas de barre d'onglets : le détail d'un point s'ouvre depuis la carte (pictogramme ou double appui) ; « Avancé » contient la comparaison des modèles.
 - Pictogrammes météo dessinés en SVG (`ICONS`). Aucun émoji météo.
 - Sous la pluie, un sport n'est jamais « favorable » ni « moyen ».
