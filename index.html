@@ -731,7 +731,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['open-meteo.com', 'Prévisions (Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
@@ -2486,6 +2486,9 @@ function omHost(url, range){
 /* who : lieu pour lequel on lit (true : lecture toujours urgente). Quand toutes les connexions sont prises, une place libérée va d'abord à une lecture du lieu
    ouvert à l'écran, puis à la demande la plus récente de l'utilisateur (OMQ.g avance à chaque heure ou surface demandée : les préchargements de l'heure
    quittée, encore en file, passent après), puis à la plus ancienne : ni un point ouvert ni un changement d'heure n'attendent les préchargements. */
+/* état de la source dans les paramètres : un échec tout de suite, un succès au plus une fois par minute */
+const OMN = srcName(OMH[0]);
+function omSeen(err){ const o = SRC[OMN]; if(err || !o || o.err || Date.now() - o.t > 6e4) srcMark(OMN, err); }
 function omNext(){ const q = OMQ.q; if(!q.length) return; const open = sheetOpen() ? S.place : null; let k = q.findIndex(w => w.who === true || (w.who && w.who === open));
   if(k < 0){ k = 0; for(let i = 1; i < q.length; i++) if(q[i].g > q[k].g) k = i; }
   q.splice(k, 1)[0].r(); }
@@ -2494,8 +2497,8 @@ async function omFetch(url, range, who, host){
   /* cache HTTP du navigateur écarté (no-store) : il mélangerait des plages d'anciennes versions d'un fichier, et refuse parfois des lectures simultanées
      du même fichier (ERR_CACHE_OPERATION_NOT_SUPPORTED, relevé le 29/12/2026). Dépôt saturé (réponse 5xx) : nouvel essai, comme pour une coupure. */
   try{ for(let k = 0; ; k++){ const h = k ? 0 : host != null ? host : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
-    try{ const r = await fetch(u, {cache: 'no-store', headers: {Range: range}}); OMQ.f[h] = 0; if(r.status < 500 || k >= 2) return r; }
-    catch(e){ OMQ.f[h]++; if(k >= 2) throw new Error('champs météo injoignables'); }
+    try{ const r = await fetch(u, {cache: 'no-store', headers: {Range: range}}); OMQ.f[h] = 0; if(r.status < 500 || k >= 2){ omSeen(r.status < 500 ? '' : 'erreur ' + r.status); return r; } }
+    catch(e){ OMQ.f[h]++; if(k >= 2){ omSeen('injoignable'); throw new Error('champs météo injoignables'); } }
     await new Promise(r => setTimeout(r, 300 * k)); } }
   finally{ OMQ.n--; omNext(); }
 }
@@ -2533,13 +2536,13 @@ async function omIndex(model){
   const c = OM.idx.get(model); if(c && Date.now() - c.t < 6e5) return c.v;
   /* au lancement, l'index a déjà été demandé par l'en-tête de la page (window.__ix), sans attendre le reste */
   let j = null; const pre = window.__ix && window.__ix[model]; if(pre){ delete window.__ix[model]; j = await pre; }
-  if(!j){ let r; try{ r = await fetch(OMB + model + '/latest.json'); }catch(e){ srcMark('Champs AROME', 'injoignable'); throw new Error('champs météo injoignables'); }
-    if(!r.ok){ srcMark('Champs AROME', 'erreur ' + r.status); throw new Error('champs météo : erreur ' + r.status); }
+  if(!j){ let r; try{ r = await fetch(OMB + model + '/latest.json'); }catch(e){ srcMark(OMN, 'injoignable'); throw new Error('champs météo injoignables'); }
+    if(!r.ok){ srcMark(OMN, 'erreur ' + r.status); throw new Error('champs météo : erreur ' + r.status); }
     j = await r.json(); }
   const m = /BBOX\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(j.crs_wkt || '');
   if(!m || !j.valid_times || !j.valid_times.length) throw new Error('champs météo : grille non reconnue');
   const v = {ref: Date.parse(j.reference_time), t0: Date.parse(j.valid_times[0]), t1: Date.parse(j.valid_times[j.valid_times.length - 1]), bb: m.slice(1).map(Number)};
-  OM.idx.set(model, {t: Date.now(), v}); srcMark('Champs AROME', ''); return v;
+  OM.idx.set(model, {t: Date.now(), v}); srcMark(OMN, ''); return v;
 }
 /* adresse du fichier d'une échéance : dernier calcul du modèle, ou, pour une heure déjà passée, le calcul qui la précédait (toutes les 3 h pour AROME, 1 h pour le pas de 15 min).
    L'heure du calcul elle-même est lue dans le précédent : le premier fichier d'un calcul n'a ni pluie, ni neige, ni rafales, ni nuages (relevé du 29/12/2026). */
@@ -3552,7 +3555,9 @@ async function refresh(){
     follow(S.P);
     $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 40);
     if(sheetOpen() && S.pane === 'mod'){ await loadCompare(); renderCompare(); }
-  }catch(e){ if(seq === refSeq) showErr(e.message); }
+  }catch(e){ if(seq === refSeq){ showErr(e.message);
+    /* aucune prévision pour ce lieu : le dire dans la page (le bandeau se ferme d'un appui) et proposer de réessayer */
+    if(!S.P) $('#synTxt').innerHTML = 'Prévisions indisponibles pour l\'instant. <button class="btn" type="button" id="synRetry">Réessayer</button>'; } }
 }
 function srcNote(){
   const e = $('#srcNote'), P = S.P, on = !!(P && P.src); e.classList.toggle('hide', !on);
@@ -3665,7 +3670,7 @@ async function setPane(t){
   ['jour', 'prev', 'sport', 'neige', 'mod'].forEach(k => $('#tab-' + k).classList.toggle('hide', k !== t));
   if(t === 'jour' && S.P){ JR.key = ''; renderJour(); }
   if(t === 'mod'){ if(XS.data && S.P) drawXs(); try{ await loadCompare(); renderCompare(); }catch(e){ showErr(e.message); } }
-  if(t === 'prev' && S.P){ renderMeteo(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
+  if(t === 'prev' && S.P){ renderMeteo(); renderSnd(); $('#scroll').scrollLeft = Math.max(0, S.sel * PXH - 60); }
 }
 /* ---------- « Où ki fé bo ? » : les lieux classés par sport et par jour (favoris ou lieux affichés sur la carte) ---------- */
 const BD = {src: store.get('mm_boardsrc', 'favs'), day: null, places: [], Ps: [], seq: 0};
@@ -3886,6 +3891,7 @@ $('#sheetClose').addEventListener('click', closeSheet);
 $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hide') ? openMenu() : closeMenu());
 $('#menuClose').addEventListener('click', closeMenu);
 $('#err').addEventListener('click', () => showErr(''));
+$('#synTxt').addEventListener('click', e => { if(e.target.id === 'synRetry') refresh(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ favList(false); closeMenu(); closeBoard(); closeSheet(); } });
 $('#optBase').addEventListener('change', e => { if(map){ setBase(e.target.value); syncMenu(); } });
 $('#altLv').addEventListener('change', e => { altLv = +e.target.value; store.set('mm_altlv', altLv); if(mapParam === 'alt'){ renderLegend(); drawWx(); } renderCfg(); });
@@ -4047,6 +4053,10 @@ document.addEventListener('visibilitychange', () => {
   OM.win.clear(); SF.rdy.clear(); DAYS.c.forEach(e => { e.t = 0; }); refreshLayers();
   if(away > 72e5 && sheetOpen() && S.place) refresh();
 });
+/* retour du réseau après une coupure (tunnel, vallée sans couverture) : ce qui a échoué entre-temps est relu sans attendre un geste ; le délai laisse
+   la connexion s'établir et absorbe les retours répétés d'un réseau instable */
+let onT = 0;
+window.addEventListener('online', () => { clearTimeout(onT); onT = setTimeout(() => { if(!map || !mapTimes) return; refreshLayers(); if(sheetOpen() && S.place && !S.P) refresh(); }, 1500); });
 const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].some(k => { try{ return localStorage.getItem(k) != null; }catch(e){ return true; } });
 layout();
 omLib().catch(() => {});
