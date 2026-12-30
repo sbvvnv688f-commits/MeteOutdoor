@@ -5347,6 +5347,9 @@ function netWatch(){
 }
 window.addEventListener('online', () => { clearTimeout(onT); onT = setTimeout(() => { netN = 0; netBack(true); }, 1500); });
 const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].some(k => { try{ return localStorage.getItem(k) != null; }catch(e){ return true; } });
+/* mode parapente posé dès le lancement : jusqu'à la v33 la classe n'arrivait qu'à l'ouverture d'un point ou au choix d'un sport, et le choix « Plafond »
+   manquait au menu Affichage d'ici là (relevé du 30/12/2026, essais/sc_volcls.mjs) */
+document.body.classList.toggle('vol', S.sport === 'vol');
 layout();
 omLib().catch(() => {});
 initMap();
