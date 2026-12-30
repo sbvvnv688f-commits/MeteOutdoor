@@ -276,6 +276,10 @@ section{animation:pop .2s ease-out}
 .zbar.min .chips,.zbar.min p,.zbar.min #zBoard{display:none}
 #radarBar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--ink2)}
 #radarBar.hide{display:none}
+/* radar affiché : il ne reste que sa barre dans le bandeau du bas (demande du 30/12/2026) */
+.tpanel.rad .tbar,.tpanel.rad .days,.tpanel.rad #mapHour,.tpanel.rad .ticks{display:none}
+.tpanel.rad #radarBar{margin-top:0}
+.tpanel.rad #radarPlay{width:44px;height:34px;font-size:13px}
 #radarBar span{flex:0 0 auto;min-width:98px;font-weight:600;color:var(--ink)}
 #radarBar .rwrap{position:relative;flex:1;min-width:0;display:flex}
 #radarBar input{flex:1;min-width:0;margin:0}
@@ -2574,13 +2578,20 @@ async function rainPopup(lat, lon){
   L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
   try{ const txt = await rainIn(lat, lon, !!(v && v.sn)); el.querySelector('span').textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.querySelector('span').textContent = 'Prévision indisponible : ' + e.message; }
 }
+/* Radar affiché : il ne reste que sa barre dans le bandeau du bas (plus de jours ni de curseur des heures). La carte revient donc à l'heure en cours, pour que
+   les pictogrammes disent le temps de maintenant ; l'heure choisie auparavant est reprise quand on quitte le radar. */
+function radarNow(on){
+  if(!mapTimes) return;
+  if(on){ play(false); const s = new Date(Date.now() + mapOff * 1000).toISOString().slice(0, 13), k = mapTimes.findIndex(t => t.slice(0, 13) === s); if(k >= 0 && k !== mapT){ RAD.back = mapT; setMapT(k); } }
+  else if(RAD.back != null){ const k = RAD.back; RAD.back = null; setMapT(k); }
+}
 async function loadLive(){
   if(!map) return;
   ['sat', 'flash'].forEach(k => {
     if(LAY[k]){ if(!LIVE[k]) LIVE[k] = L.tileLayer.wms(EUM, {layers: k === 'sat' ? 'mtg_fd:rgb_geocolour' : 'mtg_fd:li_afa', format: 'image/png', transparent: true, version: '1.3.0', opacity: k === 'sat' ? .8 : .9, zIndex: k === 'sat' ? 320 : 360, maxNativeZoom: 9, attribution: 'Satellite et foudre : EUMETSAT (MTG)'});
       if(!map.hasLayer(LIVE[k])) LIVE[k].addTo(map); setInfo(k, k === 'sat' ? 'Satellite : dernière image EUMETSAT (toutes les 10 min).' : 'Foudre : détections brutes du satellite (EUMETSAT), dernières minutes ; fausses alertes possibles.'); }
     else if(LIVE[k] && map.hasLayer(LIVE[k])) map.removeLayer(LIVE[k]); });
-  const bar = on => { if($('#radarBar').classList.contains('hide') === on){ $('#radarBar').classList.toggle('hide', !on); layout(); } };
+  const bar = on => { if($('#radarBar').classList.contains('hide') === on){ $('#radarBar').classList.toggle('hide', !on); $('#tpanel').classList.toggle('rad', on); radarNow(on); layout(); } };
   if(!LAY.radar){ bar(false); rdOff(); return; }
   if(RAD.fr.length && RDV.g && Date.now() - radarAt < 3e5){ bar(true); rdOn(); return; }
   try{
@@ -2733,7 +2744,7 @@ const rdMm = L => Math.pow(Math.pow(10, L / 10) / 200, .625), rdLev = mm => mm >
 /* température du thermomètre mouillé (°C), formule de Stull (2011), d'après la température (°C) et l'humidité relative (%) */
 const rdTw = (T, RH) => T * Math.atan(.151977 * Math.sqrt(RH + 8.313659)) + Math.atan(T + RH) - Math.atan(RH - 1.676331) + .00391838 * Math.pow(RH, 1.5) * Math.atan(.023101 * RH) - 4.686035;
 /*RD-FIN*/
-const RAD = {host: '', fr: [], fut: [], seq: [], run: 0, bb: null, k: 0, pos: 0, fms: 0, play: 0, raf: 0, tm: 0};
+const RAD = {host: '', fr: [], fut: [], seq: [], run: 0, bb: null, k: 0, pos: 0, fms: 0, play: 0, raf: 0, tm: 0, back: null};
 const RDV = {cv: null, g: null, mk: '', M: new Map(), F: new Map(), Fp: new Set(), fk: 0, ko: new Map(), fw: null, fv: null, T: null, H: new Map(), Hp: new Set(), Hk: new Map(), P: new Map(),
   ty: null, tyK: '', tyV: 0, tyT: 0, tyU: true, tv: null, lv: null, fl: null, oc: null, ox: null, im: null, u: null, z: 0, att: false, a: null, dp: -1, dk: '', df: null, dw: [], ms: 0, sl: 0, slow: false, out: ''};
 /* RD_TW : en dessous de cette température du thermomètre mouillé (°C), au sol, les précipitations sont dessinées en neige. Calé le 30/12/2026 sur 1,1 million de
@@ -3038,10 +3049,11 @@ function rdMove(){
 }
 /* la vue est tout entière hors du domaine du modèle de la pluie prévue (AROME : la France et ses abords) : rien n'y sera dessiné à droite du trait du curseur */
 const rdOut = () => { const b = RAD.bb; if(!b || !map) return false; const v = map.getBounds(); return v.getNorth() < b[0] || v.getSouth() > b[2] || v.getEast() < b[1] || v.getWest() > b[3]; };
+/* l'explication du radar est dans la légende (le bandeau du bas ne porte plus que la barre du radar) : elle est récrite quand la vue entre dans le domaine du
+   modèle ou en sort, et à l'arrivée de la pluie prévue ; un message de panne laissé dans le bandeau est effacé */
 function rdInfo(){
-  const out = rdOut(), txt = 'Radar de pluie observé' + (out ? ' ; pas de pluie prévue ici : le modèle AROME ne couvre que la France et ses abords · touchez la carte pour lire l\u2019intensité à cet endroit.'
-    : (RAD.fut.length ? ' ; à droite du trait du curseur, pluie prévue par le modèle AROME : une prévision, pas le prolongement du radar' : '') + ' · touchez la carte pour savoir quand il pleuvra à cet endroit.');
-  if(info.radar !== txt) setInfo('radar', txt);
+  const st = rdOut() ? 'o' : RAD.fut.length ? 'f' : '-'; if(info.radar) setInfo('radar', '');
+  if(st !== RDV.out){ RDV.out = st; renderLegend(); }
 }
 /* radar affiché : mention de la source, géométrie, et relecture de la liste des images toutes les 5 min tant qu'il reste à l'écran */
 function rdOn(){
@@ -3127,7 +3139,9 @@ function renderLegend(){
   if(LAY.trace) out.push('<b>Itinéraires hivernaux</b>' + sw('#003dc4', 'à ski ou à raquettes (IGN)') + '<br>en pointillé : passage délicat<br>indicatifs : ne disent rien des conditions');
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
   if(LAY.shade) out.push('<b>Ombres du relief</b>' + sw('rgba(20,30,70,.55)', 'à l\'ombre à l\'heure choisie, par ciel dégagé'));
-  if(LAY.radar) out.push('<b>Radar, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + '<br><span><i class="lsn"></i>neige,</span>estimée d\u2019après la température prévue au sol');
+  if(LAY.radar) out.push('<b>Radar, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + '<br><span><i class="lsn"></i>neige,</span>estimée d\u2019après la température prévue au sol'
+    + (RDV.out === 'o' ? '<br>pas de pluie prévue ici : le modèle AROME ne couvre que la France et ses abords' : RDV.out === 'f' ? '<br>à droite du trait du curseur : pluie prévue (modèle AROME)' : '')
+    + '<br>touchez la carte pour l\u2019intensité en un lieu');
   if(LAY.sat || LAY.flash) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
   if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
   if(LAY.nivo) out.push('<b>Neige mesurée</b>' + sw('#111', 'hauteur de neige au sol, en cm') + '<br>France : relevés publiés le lendemain · Suisse : mesure de 7 h');
