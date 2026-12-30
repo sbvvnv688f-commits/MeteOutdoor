@@ -588,7 +588,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <label title="Webcams"><input type="checkbox" name="lay" value="cam"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Webcams</span></label>
           <label title="Viseur au centre : valeurs sous le viseur"><input type="checkbox" name="lay" value="aim"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Viseur</span></label>
         </div></div>
-  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; pictogrammes, surfaces, flèches de vent, zones et pluie prévue : champs AROME, ARPEGE et ECMWF publiés par Open-Meteo (CC BY 4.0). BERA : Météo-France, relayé par le réseau européen EAWS. Pentes et itinéraires hivernaux : © IGN. Relief : Mapzen, AWS Terrain Tiles. Balises et sites de vol : FFVL (data.gouv.fr), OpenWindMap, OpenStreetMap. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; pictogrammes, surfaces, flèches de vent, zones et pluie prévue : champs AROME, ARPEGE et ECMWF publiés par Open-Meteo (CC BY 4.0). BERA : Météo-France, relayé par le réseau européen EAWS. Pentes et itinéraires hivernaux : © IGN. Relief : Mapzen, AWS Terrain Tiles. Balises et sites de vol : FFVL (data.gouv.fr), OpenWindMap, OpenStreetMap ; stations suisses : MétéoSuisse. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
   <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
     <div class="sheethead"><h2 class="stitle">Paramètres</h2><button class="x" id="setClose" aria-label="Fermer">×</button></div>
@@ -616,7 +616,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couche « Pentes » : carte des pentes de l'IGN (relief à maille de 5 m), en France et dans une bande d'une vingtaine de kilomètres au-delà des frontières ; plus loin, les pentes sont calculées sur un relief plus grossier, qui lisse les petites barres et les couloirs et sous-estime les pentes. « Itinéraires ski » : traces de randonnée hivernale relevées par l'IGN dans les Alpes et les Pyrénées, indicatives, sans égard aux conditions du jour. « Ombres du relief » : calculées sur un relief à maille d'environ 10 à 50 m. Aucune de ces couches ne remplace la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
       <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile blanc : le terrain est dans le nuage. Voile gris : le terrain est sous les nuages (plus il est sombre, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
-      <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
+      <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     </details></div>
     <p class="muted" id="verTxt">OÙKIFÉBO v32</p>
@@ -731,7 +731,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geo.admin.ch', 'Mesures de MétéoSuisse (stations, neige)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
@@ -3327,10 +3327,42 @@ function paintSea(cv, el, c){
   ctx.putImageData(seaImg, 0, 0);
 }
 
-/* ---------- couche balises (FFVL + Pioupiou) ----------
+/* ---------- couche balises (FFVL, Pioupiou, stations de MétéoSuisse) ----------
    Depuis fin 2026 les adresses data.ffvl.fr/json/*.json répondent 403. La FFVL publie les mêmes données sur data.gouv.fr (Licence Ouverte, CORS ouvert, sans clé ;
    vérifié en réel le 29/12/2026) : relevés rafraîchis toutes les 5 min (170 balises actives, vent en km/h), liste des balises (645), terrains de pratique (2 596).
    L'adresse « /datasets/r/<identifiant> » redirige vers le dernier fichier. La liste des balises porte aussi des coordonnées de contact : elles ne sont pas lues. */
+/* Stations automatiques de MétéoSuisse (v33) : relevés des 10 dernières minutes de 159 stations (VQHA80.csv, 16 ko, heures en temps universel, valeur
+   manquante « - ») et liste des stations avec leurs coordonnées (ogd-smn_meta_stations.csv, 12 ko sur le réseau, codée en Latin-1). Données ouvertes de
+   MétéoSuisse, CORS ouvert, sans clé ; colonnes d'après la légende officielle (VQHA80_fr.txt) : tre200s0 température en °C, dkl010z0 direction du vent,
+   fu3010z0 vent moyen et fu3010z1 rafale en km/h. Vérifié en réel le 30/12/2026 (150 stations avec vent, dont Gornergrat, Les Diablerets, Les Attelas,
+   col du Grand-Saint-Bernard, La Dôle). La liste des stations n'est lue qu'une fois par séance. */
+const SMN = 'https://data.geo.admin.ch/', SMN_NOW = SMN + 'ch.meteoschweiz.messwerte-aktuell/VQHA80.csv', SMN_META = SMN + 'ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv';
+/* emprise de la Suisse [sud, ouest, nord, est] : une source suisse en panne n'est signalée que si la carte la montre */
+const CHB = [45.8, 5.9, 47.85, 10.55], chView = () => { const b = map.getBounds(); return b.getSouth() <= CHB[2] && b.getNorth() >= CHB[0] && b.getWest() <= CHB[3] && b.getEast() >= CHB[1]; };
+/* fichier CSV à point-virgule → lignes de cellules, guillemets retirés */
+async function csvGet(url, enc, nom){
+  let r; try{ r = await tfetch(url); }catch(e){ throw new Error(nom + ' injoignable'); }
+  if(!r.ok) throw new Error(nom + ' : erreur ' + r.status);
+  return new TextDecoder(enc).decode(await r.arrayBuffer()).split(/\r?\n/).map(l => l.split(';').map(c => c.replace(/^"|"$/g, '')));
+}
+let smnMeta = null;
+async function smnLoad(){
+  if(!smnMeta){
+    const L = await csvGet(SMN_META, 'windows-1252', 'MétéoSuisse'), H = L[0] || [], ix = k => H.indexOf(k);
+    const a = ix('station_abbr'), n = ix('station_name'), la = ix('station_coordinates_wgs84_lat'), lo = ix('station_coordinates_wgs84_lon'), z = ix('station_height_masl'), u = ix('station_url_fr');
+    if(a < 0 || la < 0 || lo < 0) throw new Error('liste des stations MétéoSuisse illisible');
+    const m = new Map(); L.slice(1).forEach(c => { if(c.length >= H.length && c[a] && c[la] !== '' && c[lo] !== '') m.set(c[a], {name: c[n] || c[a], lat: +c[la], lon: +c[lo], alt: +c[z] || null, url: u >= 0 ? web(c[u]) : ''}); });
+    if(!m.size) throw new Error('liste des stations MétéoSuisse illisible');
+    smnMeta = m;
+  }
+  const L = await csvGet(SMN_NOW, 'utf-8', 'MétéoSuisse'), H = L[0] || [], ix = k => H.indexOf(k), iT = ix('tre200s0'), iD = ix('dkl010z0'), iV = ix('fu3010z0'), iG = ix('fu3010z1');
+  if(iV < 0 || iD < 0) throw new Error('relevés MétéoSuisse illisibles');
+  const out = [], num = v => v == null || v === '' || v === '-' || isNaN(+v) ? null : +v;
+  L.slice(1).forEach(c => { const s = smnMeta.get(c[0]), d = String(c[1] || ''); if(!s || !/^\d{12}$/.test(d)) return;
+    out.push({src: 'MétéoSuisse', name: s.name, lat: s.lat, lon: s.lon, alt: s.alt, avg: num(c[iV]), max: iG < 0 ? null : num(c[iG]), dir: num(c[iD]), temp: iT < 0 ? null : num(c[iT]),
+      date: new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10), +d.slice(10, 12))), url: s.url, lk: 'Fiche de la station'}); });
+  return out;
+}
 const DGR = 'https://www.data.gouv.fr/api/1/datasets/r/', FFVL_REL = DGR + '047b2ab9-627f-4e5f-9d68-5b948433c61d', FFVL_BAL = DGR + '8d795154-9145-4ab2-99de-6768a36f31ea', FFVL_TER = DGR + '4375c95d-cf26-4e71-b72d-2e09be5a0e36';
 let balData = null, balAt = 0, balMiss = [], balList = null, balP = null;
 async function loadBal(){
@@ -3339,7 +3371,7 @@ async function loadBal(){
     /* une seule lecture à la fois, attendue par les appels qui se suivent */
     if(!balP) balP = (async () => {
     /* la liste des balises ne change que rarement : lue une fois par séance */
-    const res = await Promise.allSettled([balList ? Promise.resolve(balList) : getJSON(FFVL_BAL), getJSON(FFVL_REL), getJSON('https://api.openwindmap.org/v1/live-with-meta/all')]);
+    const res = await Promise.allSettled([balList ? Promise.resolve(balList) : getJSON(FFVL_BAL), getJSON(FFVL_REL), getJSON('https://api.openwindmap.org/v1/live-with-meta/all'), smnLoad()]);
     const out = [], miss = [], num = v => v == null || v === '' || isNaN(+v) ? null : +v;
     if(res[0].status === 'fulfilled' && res[1].status === 'fulfilled' && Array.isArray(res[0].value) && Array.isArray(res[1].value)){
       balList = res[0].value;
@@ -3352,13 +3384,15 @@ async function loadBal(){
       ((res[2].value || {}).data || []).forEach(p => { const m = p.measurements || {}, lo = p.location || {}; if(lo.latitude == null) return;
         out.push({src: 'Pioupiou', name: (p.meta && p.meta.name) || ('Pioupiou ' + p.id), lat: +lo.latitude, lon: +lo.longitude, alt: null, avg: num(m.wind_speed_avg), max: num(m.wind_speed_max), dir: num(m.wind_heading), temp: null, date: new Date(m.date), url: 'https://www.openwindmap.org/PP' + p.id}); });
     } else miss.push('Pioupiou');
+    if(res[3].status === 'fulfilled') res[3].value.forEach(b => out.push(b)); else miss.push('MétéoSuisse');
     balData = out.filter(b => isFinite(b.lat) && isFinite(b.lon) && b.avg != null); balAt = Date.now();
-    balMiss = miss; if(miss.length === 2) balData = null;
+    balMiss = miss; if(miss.length === 3) balData = null;
     })().then(() => { balP = null; }, () => { balP = null; });
     await balP;
   }
   drawBal();
-  setInfo('bal', !balData ? 'Balises : sources FFVL et Pioupiou injoignables.' : 'Balises : ' + G.bal.getLayers().length + ' affichées' + (balMiss.length ? ' · source indisponible : ' + balMiss.join(', ') : ''));
+  const miss = balMiss.filter(m => m !== 'MétéoSuisse' || chView());
+  setInfo('bal', !balData ? 'Balises : sources injoignables (FFVL, OpenWindMap, MétéoSuisse).' : 'Balises : ' + G.bal.getLayers().length + ' affichées' + (miss.length ? ' · source indisponible : ' + miss.join(', ') : ''));
 }
 function drawBal(){
   G.bal.clearLayers(); if(!balData || !LAY.bal) return;
@@ -3367,7 +3401,7 @@ function drawBal(){
     const ic = L.divIcon({className: '', iconSize: [64, 22], html: `<div class="bz obs" style="border-color:${windCol(b.avg)};opacity:${stale ? .45 : 1}">${arrowSvg(b.dir, 18, '#fff')}${r0(b.avg)}/${r0(b.max)}</div>`});
     const when = isNaN(b.date) ? '' : b.date.toLocaleString('fr-FR', {weekday: 'short', hour: '2-digit', minute: '2-digit'});
     const el = document.createElement('div');
-    el.innerHTML = `<b>${esc(b.name)}</b>${b.alt ? ' · ' + r0(b.alt) + ' m' : ''}<br>Vent ${r0(b.avg)} km/h ${cardinal(b.dir)}, rafale ${r0(b.max)} km/h${b.temp != null ? '<br>Température ' + r0(b.temp) + ' °C' : ''}<br><span style="color:#666">${esc(b.src)} · relevé ${esc(when)}${stale ? ' (ancien)' : ''}${b.hs ? ' · balise signalée en maintenance' : ''}</span>${b.url ? `<br><a href="${esc(String(b.url).replace(/^http:/, 'https:'))}" target="_blank" rel="noopener">Historique de la balise</a>` : ''}<br>`;
+    el.innerHTML = `<b>${esc(b.name)}</b>${b.alt ? ' · ' + r0(b.alt) + ' m' : ''}<br>Vent ${r0(b.avg)} km/h ${cardinal(b.dir)}, rafale ${r0(b.max)} km/h${b.temp != null ? '<br>Température ' + r0(b.temp) + ' °C' : ''}<br><span style="color:#666">${esc(b.src)} · relevé ${esc(when)}${stale ? ' (ancien)' : ''}${b.hs ? ' · balise signalée en maintenance' : ''}</span>${b.url ? `<br><a href="${esc(String(b.url).replace(/^http:/, 'https:'))}" target="_blank" rel="noopener">${esc(b.lk || 'Historique de la balise')}</a>` : ''}<br>`;
     el.appendChild(pick(b.lat, b.lon, b.name, b.alt));
     L.marker([b.lat, b.lon], {icon: ic, title: b.name}).bindPopup(el).addTo(G.bal); dense();
   });
