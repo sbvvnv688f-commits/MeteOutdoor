@@ -305,7 +305,7 @@ section{animation:pop .2s ease-out}
 .wf b{display:inline-block;font-size:10px;color:#111;background:rgba(255,255,255,.8);border-radius:5px;padding:0 3px;margin-top:-2px}
 .wfdot{display:block;width:5px;height:5px;border-radius:50%;background:#888;margin:12px auto 0}
 .zlab{font-size:10.5px;font-weight:700;color:#111;text-align:center;line-height:16px;background:rgba(255,255,255,.7);border-radius:6px}
-.mapleg i.zgrad{display:inline-block;width:90px;height:9px;border-radius:5px;vertical-align:middle;margin:0 5px;background:linear-gradient(90deg,#dc3c3d,#fbb315,#0aac23)}
+.mapleg i.zgrad{display:inline-block;width:90px;height:9px;border-radius:5px;vertical-align:middle;margin:0 5px;background:linear-gradient(90deg,#c62828 0 25%,#f0803c 25% 50%,#fad22e 50% 75%,#45b058 75% 88%,#065a2b 88%)}
 .wherebtn{position:absolute;left:10px;bottom:calc(var(--tb, 110px) + 8px);z-index:500;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;letter-spacing:.01em;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:pointer}
 #boardT th,#boardT td{text-align:center;padding:6px 5px}
 #boardT td:first-child,#boardT th:first-child{text-align:left;position:sticky;left:0;background:var(--card);max-width:42vw;overflow:hidden;text-overflow:ellipsis}
@@ -5367,7 +5367,11 @@ function zoneVal(r, k, Hs){
   let best = 0; for(let i = 0; i + 2 < v.length; i++) best = Math.max(best, (v[i] + v[i + 1] + v[i + 2]) / 3);
   return Math.round(best);
 }
-const zoneCol = v => { const m = (a, b, t) => Math.round(a + (b - a) * t), A = [220, 60, 61], B = [251, 179, 21], C = [10, 172, 35], t = clamp(v, 0, 100) / 50, x = t < 1 ? [A, B, t] : [B, C, t - 1]; return `rgb(${m(x[0][0], x[1][0], x[2])},${m(x[0][1], x[1][1], x[2])},${m(x[0][2], x[1][2], x[2])})`; };
+/* v40 (demande du 30/12/2026 : « contraste un peu plus les différents niveaux, les verts sont trop proches les uns des autres ») : cinq paliers nets au lieu
+   d'un dégradé continu, calés sur les classes de la note (défavorable, médiocre, moyen, favorable) ; le favorable est coupé en deux, vert clair de 75 à 87,
+   vert foncé à partir de 88. Passage d'un palier à l'autre sur 4 points, pour que les limites ne crénellent pas. */
+const ZSTOP = [[0, 198, 40, 40], [23, 198, 40, 40], [27, 240, 128, 60], [48, 240, 128, 60], [52, 250, 210, 46], [73, 250, 210, 46], [77, 69, 176, 88], [86, 69, 176, 88], [90, 6, 90, 43], [100, 6, 90, 43]];
+const zoneCol = v => { v = clamp(v, 0, 100); let k = 1; while(k < ZSTOP.length - 1 && v > ZSTOP[k][0]) k++; const a = ZSTOP[k - 1], b = ZSTOP[k], t = b[0] > a[0] ? (v - a[0]) / (b[0] - a[0]) : 0, m = i => Math.round(a[i] + (b[i] - a[i]) * t); return `rgb(${m(1)},${m(2)},${m(3)})`; };
 /* plafond estimé d'une case : le plus haut de la journée, au-dessus du sol (thermiques secs d'après 850 et 700 hPa, bornés par la base des cumulus) */
 function zonePlaf(r){
   const h = r.hourly; let best = null;
