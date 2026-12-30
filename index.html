@@ -467,6 +467,11 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 #pvFoot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 #pvFoot .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;font-size:15px;background:var(--card);color:var(--ink);text-decoration:none}
 .hide{display:none!important}
+:root{--best:#065a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--best:#5fd97a}}
+:root[data-theme=dark]{--best:#5fd97a}
+.wk i.all,.dot.all{background:var(--best)!important;outline:1.5px solid var(--best);outline-offset:2px}
+.dot.all{display:inline-block;width:10px;height:10px;border-radius:50%}
 .snq{color:var(--snow);white-space:nowrap}.snq svg{vertical-align:-1px;margin-right:2px}.wx .snq,.aim .snq{color:#b93a80}
 /* ---------- v38 : verre dépoli et ciel du moment (demande du 30/12/2026 : « cette transparence de verre poli pour un peu toutes les fenêtres »,
    « un fond dépendant de la météo et du moment de la journée », puis « applique également le verre transparent pour la barre en bas de la carte ») ----------
@@ -603,7 +608,7 @@ header{border-width:0 0 1px}
       <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Chaque heure de jour reçoit une note sur 100 pour le sport choisi : favorable à partir de 75, moyenne de 50 à 74, médiocre de 25 à 49, défavorable en dessous. Le créneau écrit à droite est la plus longue suite d'heures favorables de la journée (au moins 2 h, sinon « aucun ») ; pour aujourd'hui, seules les heures à venir comptent. Touchez une case pour voir cette heure en détail.</p>
         <p class="muted">La note part du vent, des rafales, des précipitations, de la température, du ciel et du risque d'orage. Une heure de pluie n'est jamais favorable ni moyenne ; la neige plafonne la note à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Trail et ski : le grand bleu est le mieux noté, un ciel couvert coûte jusqu'à 12 points, un plafond bas ou le brouillard de 18 à 35. Trail : la note baisse dès 35 km/h de rafales ou 25 km/h de vent moyen, et quand la température ressentie sort de la plage 0 à 20 °C, par le froid comme par le chaud.</p>
         <p class="muted">Ski de rando : la météo seule donne au mieux 82. La neige fraîche des trois derniers jours ajoute jusqu'à 18 points (environ 9 pour 10 cm, 18 à partir de 30 cm), surtout si elle est tombée depuis moins de 24 h et que le ciel est dégagé. Un redoux depuis la chute (à partir de 0 °C, tout est perdu à +4 °C) ou du vent fort (rafales de plus de 40 km/h) retire ce bonus. Attention : une grosse chute récente améliore le ski et augmente le risque d'avalanche ; la note n'en tient pas compte, lisez le BERA.</p>
-        <p class="muted">Liste « 7 jours » : la pastille d'un jour n'est verte que s'il compte au moins 5 heures de jour favorables (pour aujourd'hui, parmi les heures qui restent) ; sinon elle est au mieux jaune. La pastille des jours les plus lointains est une estimation, calculée sur moins de grandeurs (ni plafond nuageux, ni vent en altitude). Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
+        <p class="muted">Liste « 7 jours » : la pastille d'un jour n'est verte que s'il compte au moins 5 heures de jour favorables (pour aujourd'hui, parmi les heures qui restent) ; sinon elle est au mieux jaune. Quand toutes les heures de 9 h à 17 h sont favorables, la pastille est cerclée. La pastille des jours les plus lointains est une estimation, calculée sur moins de grandeurs (ni plafond nuageux, ni vent en altitude). Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
         <p class="muted">Parapente : note pensée pour le vol thermique. Elle baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis elle est modulée par le potentiel thermique (formule publiée par Soaringmeteo ; flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne ». Le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, borné par la base des cumulus.</p>
         <p class="muted">Notes indicatives. Elles n'intègrent pas le risque d'avalanche : consultez le BERA.</p></details>
     </div>
@@ -1248,6 +1253,9 @@ function layerOf(P, i, top){
    24 h puis de moins en moins (30 % à 72 h), et rabotée par ce qu'elle a subi depuis : redoux (température maximale depuis la chute, de 0 °C : intacte,
    à +4 °C : perdue) et vent (rafale maximale depuis la chute, de 40 km/h : intacte, à 80 km/h : il n'en reste que 20 %). sn en cm, t en °C au lieu,
    g en km/h, tableaux d'heures consécutives. Les seuils sont des choix de l'appli (lectures : guides et comptes rendus de sorties, pas des mesures). */
+/* journée entièrement favorable (demande du 30/12/2026, « mets une distinction quand toute une journée est verte ») : toutes les heures de FULL_H0 à FULL_H1
+   (9 h à 17 h, aube et crépuscule non comptés) ; pour le jour en cours, seulement s'il n'est pas entamé. Pastille vert foncé cerclée (classe all). */
+const FULL_H0 = 9, FULL_H1 = 17;
 const GREEN_H = 5;   /* heures de jour favorables qu'il faut à une journée pour que sa pastille soit verte */
 function freshAt(sn, t, g, i){
   let f = 0, tm = t[i] === t[i] && t[i] != null ? t[i] : -99, gm = g[i] > 0 ? g[i] : 0;
@@ -1290,14 +1298,14 @@ function freshUse(){
 /* pastille d'un jour au-delà du profil (jours 5 à 7) : même règle que les jours du profil (meilleur niveau tenu deux heures de jour d'affilée), calculée
    sur les heures du résumé de la semaine (D.hr, voir tsDaily). Moins de grandeurs qu'un profil : ni plafond nuageux, ni vent en altitude. −1 : inconnu. */
 function weekBest(D, n, k){
-  const H = D && D.hr; if(!H) return -1; let best = -1, prev = -1, ng = 0;
+  const H = D && D.hr; if(!H) return {b: -1, full: false}; let best = -1, prev = -1, ng = 0, nf = 0;
   for(let i = n * 24; i < n * 24 + 24; i++){
     let s = -1;
     if(H.day[i] && H.t[i] === H.t[i]){ const g = H.g[i] || 0, w = g / 1.6, t = H.t[i];
       s = scoreH(k, {p: H.p[i] || 0, sn: H.sn[i] || 0, w, g, t, ta: t - (t < 10 ? w / 8 : 0), cape: H.cape[i] || 0, wc: 0, day: true, wa: g, cb: null, cct: H.cc[i] === H.cc[i] ? H.cc[i] : null, fr: k === 'ski' ? freshAt(H.sn, H.t, H.g, i) : 0}); }
-    if(s >= 75) ng++; if(s >= 0 && prev >= 0) best = Math.max(best, Math.min(s, prev)); prev = s;
+    if(s >= 75){ ng++; const hh = i - n * 24; if(hh >= FULL_H0 && hh < FULL_H1) nf++; } if(s >= 0 && prev >= 0) best = Math.max(best, Math.min(s, prev)); prev = s;
   }
-  return best >= 75 && ng < GREEN_H ? 74 : best;
+  return {b: best >= 75 && ng < GREEN_H ? 74 : best, full: best >= 75 && nf === FULL_H1 - FULL_H0};
 }
 function thermal(o){
   const lcl = o.spread != null ? Math.max(0, o.spread) * 125 : null, tc = o.tdry != null ? (lcl == null ? o.tdry : Math.min(o.tdry, lcl)) : lcl, top = tc == null ? o.cb : o.cb == null ? tc : Math.min(tc, o.cb);
@@ -1732,7 +1740,7 @@ function renderWindows(){
       const off = i < 0 || part || P.s.is_day[i] === 0 || i < P.now, v = off ? null : P.score[k][i];
       if(v != null && v > mx){ mx = v; bi = i; }
       cells += `<i${i >= 0 ? ` data-i="${i}"` : ''}${off ? ' class="off"' : ` style="background:var(${cls(v)})" title="${x} h : ${clsName(v)}"`}></i>`; }
-    const txt = part ? '…' : b ? `<b>${hr(b.a)} h – ${hr(b.b) + 1} h</b>` : `<span>${mx < 0 && d.d === today ? 'terminé' : 'aucun'}</span>`;
+    const txt = part ? '…' : b ? (hr(b.a) <= FULL_H0 && hr(b.b) + 1 >= FULL_H1 ? '<b>toute la journée</b>' : `<b>${hr(b.a)} h – ${hr(b.b) + 1} h</b>`) : `<span>${mx < 0 && d.d === today ? 'terminé' : 'aucun'}</span>`;
     h += `<div class="crr" data-i="${b ? b.a : bi}"><span class="crd">${d.d === today ? 'Aujourd\u2019hui' : dayLabel(d.d)}</span><span class="crs">${cells}</span><span class="crt">${txt}</span></div>`;
   });
   $('#win').innerHTML = h; winSel();
@@ -5084,19 +5092,20 @@ function renderJour(){
       h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? prTxt(p, s.snowfall[x] || 0) : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
     $('#hrs').innerHTML = h; $('#hrs').classList.remove('pre');
     const wkk = S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2), wkc = JR.wk.get(wkk), D = wkc && wkc.d, RL = JR.rel.get(wkk), spn = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase();
-    $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
+    $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><i class="dot all" style="margin-right:7px"></i>toute la journée favorable</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
     /* pastille du jour : le meilleur niveau tenu deux heures de jour d'affilée, heures à venir seulement pour le jour en cours. Même règle que le créneau
        favorable (bestWindow) : une pastille verte veut dire qu'un créneau existe dans l'onglet Créneaux, une heure isolée ne suffit pas. */
-    $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, sn = 0, gm = 0, best = -1, ng = 0; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13))), w0 = P.now > q.i0 && P.now <= q.i1 ? P.now : q.i0, sc = P.score[S.sport];
-      for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; sn += s.snowfall[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(x >= w0 && s.is_day[x] !== 0 && sc[x] >= 75) ng++; if(x >= w0 && x < q.i1 && s.is_day[x] !== 0 && s.is_day[x + 1] !== 0) best = Math.max(best, Math.min(sc[x], sc[x + 1])); }
+    $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, sn = 0, gm = 0, best = -1, ng = 0, nf = 0; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13))), w0 = P.now > q.i0 && P.now <= q.i1 ? P.now : q.i0, sc = P.score[S.sport];
+      for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; sn += s.snowfall[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(x >= w0 && s.is_day[x] !== 0 && sc[x] >= 75){ ng++; const hh = +P.time[x].slice(11, 13); if(hh >= FULL_H0 && hh < FULL_H1) nf++; } if(x >= w0 && x < q.i1 && s.is_day[x] !== 0 && s.is_day[x + 1] !== 0) best = Math.max(best, Math.min(sc[x], sc[x + 1])); }
       /* v40 (demande du 30/12/2026) : « pour qu'une journée soit considérée comme verte, il faut au moins 5 h dans le vert » (heures de jour, à venir pour le jour en cours) */
       if(best >= 75 && ng < GREEN_H) best = 74;
+      const full = best >= 75 && nf === FULL_H1 - FULL_H0 && !partP(P);
       if(mx < -1e8) return ''; if(partP(P)) best = -1; let wc = s.weather_code[mid];
       /* dernier jour du profil encore incomplet (AROME seul, avant la suite ARPEGE) : le résumé du jour entier vient des séries, s'il est déjà lu */
       if(D && q.i1 === P.n - 1 && +P.time[q.i1].slice(11, 13) < 23){ const m = D.time.indexOf(q.d); if(m >= 0 && D.temperature_2m_max[m] != null){ mx = D.temperature_2m_max[m]; mn = D.temperature_2m_min[m]; pr = D.precipitation_sum[m] || 0; if(D.snowfall_sum) sn = D.snowfall_sum[m] || 0; gm = D.wind_gusts_10m_max[m] || 0; wc = D.weather_code[m]; } }
-      return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(wc, 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? prTxt(pr, sn) : ''}</span><span class="ww">raf. ${r0(gm)}</span><i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : 'meilleur créneau ' + clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i>${relBars(RL, q.d)}</button>`; }).join('') +
+      return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(wc, 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? prTxt(pr, sn) : ''}</span><span class="ww">raf. ${r0(gm)}</span><i${full ? ' class="all"' : ''} title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : full ? 'toute la journée favorable' : 'meilleur créneau ' + clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i>${relBars(RL, q.d)}</button>`; }).join('') +
       (() => { const last = P.days[P.days.length - 1].d; if(!D) return '';
-        return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? prTxt(D.precipitation_sum[n], D.snowfall_sum ? D.snowfall_sum[n] || 0 : 0) : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span>${(b => `<i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${b < 0 ? '—' : 'meilleur créneau ' + clsName(b) + ' (estimation)'}" style="background:${b < 0 ? 'transparent' : 'var(' + cls(b) + ')'}"></i>`)(weekBest(D, n, S.sport))}${relBars(RL, t)}</button>`).join(''); })();
+        return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? prTxt(D.precipitation_sum[n], D.snowfall_sum ? D.snowfall_sum[n] || 0 : 0) : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span>${(({b, full}) => `<i${full ? ' class="all"' : ''} title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${b < 0 ? '—' : (full ? 'toute la journée favorable' : 'meilleur créneau ' + clsName(b)) + ' (estimation)'}" style="background:${b < 0 ? 'transparent' : 'var(' + cls(b) + ')'}"></i>`)(weekBest(D, n, S.sport))}${relBars(RL, t)}</button>`).join(''); })();
     loadWeek();
   }
   let cur = null; $('#hrs').querySelectorAll('button').forEach(b => { const on = +b.dataset.i === i; b.setAttribute('aria-pressed', on); if(on) cur = b; });
