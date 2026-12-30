@@ -2579,11 +2579,12 @@ async function rainPopup(lat, lon){
   try{ const txt = await rainIn(lat, lon, !!(v && v.sn)); el.querySelector('span').textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.querySelector('span').textContent = 'Prévision indisponible : ' + e.message; }
 }
 /* Radar affiché : il ne reste que sa barre dans le bandeau du bas (plus de jours ni de curseur des heures). La carte revient donc à l'heure en cours, pour que
-   les pictogrammes disent le temps de maintenant ; l'heure choisie auparavant est reprise quand on quitte le radar. */
+   les pictogrammes disent le temps de maintenant ; l'heure choisie auparavant est reprise quand on quitte le radar, sauf si une autre heure a été choisie
+   entre-temps (depuis la page d'un point). */
 function radarNow(on){
   if(!mapTimes) return;
-  if(on){ play(false); const s = new Date(Date.now() + mapOff * 1000).toISOString().slice(0, 13), k = mapTimes.findIndex(t => t.slice(0, 13) === s); if(k >= 0 && k !== mapT){ RAD.back = mapT; setMapT(k); } }
-  else if(RAD.back != null){ const k = RAD.back; RAD.back = null; setMapT(k); }
+  if(on){ play(false); const s = new Date(Date.now() + mapOff * 1000).toISOString().slice(0, 13), k = mapTimes.findIndex(t => t.slice(0, 13) === s); if(k >= 0 && k !== mapT){ RAD.back = [mapT, k]; setMapT(k); } }
+  else if(RAD.back){ const b = RAD.back; RAD.back = null; if(mapT === b[1]) setMapT(b[0]); }
 }
 async function loadLive(){
   if(!map) return;
