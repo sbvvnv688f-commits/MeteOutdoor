@@ -4239,6 +4239,8 @@ function regelAt(c, la, lo){
 /* curseur d'heure : dessin immédiat si l'heure est en mémoire, sinon chargement après une courte pause */
 function sfTick(){
   const k = sfKind(); if(!k || k === 'zone' || !mapTimes) return; sfDraw();
+  /* cumul de neige interrompu par une panne après son premier affichage : il est repris quand l'heure choisie lui manque */
+  if(k === 'snow' && !sfSnowAt(mapMs()) && !(SF.sn && SF.sn.p && sfIn(SF.sn.box))){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, 220); }
   if(k === 'regel' ? !sfRegelAt() : k !== 'snow' && !SF.rdy.has(sfKey(k) + '|' + mapMs())){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, tapNow() ? 0 : 220); }
 }
 /* appui sur une surface : valeur sous le doigt, puis accès aux prévisions */
