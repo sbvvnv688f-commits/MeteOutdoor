@@ -35,19 +35,19 @@ window.__ht = Date.now(); try{ if(!(navigator.connection && navigator.connection
 <style>
 :root{
   --page:#f4f3ef; --card:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
-  --accent:#257de0; --cloud:70,84,104; --ground:#b9a98f; --snow:#6a4ce2;
+  --accent:#257de0; --cloud:70,84,104; --ground:#b9a98f; --snow:#d04f95;
   --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
   --m1:#257de0; --m2:#f47230; --m3:#00b894; --m4:#f2a600; --m5:#ee7fac; --m6:#008a17; --m7:#6a4ce2; --m8:#ec4647;
 }
 /* thème sombre : suit l'appareil, sauf choix forcé dans les réglages (attribut data-theme sur <html>) */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
-  --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#9887ef;
+  --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#e070a8;
   --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23; --m7:#9887ef; --m8:#eb6263;
 }}
 :root[data-theme=dark]{
   --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
-  --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#9887ef;
+  --accent:#338ced; --cloud:205,214,228; --ground:#4d4336; --snow:#e070a8;
   --m1:#338ced; --m2:#e76624; --m3:#00a888; --m4:#d28e05; --m5:#e24d8b; --m6:#0aac23; --m7:#9887ef; --m8:#eb6263;
 }
 :root{color-scheme:light dark}
@@ -539,7 +539,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <details class="fold"><summary>Légende</summary>
       <div class="legend">
         <p><b>Ciel</b><span><i style="background:rgba(var(--cloud),.75)"></i>nuages</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:var(--accent)"></i>isotherme 0 °C</span></p>
-        <p><b>Précipitations par heure</b><span><i style="background:var(--accent)"></i>pluie, en mm</span><span><i style="background:var(--snow)"></i>neige, en cm</span></p>
+        <p><b>Précipitations par heure</b><span><i style="background:var(--accent)"></i>pluie, en mm</span><span><i style="background:var(--snow)"></i>neige, en cm, sur sa propre ligne</span></p>
         <p><b>Vent, en km/h</b><span class="lgw"><i style="background:#0aac23"></i>20<i style="background:#d19a00"></i>30<i style="background:#f1701e"></i>40<i style="background:#dc3c3d"></i>50<i style="background:#8e3bb0"></i></span><span>une flèche tous les 250 m</span></p>
         <p><b>Score <span id="lgSport"></span></b><span><i style="background:var(--good)"></i>favorable</span><span><i style="background:var(--warn)"></i>moyen</span><span><i style="background:var(--serious)"></i>médiocre</span><span><i style="background:var(--crit)"></i>défavorable</span></p>
         <p id="lgTh" class="hide"><b>Thermiques</b><span><i style="background:rgba(246,180,0,.5)"></i>air instable</span><span><i class="ln" style="background:#e0561b"></i>plafond estimé</span></p>
@@ -826,7 +826,17 @@ const MASSIFS = {1:'Chablais',2:'Aravis',3:'Mont-Blanc',4:'Bauges',5:'Beaufortai
 const RISK = {1:['#ccff66','#111','Faible'],2:['#ffff00','#111','Limité'],3:['#ff9900','#111','Marqué'],4:['#ff0000','#fff','Fort'],5:['#a00000','#fff','Très fort']};
 /* météogramme : l'en-tête (jours, heures) est un canevas à part, figé en haut du volet (MH) ; le graphique commence aux pictogrammes */
 const PXH = 20, MH = 38, Y = {ico:0, t:24, w:42, alt:78, altH:440, p:528, pH:76, s:614, sH:20};
-const Y_HR2 = Y.s + Y.sH + 4, H_TOTAL = Y_HR2 + 18;
+/* Précipitations du météogramme : la pluie (mm) et la neige (cm) ont chacune leur ligne, leur couleur et leur graduation (demande du 30/12/2026 : « fais bien la
+   distinction entre neige et pluie, par moment les deux se superposent et on ne comprend pas bien »). Jusqu'à la v34 une heure mêlée empilait les deux dans la même
+   barre, sur une graduation commune, en bleu et en violet. La ligne de la neige n'existe que s'il neige dans la période : le graphique s'allonge alors de 56 px.
+   Y.rn, Y.sn : haut de chaque ligne (−1 : absente) ; Y.rmax, Y.smax : haut de leur graduation. */
+let Y_HR2 = Y.s + Y.sH + 4, H_TOTAL = Y_HR2 + 18;
+function mgLay(P){
+  let rm = 0, sm = 0; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); if(q.rn > rm) rm = q.rn; if(q.sn > sm) sm = q.sn; }
+  const rn = rm >= .1, sn = sm >= .1, two = rn && sn, H = two ? 62 : 76;
+  Y.pH = H; Y.rn = rn || !sn ? Y.p : -1; Y.sn = sn ? (two ? Y.p + H + 10 : Y.p) : -1; Y.rmax = Math.max(2, rm); Y.smax = Math.max(2, sm);
+  Y.s = (two ? Y.sn : Y.p) + H + 10; Y_HR2 = Y.s + Y.sH + 4; H_TOTAL = Y_HR2 + 18;
+}
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
@@ -1302,7 +1312,6 @@ function renderNow(){
 const prOf = (s, i) => { const p = Math.max(0, s.precipitation[i] || 0), sn = Math.max(0, (s.snowfall && s.snowfall[i]) || 0); let rn = Math.max(0, p - sn / .7); if(sn > 0 && rn < .1) rn = 0; return {p, rn, sn}; };
 /* la même chose en texte court, pour une heure ou un cumul : la neige en cm dès qu'elle fait au moins la moitié de l'eau tombée, sinon le cumul en mm */
 const prTxt = (p, sn) => sn >= .1 && sn / .7 >= p * .5 ? (sn < 10 ? r1(sn) : r0(sn)) + ' cm' : (p < 10 ? r1(p) : r0(p)) + ' mm';
-const pMax = P => { let m = 2; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); m = Math.max(m, q.rn + q.sn); } return m; };
 /* vent en altitude du météogramme : une flèche tous les 250 m (demande du 30/12/2026 : échelle verticale plus fine), interpolée en composantes
    entre le vent à 10 m et les niveaux du modèle situés au-dessus du lieu (espacés de 250 à 550 m) ; rien au-dessus du dernier niveau */
 const wPts = (P, i) => { const s = P.s, R = Math.PI / 180, a = [], pt = (z, ws, wd) => a.push({z, u: -ws * Math.sin(wd * R), v: -ws * Math.cos(wd * R)});
@@ -1315,12 +1324,12 @@ const wAt = (a, z) => { for(let k = 1; k < a.length; k++) if(a[k].z >= z){ if(a[
 /* case « Thermiques » sous le météogramme : air instable et plafond estimé ne s'affichent que si elle est cochée (clé mm_mgth), quel que soit le sport */
 let MGTH = store.get('mm_mgth', false) === true;
 function renderGutter(){
-  const P = S.P, sc = altScale(P), g = $('#gutter'); let h = '';
+  const P = S.P, sc = altScale(P), g = $('#gutter'); let h = ''; mgLay(P);
   const add = (y, txt) => h += `<div style="top:${y}px">${txt}</div>`;
   add(Y_HR2 + 9, 'Heure'); add(Y.t + 9, 'T °C'); add(Y.w + 7, 'Vent'); add(Y.w + 23, 'rafales');
   for(let z = sc.lo; z <= sc.hi; z += 500) add(sc.y(z), z + ' m');
-  { const pm = pMax(P); let rn = false, sn = false; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); if(q.rn >= .1) rn = true; if(q.sn >= .1) sn = true; }
-    add(Y.p + 6, (pm < 10 ? r1(pm) : r0(pm)) + (rn && sn ? '' : sn ? ' cm/h' : ' mm/h')); if(rn && sn) add(Y.p + 19, 'mm · cm'); add(Y.p + Y.pH / 2 + 2, r1(pm / 2)); add(Y.p + Y.pH, '0'); }
+  { const lane = (top, mx, unit, name, col) => { add(top + 12, (mx < 10 ? r1(mx) : r0(mx)) + ' ' + unit); h += `<div style="top:${top + 12 + (Y.pH - 12) / 2}px;color:var(${col});font-weight:700">${name}</div>`; add(top + Y.pH, '0'); };
+    if(Y.rn >= 0) lane(Y.rn, Y.rmax, 'mm/h', 'Pluie', '--accent'); if(Y.sn >= 0) lane(Y.sn, Y.smax, 'cm/h', 'Neige', '--snow'); }
   add(Y.s + Y.sH/2, SPORTS.find(a => a[0] === S.sport)[2]);
   g.innerHTML = h; g.style.height = H_TOTAL + 'px';
   $('#lgSport').textContent = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase(); $('#lgTh').classList.toggle('hide', !MGTH); $('#mgTh').checked = MGTH;
@@ -1350,7 +1359,7 @@ function renderMHead(){
   mhTop(); mhSync();
 }
 function renderMeteo(){
-  const P = S.P, n = P.n, W = n * PXH, sc = altScale(P), s = P.s;
+  const P = S.P, n = P.n, W = n * PXH, sc = altScale(P), s = P.s; mgLay(P);
   const ctx = setupCanvas($('#cv'), W, H_TOTAL);
   const ink = css('--ink'), ink2 = css('--ink2'), grid = css('--grid'), axis = css('--axis'), cloud = css('--cloud'), acc = css('--accent');
   ctx.clearRect(0, 0, W, H_TOTAL); ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle';
@@ -1410,19 +1419,15 @@ function renderMeteo(){
     if(s.wind_direction_10m[i] != null){ ctx.strokeStyle = ink; arrow(ctx, x, Y.w + 7, s.wind_direction_10m[i], 12); }
     ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.fillText(r0(s.wind_gusts_10m[i]), x, Y.w + 23);
   }
-  /* précipitations : pluie en mm (bleu) et neige en cm (violet) sur la même graduation ; une heure mêlée empile les deux */
-  const pmax = pMax(P), kp = (Y.pH - 4) / pmax, yb = Y.p + Y.pH;
-  ctx.strokeStyle = grid; ctx.lineWidth = 1; [0, .5].forEach(f => { const y = Math.round(Y.p + 4 + f * (Y.pH - 4)) + .5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
-  ctx.strokeStyle = axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, yb + .5); ctx.lineTo(W, yb + .5); ctx.stroke();
-  const rain = css('--accent'), snow = css('--snow');
-  const bar = (i, y, h, col, top) => { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(i*PXH + 1, y - h, PXH - 2, h, top ? [3,3,0,0] : 0) : ctx.rect(i*PXH + 1, y - h, PXH - 2, h); ctx.fill(); };
-  for(let i = 0; i < n; i++){
-    const q = prOf(s, i); if(q.rn <= 0 && q.sn <= 0) continue;
-    const hr = q.rn > 0 ? Math.max(2, q.rn * kp) : 0, hs = q.sn > 0 ? Math.max(2, q.sn * kp) : 0, gap = hr && hs ? 1.5 : 0;
-    if(hr) bar(i, yb, hr, rain, !hs); if(hs) bar(i, yb - hr - gap, hs, snow, true);
-    /* valeur au-dessus de la barre : mm de pluie ou cm de neige, selon ce qui domine */
-    const v = Math.max(q.rn, q.sn); if(v >= .2){ ctx.fillStyle = ink; ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(v < 10 ? r1(v) : r0(v), i*PXH + PXH/2, Math.max(Y.p + 5, yb - hr - gap - hs - 6)); }
-  }
+  /* précipitations : une ligne pour la pluie (mm, bleu) et, s'il neige dans la période, une pour la neige (cm, rose), chacune avec sa graduation ;
+     la valeur est écrite au-dessus de chaque barre */
+  { const lane = (top, mx, col, key) => { const H = Y.pH, yb = top + H, kp = (H - 12) / mx;
+      ctx.strokeStyle = grid; ctx.lineWidth = 1; [12, 12 + (H - 12) / 2].forEach(d => { const y = Math.round(top + d) + .5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
+      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(0, yb + .5); ctx.lineTo(W, yb + .5); ctx.stroke();
+      for(let i = 0; i < n; i++){ const v = prOf(s, i)[key]; if(!(v >= .05)) continue; const hb = Math.max(2, v * kp);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(i*PXH + 1, yb - hb, PXH - 2, hb, [3,3,0,0]) : ctx.rect(i*PXH + 1, yb - hb, PXH - 2, hb); ctx.fill();
+        if(v >= .2){ ctx.fillStyle = ink; ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(v < 10 ? r1(v) : r0(v), i*PXH + PXH/2, yb - hb - 6); } } };
+    if(Y.rn >= 0) lane(Y.rn, Y.rmax, css('--accent'), 'rn'); if(Y.sn >= 0) lane(Y.sn, Y.smax, css('--snow'), 'sn'); }
   /* créneaux du sport choisi ; tant que le vent et les nuages en altitude ne sont pas lus : bande neutre, sans texte */
   if(partP(P)){ ctx.fillStyle = grid; ctx.fillRect(0, Y.s + 2, W, Y.sH - 4); }
   else for(let i = 0; i < n; i++){ ctx.fillStyle = css(cls(P.score[S.sport][i])); ctx.fillRect(i*PXH + .5, Y.s + 2, PXH - 1, Y.sH - 4); }
@@ -1455,7 +1460,7 @@ function renderDetail(){
     .map(c => `${r0(c.z/100)*100} m : ${r0(c.ws)} km/h ${cardinal(c.wd)}, ${r0(c.t)} °C`).join('<br>') || '—';
   const sc = pt ? wtx : SPORTS.map(([k, name]) => `<span class="dot" style="background:var(${cls(P.score[k][i])})"></span>${name} : ${P.score[k][i]}/100 (${clsName(P.score[k][i])})`).join('<br>');
   $('#detail').innerHTML =
-    `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${na ? wtx : fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
+    `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>${(q => q.rn >= .05 && q.sn >= .05 ? 'Pluie ' + r1(q.rn) + ' mm et neige ' + r1(q.sn) + ' cm' : q.sn >= .05 ? 'Neige ' + r1(q.sn) + ' cm' : q.rn >= .05 ? 'Pluie ' + r1(q.rn) + ' mm' : 'Pas de précipitations')(prOf(s, i))}<br>Isotherme 0 °C : ${na ? wtx : fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
     `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>` + (S.sport === 'vol' && !na ? volDetail(P, i) : '');
   { const al = S.sport === 'vol' && !na ? volAlerts(P, i) : []; $('#volLine').textContent = al.length ? 'À surveiller : ' + al.join(' · ') + '.' : ''; }
   renderNow(); renderSynth(); renderJour(); winSel(); if(S.pane === 'mod' && XS.data) drawXs();
