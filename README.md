@@ -10,6 +10,7 @@ OÙKIFÉBO (anciennement Météo Montagne) est une application web de météo po
 - **Point** : prévisions heure par heure et sur 7 jours avec un indice de fiabilité par jour, vigilance Météo-France du département, météogramme (nuages par altitude, isotherme 0 °C, vent tous les 250 m), créneaux favorables par sport, mode parapente (sondage, plafond des thermiques).
 - **Modèles** : 18 modèles superposés (AROME, ARPEGE, ECMWF, ICON, GFS et modèles des pays voisins), coupe verticale.
 - **Neige & BERA** : bulletin d'avalanche de Météo-France (aujourd'hui et demain, sans clé), niveau d'avalanche des pays voisins, neige mesurée au poste le plus proche, cumuls de neige en cm, limite pluie-neige, regel nocturne.
+- **Ma balise** : une station météo personnelle qui envoie ses mesures à Weather Underground s'ajoute dans les paramètres ; elle apparaît sur la carte, avec sa page de mesures (température, vent, pression, pluie, UV, rayonnement) et ses relevés sur 24 h et 7 jours.
 
 Outil d'aide à la décision : il ne remplace ni le bulletin Météo-France ni le BERA.
 
@@ -27,7 +28,7 @@ Puis ouvrir http://127.0.0.1:8000/ (pas en `file://`).
 
 ## Clés personnelles
 
-Seules les webcams (API Windy) demandent une clé gratuite, saisie dans l'application et enregistrée sur l'appareil uniquement. Une clé Météo-France (API « Données Publiques BRA ») reste facultative : elle ne sert que de secours pour le BERA. Aucune clé ne doit figurer dans ce dépôt public.
+Les webcams (API Windy) et la balise personnelle (API de Weather Underground réservée aux propriétaires de station) demandent chacune une clé gratuite, saisie dans l'application et enregistrée sur l'appareil uniquement. Une clé Météo-France (API « Données Publiques BRA ») reste facultative : elle ne sert que de secours pour le BERA. Aucune clé ne doit figurer dans ce dépôt public.
 
 ## Sources
 
