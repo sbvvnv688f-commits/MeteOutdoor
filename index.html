@@ -4595,18 +4595,36 @@ function skyOf(P, a, b){
 function synthDay(P, d){
   const s = P.s, hr = i => +P.time[i].slice(11, 13), dayI = []; for(let i = d.i0; i <= d.i1; i++) if(s.is_day[i] !== 0) dayI.push(i);
   if(!dayI.length) return '';
-  const a = dayI[0], b = dayI[dayI.length - 1], mid = dayI.filter(i => hr(i) < 13), aft = dayI.filter(i => hr(i) >= 13);
-  const k1 = mid.length ? skyOf(P, mid[0], mid[mid.length - 1]) : null, k2 = aft.length ? skyOf(P, aft[0], aft[aft.length - 1]) : null;
-  const out = [];
-  out.push(k1 && k2 && k1 !== k2 ? SKY[k1] + ' le matin, ' + SKY[k2] + ' l\'après-midi' : SKY[k1 || k2] + (k1 && k2 ? ' toute la journée' : ''));
+  const a = dayI[0], b = dayI[dayI.length - 1], mid = dayI.filter(i => hr(i) < 13), aft = dayI.filter(i => hr(i) >= 13), HUM = ['rain1', 'rain', 'snow', 'storm'];
+  let k1 = mid.length ? skyOf(P, mid[0], mid[mid.length - 1]) : null; const k2 = aft.length ? skyOf(P, aft[0], aft[aft.length - 1]) : null;
+  const out = [], sky2 = () => k1 && k2 && k1 !== k2 ? SKY[k1] + ' le matin, ' + SKY[k2] + ' l\'après-midi' : SKY[k1 || k2] + (k1 && k2 ? ' toute la journée' : '');
   const wet = dayI.filter(i => (s.precipitation[i] || 0) >= .1);
-  if(wet.length){ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0);
+  if(!wet.length) out.push(sky2());
+  else{ const mm = wet.reduce((t, i) => t + s.precipitation[i], 0), cm = wet.reduce((t, i) => t + (s.snowfall[i] || 0), 0), snowy = cm > mm * .5;
     /* le cumul est celui des heures de jour : on le précise dès que la nuit en ajoute 1 mm, sinon il contredit le total du jour de la liste « 7 jours » */
     let night = 0; for(let i = d.i0; i <= d.i1; i++) if(s.is_day[i] === 0) night += s.precipitation[i] || 0;
-    const amt = (cm > mm * .5 ? r0(cm) + ' cm' : r1(mm) + ' mm') + (night >= 1 ? ' de jour' : '');
+    const amt = ' (' + (snowy ? r0(cm) + ' cm' : r1(mm) + ' mm') + (night >= 1 ? ' de jour' : '') + ')';
+    /* Moment des précipitations (v34), d'après les heures de jour où il en tombe : w0 la première, w1 la dernière. late : la journée commence au sec ;
+       early : elles cessent au moins deux heures avant la fin du jour ; dense : il en tombe au moins une heure sur deux entre w0 et w1 (sinon ce sont des
+       averses éparses, dont on ne donne que le début). Le mot suit les quantités : « neige » si elle domine, jamais « pluie (3 cm) ». */
+    const w0 = wet[0], w1 = wet[wet.length - 1], late = hr(w0) > hr(a), early = w1 <= b - 2, dense = wet.length >= (w1 - w0 + 1) * .5;
+    const when = late ? (dense && early ? (w0 === w1 ? ' vers ' + hr(w0) + ' h' : ' de ' + hr(w0) + ' h à ' + hr(w1) + ' h') : ' à partir de ' + hr(w0) + ' h') : dense && early ? ' jusqu\'à ' + hr(w1) + ' h' : ' dès le matin';
+    const word = k => snowy ? 'neige' : k === 'snow' ? 'précipitations' : SKY[k], kb = late ? skyOf(P, a, w0 - 1) : null, kw = skyOf(P, w0, b);
+    /* le temps le plus marqué des heures mouillées ; des heures éparses sont des averses, les orages sont toujours nommés */
+    const kx = ['storm', 'snow', 'rain', 'rain1'].find(k => wet.some(i => wmo(s.weather_code[i])[0] === k));
+    const noun = k => k === 'storm' ? 'orages' : !dense ? (snowy ? 'averses de neige' : 'averses') : k ? word(k) : snowy ? 'neige' : 'précipitations';
     /* pluie ou neige du matin au soir : le cumul suit la première mention, au lieu de « neige toute la journée, neige dès le matin (7 cm) » */
-    if(k1 && k1 === k2 && ['rain1', 'rain', 'snow', 'storm'].includes(k1) && hr(wet[0]) <= hr(a)) out[0] += ' (' + amt + ')';
-    else out.push((cm > mm * .5 ? 'neige' : 'précipitations') + (hr(wet[0]) > hr(a) ? ' à partir de ' + hr(wet[0]) + ' h' : ' dès le matin') + ' (' + amt + ')'); }
+    if(k1 && k1 === k2 && HUM.includes(k1) && !late) out.push(word(k1) + ' toute la journée' + amt);
+    /* journée qui commence au sec, puis précipitations établies : « ciel couvert, puis pluie à partir de 12 h (3 mm) ». Jusqu'à la v33 la matinée, qui
+       va jusqu'à 12 h comprise, donnait « pluie faible le matin, pluie l'après-midi, précipitations à partir de 12 h » */
+    else if(late && kb && !HUM.includes(kb) && HUM.includes(kw)) out.push(SKY[kb] + (/^ à partir/.test(when) ? ', puis ' : ', ') + noun(kw) + when + amt);
+    /* précipitations du matin seulement : le cumul suit la matinée, au lieu de « pluie le matin, ciel variable l'après-midi, précipitations dès le matin » */
+    else if(!late && k1 && k2 && HUM.includes(k1) && !HUM.includes(k2) && hr(w1) < 13) out.push(word(k1) + ' le matin' + amt + ', ' + SKY[k2] + ' l\'après-midi');
+    /* matin et après-midi arrosés l'un et l'autre, mais différemment : « pluie le matin, neige l'après-midi (6 cm) », sans redire « neige dès le matin » */
+    else if(!late && k1 && k2 && HUM.includes(k1) && HUM.includes(k2)) out.push(sky2() + amt);
+    else{ /* une matinée sèche jusqu'à 11 h n'est pas dite pluvieuse : le moment des précipitations est écrit à la suite */
+      if(late && k1 && HUM.includes(k1) && hr(w0) >= 11 && w0 > mid[0]) k1 = skyOf(P, mid[0], w0 - 1);
+      out.push(sky2()); out.push(noun(kx) + when + amt); } }
   let gi = a; dayI.forEach(i => { if((s.wind_gusts_10m[i] || 0) > (s.wind_gusts_10m[gi] || 0)) gi = i; });
   const g = s.wind_gusts_10m[gi] || 0;
   if(g >= 40) out.push('rafales jusqu\'à ' + r0(g) + ' km/h vers ' + hr(gi) + ' h');
