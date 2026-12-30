@@ -838,10 +838,47 @@ function renderSources(){
     return `<div><i class="${!o ? '' : o.err ? 'ko' : 'ok'}"></i>${a[1]} : ${!o ? 'pas encore appelée' : o.err ? 'échec à ' + hm(o.t) + ' (' + esc(o.err) + ')' + (o.ok ? ', dernier succès à ' + hm(o.ok) : '') : 'reçue à ' + hm(o.ok)}</div>`; }).join('')
     + `<div><i class="${quotaLow() ? 'ko' : 'ok'}"></i>Appels Open-Meteo estimés aujourd'hui depuis cet appareil : ${quota().n.toLocaleString('fr-FR')} sur 10 000 gratuits par jour et par connexion</div>`;
 }
-/* tout appel réseau passe par ici : il est annoncé dans la barre et consigné dans l'état des sources */
+/* Délais de silence (v34). Aucune lecture ne peut plus rester en suspens sans fin : une connexion morte que le réseau ne signale pas laissait une promesse
+   jamais tenue, donc une zone de l'écran vide sans message (relevé du 30/12/2026 sur le dépôt des prévisions : lecture muette 9 s, puis coupée par le système).
+   Deux délais par lecture : TF_H sans en-têtes, puis TF_B (OM_B pour le dépôt des prévisions) sans rien recevoir pendant la réception du corps. Le corps est
+   reçu morceau par morceau et chaque morceau relance le délai : un gros fichier sur un réseau lent n'est pas coupé tant qu'il avance. Passé le délai, la
+   lecture est interrompue et traitée comme une panne (« sans réponse » dans l'état des sources) : message de panne et nouvel essai habituels.
+   Le temps passé appli en arrière-plan ne compte pas : le système y suspend les lectures et les minuteries, le délai repart entier au retour. */
+const TF_H = 2e4, TF_B = 15e3, OM_B = 1e4;
+let visT = Date.now(); document.addEventListener('visibilitychange', () => { if(!document.hidden) visT = Date.now(); });
+/* minuterie de silence : fn est appelée quand ms se sont écoulées, appli à l'écran, depuis le départ ou le dernier again() */
+function muteT(fn, ms){
+  let t0 = Date.now(), tm = 0;
+  const go = () => { const w = document.hidden ? ms : ms - (Date.now() - Math.max(visT, t0)); if(w > 0){ tm = setTimeout(go, Math.max(50, w)); return; } tm = 0; fn(); };
+  tm = setTimeout(go, ms);
+  return {again(){ clearTimeout(tm); t0 = Date.now(); tm = setTimeout(go, ms); }, stop(){ clearTimeout(tm); tm = 0; }};
+}
+const muteErr = () => { const e = new Error('sans réponse'); e.mute = true; return e; };
+/* Corps d'une réponse, reçu morceau par morceau : resté ms sans rien recevoir, la lecture est interrompue (cut) et l'erreur porte mute = true. Rend une réponse
+   complète, déjà reçue, qui se lit comme l'originale (état, en-têtes, json, text, arrayBuffer, blob, body). tick : appelé à chaque morceau reçu. */
+async function bodyOf(r, cut, ms, tick){
+  if(!r.body || !r.body.getReader || r.status < 200 || r.status > 599 || r.status === 204 || r.status === 205 || r.status === 304) return r;
+  const rd = r.body.getReader(), parts = []; let n = 0, late = false;
+  const tm = muteT(() => { late = true; try{ cut(); }catch(e){} try{ rd.cancel().catch(() => {}); }catch(e){} }, ms);
+  try{ for(;;){ const o = await rd.read(); if(o.done) break; parts.push(o.value); n += o.value.length; tm.again(); if(tick) tick(); } }
+  catch(e){ throw late ? muteErr() : e; }
+  finally{ tm.stop(); }
+  if(late) throw muteErr();
+  let u = parts[0]; if(parts.length !== 1){ u = new Uint8Array(n); let o = 0; for(const p of parts){ u.set(p, o); o += p.length; } }
+  return new Response(u, {status: r.status, statusText: r.statusText, headers: r.headers});
+}
+/* lecture avec délais de silence : en-têtes attendus hMs au plus, puis corps reçu sans silence de plus de bMs */
+async function mfetch(url, opt, hMs, bMs){
+  if((opt && opt.signal) || typeof AbortController !== 'function') return fetch(url, opt);
+  const c = new AbortController(); let late = false, r;
+  const tm = muteT(() => { late = true; c.abort(); }, hMs || TF_H);
+  try{ r = await fetch(url, Object.assign({}, opt, {signal: c.signal})); }catch(e){ throw late ? muteErr() : e; }finally{ tm.stop(); }
+  return bodyOf(r, () => c.abort(), bMs || TF_B);
+}
+/* tout appel réseau passe par ici : il est consigné dans l'état des sources. Overpass, qui calcule jusqu'à 25 s avant de répondre, a un délai plus long. */
 async function tfetch(url, opt){
   const n = srcName(url); let r; busyOn(n);
-  try{ r = await fetch(url, opt); }catch(e){ srcMark(n, 'injoignable'); throw e; }finally{ busyOff(n); }
+  try{ r = await mfetch(url, opt, /overpass-api/.test(url) ? 4e4 : 0); }catch(e){ srcMark(n, e.mute ? 'sans réponse' : 'injoignable'); throw e; }finally{ busyOff(n); }
   srcMark(n, r.ok ? '' : 'erreur ' + r.status); return r;
 }
 /* estimation des appels Open-Meteo du jour depuis cet appareil : lieux × (variables / 10, au moins 1). Le quota gratuit, 10 000 par jour, est compté par connexion */
@@ -868,7 +905,7 @@ async function getJSON(url){
   quotaAdd(url);
   let r;
   try{ r = await tfetch(url); }
-  catch(e){ throw new Error(srcName(url) + ' : source injoignable (connexion absente, ou appel refusé par le navigateur).'); }
+  catch(e){ throw new Error(srcName(url) + (e.mute ? ' : source injoignable (aucune réponse dans le délai).' : ' : source injoignable (connexion absente, ou appel refusé par le navigateur).')); }
   const j = await r.json().catch(() => ({}));
   if(!r.ok || j.error){ let m = j.reason || ('Erreur API ' + r.status); if(/request limit/i.test(m)){ apiT = Date.now() + (/Daily/i.test(m) ? 18e5 : /Hourly/i.test(m) ? 6e5 : 6e4); store.set('mm_apidown', apiT); }
     if(/request limit/i.test(m)) m = 'quota gratuit d\'Open-Meteo atteint (' + (/Hourly/i.test(m) ? 'pour l\'heure en cours' : /Daily/i.test(m) ? 'pour la journée' : 'pour la minute en cours') + ') : réessayez plus tard'; srcMark(srcName(url), m); throw new Error(m); }
@@ -2248,9 +2285,9 @@ const blobImg = b => typeof createImageBitmap === 'function' ? createImageBitmap
 /* une tuile de l'IGN : l'image ; null hors couverture (404) ; false si le service ne répond pas (signalé après deux échecs de suite) */
 async function ignTile(layer, c){
   let im = false, err = '';
-  try{ const r = await fetch(IGNW + layer + '&TILEMATRIX=' + c.z + '&TILEROW=' + c.y + '&TILECOL=' + c.x);
+  try{ const r = await mfetch(IGNW + layer + '&TILEMATRIX=' + c.z + '&TILEROW=' + c.y + '&TILECOL=' + c.x);
     if(r.status === 404) im = null; else if(!r.ok) err = 'erreur ' + r.status; else im = await blobImg(await r.blob());
-  }catch(e){ err = 'injoignable'; }
+  }catch(e){ err = e.mute ? 'sans réponse' : 'injoignable'; }
   const o = SRC[IGNN], st = IGN[layer], was = st.bad >= 2; if(err || !o || o.err || Date.now() - o.t > 6e4) srcMark(IGNN, err);
   st.bad = err ? st.bad + 1 : 0; if(was !== (st.bad >= 2)) ignInfo();
   return im;
@@ -2265,9 +2302,11 @@ function demTile(z, x, y){
   const n = 1 << z; if(y < 0 || y >= n) return Promise.resolve(null); x = ((x % n) + n) % n;
   const key = z + '/' + x + '/' + y; if(demP.has(key)) return demP.get(key);
   const pr = new Promise(res => { const img = new Image(); img.crossOrigin = 'anonymous'; let tried = 0;
-    img.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, 256, 256);
+    /* image muette : au bout de 15 s on passe à la seconde adresse, puis on abandonne (la tuile sera redemandée) */
+    const tm = muteT(() => { if(img.onerror) img.onerror(); }, 15e3);
+    img.onload = () => { tm.stop(); try{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, 256, 256);
       const d = g.getImageData(0, 0, 256, 256).data, el = new Float32Array(65536); for(let i = 0; i < 65536; i++) el[i] = d[i*4] * 256 + d[i*4+1] + d[i*4+2] / 256 - 32768; res(el); }catch(e){ res(null); } };
-    img.onerror = () => { if(tried++){ demP.delete(key); res(null); return; } img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`; };
+    img.onerror = () => { if(tried++){ tm.stop(); img.onload = img.onerror = null; img.src = ''; demP.delete(key); res(null); return; } tm.again(); img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`; };
     img.src = `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${z}/${x}/${y}.png`; });
   demP.set(key, pr); if(demP.size > 150) demP.delete(demP.keys().next().value); return pr;
 }
@@ -2438,9 +2477,9 @@ const VIGN = {1: 'vent', 2: 'pluie-inondation', 3: 'orages', 4: 'crues', 5: 'nei
 const VIG = {t: 0, p: null, dep: new Map(), seq: 0};
 function vigDep(lat, lon){
   const k = lat.toFixed(3) + ',' + lon.toFixed(3); if(VIG.dep.has(k)) return VIG.dep.get(k);
-  const n = srcName(VIGG), pr = fetch(VIGG + '?lat=' + lat.toFixed(4) + '&lon=' + lon.toFixed(4) + '&fields=codeDepartement,departement').then(r => { if(!r.ok) throw new Error('erreur ' + r.status); return r.json(); })
+  const n = srcName(VIGG), pr = mfetch(VIGG + '?lat=' + lat.toFixed(4) + '&lon=' + lon.toFixed(4) + '&fields=codeDepartement,departement').then(r => { if(!r.ok) throw new Error('erreur ' + r.status); return r.json(); })
     .then(j => { srcMark(n, ''); const c = Array.isArray(j) && j[0]; return c && c.codeDepartement ? {code: String(c.codeDepartement), nom: (c.departement && c.departement.nom) || String(c.codeDepartement)} : null; },
-      e => { VIG.dep.delete(k); srcMark(n, /^erreur/.test(e.message) ? e.message : 'injoignable'); throw e; });
+      e => { VIG.dep.delete(k); srcMark(n, /^(erreur|sans)/.test(e.message) ? e.message : 'injoignable'); throw e; });
   VIG.dep.set(k, pr); if(VIG.dep.size > 60) VIG.dep.delete(VIG.dep.keys().next().value); return pr;
 }
 /* le dernier bulletin diffusé : fichier le plus récent du jour (temps universel), à défaut de la veille. La liste est lue sans délimiteur (dix fichiers par jour
@@ -2448,12 +2487,12 @@ function vigDep(lat, lon){
 function vigGet(){
   if(VIG.p && Date.now() - VIG.t < 18e5) return VIG.p;
   const n = srcName(VIGB), day = k => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10).replace(/-/g, '/') + '/';
-  const last = async k => { const r = await fetch(VIGB + '?list-type=2&prefix=' + VIGP + day(k)); if(!r.ok) throw new Error('erreur ' + r.status);
+  const last = async k => { const r = await mfetch(VIGB + '?list-type=2&prefix=' + VIGP + day(k)); if(!r.ok) throw new Error('erreur ' + r.status);
     const a = [...(await r.text()).matchAll(/<Key>([^<]+\/\d{6}\/CDP_CARTE_EXTERNE\.json)<\/Key>/g)].map(m => m[1]).sort(); return a.length ? a[a.length - 1] : null; };
   const pr = (async () => { const key = await last(0) || await last(1); if(!key) throw new Error('aucun bulletin');
-    const r = await fetch(VIGB + key); if(!r.ok) throw new Error('erreur ' + r.status);
+    const r = await mfetch(VIGB + key); if(!r.ok) throw new Error('erreur ' + r.status);
     const j = await r.json(); if(!j || !j.product || !Array.isArray(j.product.periods)) throw new Error('format inattendu'); return j.product; })()
-    .then(P => { srcMark(n, ''); return P; }, e => { VIG.p = null; srcMark(n, /^(erreur|aucun|format)/.test(e.message) ? e.message : 'injoignable'); throw e; });
+    .then(P => { srcMark(n, ''); return P; }, e => { VIG.p = null; srcMark(n, /^(erreur|aucun|format|sans)/.test(e.message) ? e.message : 'injoignable'); throw e; });
   VIG.p = pr; VIG.t = Date.now(); return pr;
 }
 /* phénomènes en vigilance jaune ou plus pour un département, aujourd'hui et demain (échéances encore en cours à l'instant « now »). La couleur est celle des
@@ -2668,11 +2707,13 @@ const RVT = new Map();
 function rvTile(path, zt, x, y){
   const url = RAD.host + path + '/256/' + zt + '/' + x + '/' + y + '/2/1_1.png'; let p = RVT.get(url); if(p) return p;
   p = new Promise(res => { const img = new Image(); img.crossOrigin = 'anonymous';
-    img.onload = () => { let L = RV0; try{ if(!rvC){ const cv = document.createElement('canvas'); cv.width = cv.height = 256; rvC = cv.getContext('2d', {willReadFrequently: true}); }
+    /* image muette : abandonnée au bout de 12 s (la tuile sera redemandée) ; sans cela la promesse ne serait jamais tenue et l'image du radar jamais prête */
+    const tm = muteT(() => { img.onload = img.onerror = null; img.src = ''; RVT.delete(url); res(null); }, 12e3);
+    img.onload = () => { tm.stop(); let L = RV0; try{ if(!rvC){ const cv = document.createElement('canvas'); cv.width = cv.height = 256; rvC = cv.getContext('2d', {willReadFrequently: true}); }
         rvC.clearRect(0, 0, 256, 256); rvC.drawImage(img, 0, 0, 256, 256); const d = rvC.getImageData(0, 0, 256, 256).data; let o = null;
         for(let i = 3, n = 0; n < 65536; i += 4, n++) if(d[i] >= 125){ if(!o) o = new Uint8Array(65536); o[n] = rvLevel(d[i - 3], d[i - 2], d[i - 1]); }
         if(o) L = o; }catch(e){ L = null; RVT.delete(url); } res(L); };
-    img.onerror = () => { RVT.delete(url); res(null); }; img.src = url; });
+    img.onerror = () => { tm.stop(); RVT.delete(url); res(null); }; img.src = url; });
   RVT.set(url, p); if(RVT.size > 260) RVT.delete(RVT.keys().next().value); return p;
 }
 /* Géométrie de la vue. Mosaïque : tuiles du zoom zt (7 au plus, 24 tuiles au plus) qui couvrent la carte, W × H pixels. Trame dessinée : w × h points, un pour s pixels
@@ -3211,7 +3252,8 @@ const OMT = {[OM_25]: 65536, [OM_HD]: 98304, [OM_ARP]: 49152};
 let omLibN = 0;
 /* le lecteur ne charge son module WebAssembly qu'à l'ouverture du premier fichier : on le lui demande dès qu'il est là (initWasm, relevé dans la version 0.0.21),
    pour que la première lecture ne l'attende pas (mesuré le 30/12/2026 : jusqu'à une seconde sur le premier affichage des pictogrammes) */
-const omLib = () => OM.lib || (OM.lib = import(OMLIB + (omLibN ? '?r=' + omLibN : '')).then(lib => { try{ if(lib.initWasm) lib.initWasm().catch(() => {}); }catch(e){} return lib; })
+/* le chargement d'un module ne peut pas être interrompu : au bout de 30 s on cesse de l'attendre (panne annoncée, nouvel essai sous une adresse neuve) */
+const omLib = () => OM.lib || (OM.lib = new Promise((ok, ko) => { const tm = muteT(() => ko(muteErr()), 3e4); import(OMLIB + (omLibN ? '?r=' + omLibN : '')).then(ok, ko).then(() => tm.stop()); }).then(lib => { try{ if(lib.initWasm) lib.initWasm().catch(() => {}); }catch(e){} return lib; })
   .catch(() => { OM.lib = null; omLibN++; throw new Error('lecteur des champs injoignable'); }));
 /* Lectures réparties sur plusieurs adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse, 4 sur iPhone), avec deux nouvelles
    tentatives sur l'adresse principale en cas de coupure. Les six adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert).
@@ -3273,13 +3315,21 @@ function omHost(url, range){
    réponse sert, l'autre lecture est interrompue. Délai de garde : six fois la durée habituelle d'une lecture jusqu'aux en-têtes (OMQ.rt, moyenne glissante),
    entre 1,5 s et 12 s ; en temps normal aucune lecture ne dépasse 1,2 s (mesuré sur cinq démarrages), donc aucune doublure ne part. Au plus 4 doublures à la
    fois (OMQ.d), les suivantes attendent leur tour : sur un réseau lent, où toutes les lectures dépassent le délai, le surcoût reste borné, et OMQ.rt monte
-   avec les durées réelles, ce qui les arrête. Seule l'attente des en-têtes est couverte, pas la réception du corps. OMQ.dn : doublures lancées, OMQ.dw :
-   doublures qui ont servi. Mesuré (essais/sc_gel.mjs, deux lectures muettes 9,3 s au démarrage, 4 essais) : premier pictogramme ou frise à 11,3 s avant,
-   4,1 à 5,0 s après. */
+   avec les durées réelles, ce qui les arrête. OMQ.dn : doublures lancées, OMQ.dw : doublures qui ont servi. Mesuré (essais/sc_gel.mjs, deux lectures muettes
+   9,3 s au démarrage, 4 essais) : premier pictogramme ou frise à 11,3 s avant, 4,1 à 5,0 s après.
+   Depuis la v34 la réception du corps est couverte aussi : la garde ne compte que le silence (chaque progrès de la première lecture, en-têtes ou morceau
+   du corps, la relance tant que la doublure n'est pas partie) et c'est la première lecture entièrement reçue qui sert. Une lecture restée TF_H sans
+   en-têtes ou OM_B sans rien recevoir est interrompue : omFetch la réessaie, et sa place dans la file est rendue. */
+/* une lecture du dépôt, corps compris. head : appelé à l'arrivée des en-têtes ; tick : à chaque morceau du corps. Une réponse 5xx est rendue sans attendre
+   son corps (elle sera réessayée). */
+function omOne(u, opt, cc, head, tick){
+  const hs = muteT(() => cc.abort(), TF_H); opt.signal = cc.signal;
+  return fetch(u, opt).then(r => { hs.stop(); if(head) head(); return r.status >= 500 ? r : bodyOf(r, () => cc.abort(), OM_B, tick); }, e => { hs.stop(); throw e; });
+}
 function omDbl(url, range, h){
-  const get = (hh, c) => fetch(hh ? url.replace(OMH[0], OMH[hh]) : url, {cache: 'no-store', headers: {Range: range}, signal: c.signal});
   return new Promise((ok, ko) => {
-    const t0 = Date.now(), c = [new AbortController(), null]; let left = 1, done = false, bad = null, tm = 0;
+    const t0 = Date.now(), c = [new AbortController(), null], G = Math.min(12e3, Math.max(1500, 6 * OMQ.rt)); let left = 1, done = false, bad = null, tm = 0, th = 0, two = false;
+    const get = (hh, i, head, tick) => omOne(hh ? url.replace(OMH[0], OMH[hh]) : url, {cache: 'no-store', headers: {Range: range}}, c[i], head, tick);
     const end = (i, hh, r, e) => {
       if(done) return;
       if(r){ OMQ.f[hh] = 0; if(r.status >= 500){ bad = r; r = null; } }
@@ -3287,19 +3337,20 @@ function omDbl(url, range, h){
       done = true; clearTimeout(tm);
       if(!r){ bad ? ok(bad) : ko(e); return; }
       if(c[1 - i]) try{ c[1 - i].abort(); }catch(x){}
-      if(i) OMQ.dw++; else OMQ.rt += (Math.min(2e4, Date.now() - t0) - OMQ.rt) * .1;
+      if(i) OMQ.dw++; else OMQ.rt += (Math.min(2e4, (th || Date.now()) - t0) - OMQ.rt) * .1;   /* durée habituelle : jusqu'aux en-têtes */
       ok(r);
     };
-    get(h, c[0]).then(r => end(0, h, r), e => end(0, h, null, e));
     const dbl = () => {
       if(done || navigator.onLine === false) return;
       if(OMQ.d >= 4){ tm = setTimeout(dbl, 400); return; }
       /* la doublure va sur l'adresse principale, ou, si c'est elle qui se tait, sur une adresse secondaire encore en service */
       const h2 = h ? 0 : omAlt(), fin = () => { OMQ.d--; };
-      OMQ.d++; OMQ.dn++; left++; c[1] = new AbortController();
-      get(h2, c[1]).then(r => end(1, h2, r), e => end(1, h2, null, e)).then(fin, fin);
+      two = true; OMQ.d++; OMQ.dn++; left++; c[1] = new AbortController();
+      get(h2, 1).then(r => end(1, h2, r), e => end(1, h2, null, e)).then(fin, fin);
     };
-    tm = setTimeout(dbl, Math.min(12e3, Math.max(1500, 6 * OMQ.rt)));
+    const arm = () => { if(done || two) return; clearTimeout(tm); tm = setTimeout(dbl, G); };
+    get(h, 0, () => { th = Date.now(); arm(); }, arm).then(r => end(0, h, r), e => end(0, h, null, e));
+    tm = setTimeout(dbl, G);
   });
 }
 /* adresse secondaire encore en service, prise à tour de rôle (0 : il n'en reste aucune, la doublure repart sur l'adresse principale) */
@@ -3315,10 +3366,10 @@ function omTwice(url){
       if(c[1 - i]) try{ c[1 - i].abort(); }catch(x){}
       if(i) OMQ.dw++; ok(r);
     };
-    fetch(url, {signal: c[0].signal}).then(r => end(0, r), e => end(0, null, e));
+    omOne(url, {}, c[0]).then(r => end(0, r), e => end(0, null, e));
     tm = setTimeout(() => { if(done || navigator.onLine === false) return;
       left++; OMQ.dn++; c[1] = new AbortController();
-      fetch(url.replace(OMH[0], OMH[omAlt()]), {signal: c[1].signal}).then(r => end(1, r), e => end(1, null, e)); }, 2500);
+      omOne(url.replace(OMH[0], OMH[omAlt()]), {}, c[1]).then(r => end(1, r), e => end(1, null, e)); }, 2500);
   });
 }
 /* état de la source dans les paramètres : un échec tout de suite, un succès au plus une fois par minute */
@@ -3375,8 +3426,10 @@ async function omIndex(model){
   if(pre){ delete window.__ix[model];
     /* restée 2,5 s sans réponse, la demande de l'en-tête est doublée sur une autre adresse (voir omTwice) ; la première réponse lisible sert */
     j = await new Promise(ok => { let n = 1, done = false;
-      const fin = (v, d) => { if(done) return; if(v || !--n){ done = true; clearTimeout(tm); if(v && d) OMQ.dw++; ok(v); } },
-        tm = setTimeout(() => { n++; OMQ.dn++; fetch(u.replace(OMH[0], OMH[omAlt()])).then(r => r.ok ? r.json() : null).then(v => fin(v, 1), () => fin(null)); }, 2500);
+      const fin = (v, d) => { if(done) return; if(v || !--n){ done = true; clearTimeout(tm); cap.stop(); if(v && d) OMQ.dw++; ok(v); } },
+        tm = setTimeout(() => { n++; OMQ.dn++; mfetch(u.replace(OMH[0], OMH[omAlt()]), null, TF_H, OM_B).then(r => r.ok ? r.json() : null).then(v => fin(v, 1), () => fin(null)); }, 2500),
+        /* la demande faite par l'en-tête de la page n'a pas de délai à elle : au bout de TF_H on cesse de l'attendre, et l'index est redemandé plus bas */
+        cap = muteT(() => { if(!done){ done = true; clearTimeout(tm); ok(null); } }, TF_H);
       pre.then(v => fin(v)); }); }
   if(!j){ let r; try{ r = await omTwice(u); }catch(e){ srcMark(OMN, 'injoignable'); throw new Error('champs météo injoignables'); }
     if(!r.ok){ srcMark(OMN, 'erreur ' + r.status); throw new Error('champs météo : erreur ' + r.status); }
@@ -3402,7 +3455,7 @@ function omSizes(dir){
   if(!OM.ls) return null;
   let o = OM.sz.get(dir);
   if(!o){ o = {m: null}; (async () => {
-      const r = await fetch('https://' + OMH[0] + '/?list-type=2&prefix=' + encodeURIComponent(dir.slice(dir.indexOf('/', 8) + 1)), {cache: 'no-store'}); if(!r.ok) throw new Error('liste ' + r.status);
+      const r = await mfetch('https://' + OMH[0] + '/?list-type=2&prefix=' + encodeURIComponent(dir.slice(dir.indexOf('/', 8) + 1)), {cache: 'no-store'}, TF_H, OM_B); if(!r.ok) throw new Error('liste ' + r.status);
       const t = await r.text(), m = new Map(), re = /<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>/g; let q; while((q = re.exec(t))) m.set(q[1].slice(q[1].lastIndexOf('/') + 1), +q[2]);
       o.m = m; })().catch(e => { if(/^liste /.test(e.message)) OM.ls = false; else if(OM.sz.get(dir) === o) OM.sz.delete(dir); });
     OM.sz.set(dir, o); if(OM.sz.size > 12) OM.sz.delete(OM.sz.keys().next().value); }
@@ -3459,7 +3512,7 @@ function ifsRun(k){
   return IFS.r[k] = (async () => {
     let u = OMB + OM_IFS + '/latest.json';
     if(k){ const a = await ifsRun(0); if(!a) return null; u = omRunDir(OM_IFS, (Math.floor((a.ref - 36e5) / 432e5) - (k - 1)) * 432e5) + 'meta.json'; }
-    const r = await fetch(u); if(!r.ok) return null; const j = await r.json(), vt = (j.valid_times || []).map(t => Date.parse(t));
+    const r = await mfetch(u, null, TF_H, OM_B); if(!r.ok) return null; const j = await r.json(), vt = (j.valid_times || []).map(t => Date.parse(t));
     return vt.length > 1 ? {ref: Date.parse(j.reference_time), vt} : null;
   })().catch(() => { IFS.t[k] = 0; return null; });
 }
