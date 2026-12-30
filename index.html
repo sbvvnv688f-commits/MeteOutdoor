@@ -334,6 +334,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 #cfgChips button{padding:7px 13px;font-size:14px}
 .src{text-align:center;margin:12px 4px}
 .rk{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.rk.rks{width:22px;height:22px;border-radius:6px;font-size:13px}
 .me{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,125,224,.35)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -465,7 +466,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
   <section id="tab-neige" class="hide">
     <div class="card">
       <div class="bar">
-        <h2 style="margin:0;flex:1">Bulletin d'estimation du risque d'avalanche (BERA)</h2>
+        <h2 style="margin:0;flex:1" id="beraTitle">Bulletin d'estimation du risque d'avalanche (BERA)</h2>
         <select id="massif" aria-label="Massif"></select>
       </div>
       <div id="beraLinks" class="blinks"></div>
@@ -599,7 +600,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <label title="Webcams"><input type="checkbox" name="lay" value="cam"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Webcams</span></label>
           <label title="Viseur au centre : valeurs sous le viseur"><input type="checkbox" name="lay" value="aim"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Viseur</span></label>
         </div></div>
-  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; pictogrammes, surfaces, flèches de vent, zones et pluie prévue : champs AROME, ARPEGE et ECMWF publiés par Open-Meteo (CC BY 4.0). BERA : Météo-France, relayé par le réseau européen EAWS. Pentes et itinéraires hivernaux : © IGN. Relief : Mapzen, AWS Terrain Tiles. Balises et sites de vol : FFVL (data.gouv.fr), OpenWindMap, OpenStreetMap ; stations suisses : MétéoSuisse. Neige mesurée : Météo-France (réseau nivo-météorologique, Licence Ouverte), MétéoSuisse. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
+  <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (usage non commercial) ; pictogrammes, surfaces, flèches de vent, zones et pluie prévue : champs AROME, ARPEGE et ECMWF publiés par Open-Meteo (CC BY 4.0). BERA : Météo-France, relayé par le réseau européen EAWS. Niveaux d'avalanche hors de France, par le même relais : WSL Institut pour l'étude de la neige et des avalanches SLF (<a href="https://www.slf.ch" target="_blank" rel="noopener" style="color:inherit">www.slf.ch</a>), AINEVA (Regione Autonoma Valle d'Aosta, ARPA Piemonte, ARPA Lombardia), Institut Cartogràfic i Geològic de Catalunya (ICGC), licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a> ; contours des régions : EAWS (CC0). Pentes et itinéraires hivernaux : © IGN. Relief : Mapzen, AWS Terrain Tiles. Balises et sites de vol : FFVL (data.gouv.fr), OpenWindMap, OpenStreetMap ; stations suisses : MétéoSuisse. Neige mesurée : Météo-France (réseau nivo-météorologique, Licence Ouverte), MétéoSuisse. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
   <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
     <div class="sheethead"><h2 class="stitle">Paramètres</h2><button class="x" id="setClose" aria-label="Fermer">×</button></div>
@@ -630,6 +631,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>Neige mesurée</b> (étiquettes sombres, en cm) : hauteur de neige au sol relevée aux postes du réseau nivo-météorologique de Météo-France (stations de ski ; relevés publiés le lendemain matin, donc vieux d'un à deux jours) et, en Suisse, mesure manuelle de 7 h de MétéoSuisse. Une mesure vaut pour l'emplacement du poste ; les postes sans neige sont estompés et n'apparaissent qu'en zoomant. L'onglet Neige d'un point donne les trois postes les plus proches, à moins de 30 km.</p>
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
+    <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
     <p class="muted" id="verTxt">OÙKIFÉBO v32</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
@@ -743,7 +745,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA (Météo-France, relais EAWS)'], ['avalanches.org', 'Contours des massifs (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['/OBS/NIVOSE/', 'Neige mesurée (Météo-France)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geo.admin.ch', 'Mesures de MétéoSuisse (stations, neige)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA et bulletins d\u2019avalanche voisins (relais EAWS)'], ['avalanches.org', 'Contours des massifs et des régions (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['/OBS/NIVOSE/', 'Neige mesurée (Météo-France)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geo.admin.ch', 'Mesures de MétéoSuisse (stations, neige)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
@@ -1148,7 +1150,7 @@ function renderNow(){
   };
   if(P.st === 0){ const w = partP(P); [['alti', 'Vent en altitude'], ['iso', 'Isotherme 0 °C'], ['visi', 'Plafond nuageux'], ['plaf', 'Plafond estimé'], ['couche', 'Vent moyen sous le plafond'], ['base', 'Base des nuages']].forEach(a => { T[a[0]] = [w ? '…' : '—', a[1] + (w ? ' · lecture en cours' : ' · indisponible pour l\'instant')]; }); }
   const B = S.bera, r = B && (P.time[i].slice(0, 10) === B.day ? B.max : P.time[i].slice(0, 10) === B.dayJ2 ? B.maxJ2 : null);
-  T.bera = r && RISK[r] ? [`<span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}`, 'BERA ' + esc(B.massif) + ' (risque maximal)'] : ['—', 'BERA : voir l\'onglet Neige & BERA'];
+  T.bera = r && RISK[r] ? [`<span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}`, (B.x ? 'Avalanche · ' : 'BERA ') + esc(B.massif) + ' (risque maximal)'] : ['—', 'BERA : voir l\'onglet Neige & BERA'];
   const pickT = {trail: ['temps', 'vent', 'pluie', 'visi'], alpi: ['temps', 'alti', 'iso', 'visi'], ski: ['neige', 'bera', 'iso', 'visi'], vol: ['vent', 'couche', 'therm', 'plaf']}[k];
   $('#now').innerHTML = pickT.map(t => `<div class="tile"><b>${T[t][0]}</b><span>${T[t][1]}</span></div>`).join('');
 }
@@ -1304,7 +1306,7 @@ function renderWindows(){
   }).join('') + '</tr>';
   const B = S.bera;
   if(B && k === 'ski'){
-    h += '<tr><td>BERA ' + esc(B.massif) + ' (risque max)</td>' + P.days.map(d => {
+    h += '<tr><td>' + (B.x ? 'Avalanche · ' : 'BERA ') + esc(B.massif) + ' (risque max)</td>' + P.days.map(d => {
       const r = d.d === B.day ? B.max : d.d === B.dayJ2 ? B.maxJ2 : null;
       return r && RISK[r] ? `<td><span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}</td>` : '<td>—</td>';
     }).join('') + '</tr>';
@@ -1436,6 +1438,16 @@ function mgUse(f){
     if(!c || !(c[0] >= s && c[0] <= n && c[1] >= w && c[1] <= e)) c = [(s + n) / 2, (w + e) / 2];
     return {id: m[0], r, b: [s, w, n, e], c}; });
 }
+/* entités en vigueur d'un fichier de contours du réseau EAWS → forme allégée [[identifiant, [contour, …]], …] (contour extérieur seul, 4 décimales) */
+function mgLite(j, idOf){
+  const d = parisDay(0), f = [];
+  (j && j.features || []).forEach(q => { const pr = q.properties || {}, id = idOf(String(pr.id || '')), g = q.geometry;
+    if(!id || !g || (pr.start_date && pr.start_date > d) || (pr.end_date && pr.end_date <= d)) return;
+    const P = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+    const rings = P.map(p => { const a = []; (p[0] || []).forEach(k => a.push(Math.round(k[0] * 1e4) / 1e4, Math.round(k[1] * 1e4) / 1e4)); return a; }).filter(a => a.length >= 6);
+    if(rings.length) f.push([id, rings]); });
+  return f;
+}
 function getMassifs(){
   if(massifsGeo) return Promise.resolve(massifsGeo);
   const c = store.get('mm_massifs', null), ok = !!c && c.v === 2 && Array.isArray(c.f) && c.f.length > 0;
@@ -1445,12 +1457,7 @@ function getMassifs(){
     try{
       let r; try{ r = await tfetch(AVG); }catch(e){ throw new Error('contours des massifs injoignables'); }
       if(!r.ok) throw new Error('contours des massifs : erreur ' + r.status);
-      const j = await r.json(), d = parisDay(0), f = [];
-      (j.features || []).forEach(q => { const pr = q.properties || {}, id = +String(pr.id || '').replace(/^FR-/, ''), g = q.geometry;
-        if(!id || !g || (pr.start_date && pr.start_date > d) || (pr.end_date && pr.end_date <= d)) return;
-        const P = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-        const rings = P.map(p => { const a = []; (p[0] || []).forEach(k => a.push(Math.round(k[0] * 1e4) / 1e4, Math.round(k[1] * 1e4) / 1e4)); return a; }).filter(a => a.length >= 6);
-        if(rings.length) f.push([id, rings]); });
+      const f = mgLite(await r.json(), s => +s.replace(/^FR-/, ''));
       if(!f.length) throw new Error('contours des massifs illisibles');
       store.set('mm_massifs', {v: 2, t: Date.now(), f}); return (massifsGeo = mgUse(f));
     }catch(e){ if(ok){ try{ return (massifsGeo = mgUse(c.f)); }catch(e2){} } throw e; }
@@ -1462,6 +1469,116 @@ async function findMassif(lat, lon){
   const g = await getMassifs();
   for(const m of g){ const b = m.b; if(lat >= b[0] && lat <= b[2] && lon >= b[1] && lon <= b[3] && m.r.some(r => inRing(lon, lat, r))) return m.id; }
   return null;
+}
+/* ---------- bulletins d'avalanche des pays voisins (v33) ----------
+   Même relais que le BERA (…/eaws_bulletins/<jour>/<jour>-<service>…), mêmes contours (regions.avalanches.org, CC0), même échelle européenne de 1 à 5.
+   Le relais n'accorde aucun droit sur les bulletins des autres services : ce sont les conditions de chaque service qui comptent (pages lues le 30/12/2026).
+   - Niveaux repris, source citée avec lien : SLF (Suisse, CC BY 4.0, « référence bien visible … sous forme de lien (www.slf.ch) »), AINEVA (Vallée d'Aoste,
+     Piémont, Lombardie : CC BY 4.0, données propriété des administrations productrices), ICGC (Catalogne, CC BY 4.0, date du bulletin à donner).
+   - Niveaux NON repris (nl) : Aragon et Val d'Aran (avis légal : reproduction interdite sans accord écrit, lien admis vers la page d'accueil seulement),
+     Andorre (aucune condition écrite). Pour eux : contour de la région et lien vers la page officielle, rien d'autre.
+   On n'affiche que le niveau, la validité et le lien : le texte des bulletins étrangers n'est pas reproduit.
+   Fichiers : « .ratings.json » (niveau maximal par région, quelques ko : sert à la carte, et seul pour la Suisse dont le bulletin complet pèse 4,6 Mo)
+   et bulletin complet « .json » (niveaux par tranche d'altitude et validité, décodés par avParse comme pour la France).
+   Vérifié en réel le 30/12/2026 : niveau du fichier « ratings » égal au maximum recalculé depuis le bulletin complet pour les 252 régions de 8 services ;
+   nom du service et page officielle tels que les bulletins les donnent (« source.provider »), pages vérifiées le même jour.
+   Emprises b = [sud, ouest, nord, est], relevées sur les contours en vigueur : elles servent seulement à ne pas charger un service loin de la vue. */
+const AVR = 'https://regions.avalanches.org/', CCBY = 'https://creativecommons.org/licenses/by/4.0/deed.fr';
+const AVX = [
+  {k: 'CH', n: 'Suisse', by: 'SLF', src: 'WSL Institut pour l\u2019étude de la neige et des avalanches SLF (www.slf.ch)', su: 'https://www.slf.ch', u: 'https://whiterisk.ch/fr/conditions', b: [45.81, 5.95, 47.81, 10.5], lite: true},
+  {k: 'IT-23', n: 'Vallée d\u2019Aoste', by: 'AINEVA Valle d\u2019Aosta', src: 'AINEVA, Regione Autonoma Valle d\u2019Aosta', su: 'https://bollettini-fr.aineva.it', u: 'https://bollettini-fr.aineva.it', b: [45.46, 6.8, 45.99, 7.95]},
+  {k: 'IT-21', n: 'Piémont', by: 'AINEVA Piemonte', src: 'AINEVA, Agenzia Regionale per la Protezione Ambientale del Piemonte', su: 'https://bollettini-fr.aineva.it', u: 'https://bollettini-fr.aineva.it', b: [44.05, 6.62, 46.47, 8.7]},
+  {k: 'IT-25', n: 'Lombardie', by: 'AINEVA Lombardia', src: 'AINEVA, Centro Nivometeorologico di ARPA Lombardia', su: 'https://bollettini-fr.aineva.it', u: 'https://bollettini-fr.aineva.it', b: [44.67, 8.62, 46.64, 10.83]},
+  {k: 'ES-AR', n: 'Aragon', by: 'Aludes Aragón (Gobierno de Aragón)', de: 'd\u2019Aludes Aragón (Gobierno de Aragón)', u: 'https://aludes.aragon.es/', b: [42.38, -.86, 42.93, .77], nl: true},
+  {k: 'ES-CT-L', n: 'Val d\u2019Aran', by: 'Centre de Lauegi d\u2019Aran', de: 'du Centre de Lauegi d\u2019Aran', u: 'https://lauegi.report/', b: [42.58, .63, 42.87, 1.04], nl: true},
+  {k: 'ES-CT', n: 'Catalogne', by: 'ICGC', src: 'Institut Cartogràfic i Geològic de Catalunya (ICGC)', su: 'https://www.icgc.cat/', u: 'https://bpa.icgc.cat', b: [42.11, .71, 42.79, 2.41]},
+  {k: 'AD', n: 'Andorre', by: 'Service météorologique d\u2019Andorre', de: 'du Service météorologique d\u2019Andorre', u: 'https://www.meteo.ad/fr/etatneige', b: [42.43, 1.41, 42.66, 1.79], nl: true}];
+/* noms des régions : fichier français du réseau EAWS (facultatif : à défaut, le code de la région) ; l'Andorre n'y est qu'en anglais */
+const AVXFR = {'AD-01': 'Zone nord', 'AD-02': 'Zone centre', 'AD-03': 'Zone sud'};
+let avxNm = null, avxNmP = null;
+function avxNames(){
+  if(avxNm) return Promise.resolve(avxNm);
+  if(!avxNmP) avxNmP = (async () => { try{ avxNm = await geoKeep(AVR + 'micro-regions_names/fr.json', j => j && typeof j === 'object' && Object.keys(j).length ? j : null); }catch(e){} avxNmP = null; return avxNm || {}; })();
+  return avxNmP;
+}
+const avxName = (N, id) => AVXFR[id] || (N && typeof N[id] === 'string' && N[id]) || id;
+/* contours et noms du réseau EAWS : gardés 14 jours dans le cache du navigateur, sous leur forme allégée (fichiers de 20 à 260 ko servis sans compression :
+   730 ko pour la Suisse, le Piémont et la Vallée d'Aoste, qui entourent les Alpes du Nord). Le cache ne doit ni retarder ni empêcher une lecture : sans
+   réponse en 400 ms, on s'en passe. Un échec du réseau n'est pas gardé. */
+const GCN = 'oukifebo-geo-1';
+async function geoKeep(url, make){
+  const soon = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 400))]);
+  let c = null; try{ if(window.caches) c = await soon(caches.open(GCN)); }catch(e){}
+  if(c){ try{ const m = await soon(c.match(url)); if(m && Date.now() - +m.headers.get('x-t') < 14 * 864e5){ const v = await m.json(); if(v) return v; } }catch(e){} }
+  let r; try{ r = await tfetch(url); }catch(e){ throw new Error('injoignables'); }
+  if(!r.ok) throw new Error('erreur ' + r.status);
+  let v = null; try{ v = make(await r.json()); }catch(e){} if(!v) throw new Error('illisibles');
+  if(c){ try{ c.put(url, new Response(JSON.stringify(v), {headers: {'content-type': 'application/json', 'x-t': String(Date.now())}})).catch(() => {}); }catch(e){} }
+  return v;
+}
+/* contours d'un service, gardés en mémoire pour la séance */
+function avxGeo(s){
+  if(s.g) return Promise.resolve(s.g);
+  if(!s.gp) s.gp = (async () => {
+    try{
+      let f; try{ f = await geoKeep(AVR + 'micro-regions/' + s.k + '_micro-regions.geojson.json', j => { const q = mgLite(j, id => id); return q.length ? q : null; }); }catch(e){ throw new Error('contours ' + e.message); }
+      return (s.g = mgUse(f));
+    }finally{ s.gp = null; }
+  })();
+  return s.gp;
+}
+/* un fichier du relais pour un service et un jour : objet JSON, ou null s'il n'est pas (encore) paru (404 : le relais a bien répondu) */
+async function avxGet(s, date, ext){
+  let r; try{ r = await tfetch(AVB + date + '/' + date + '-' + s.k + ext, {cache: 'no-cache'}); }catch(e){ throw new Error('injoignable'); }
+  if(r.status === 404){ srcMark(srcName(AVB), ''); return null; }
+  if(!r.ok) throw new Error('erreur ' + r.status);
+  try{ return await r.json(); }catch(e){ throw new Error('illisible'); }
+}
+/* lectures gardées 15 min (10 min pour un fichier absent), comme le BERA ; un échec n'est pas gardé */
+const avxC = new Map();
+function avxCache(key, load){
+  const c = avxC.get(key); if(c && Date.now() - c.t < (c.none ? 6e5 : 9e5)) return c.p;
+  const o = {t: Date.now(), none: false};
+  o.p = load().then(v => { if(v == null) o.none = true; return v; });
+  avxC.set(key, o); o.p.catch(() => { if(avxC.get(key) === o) avxC.delete(key); }); if(avxC.size > 48) avxC.delete(avxC.keys().next().value);
+  return o.p;
+}
+/* niveau maximal par région pour un jour : Map (région → 1 à 5), ou null si rien n'est paru. Clé simple du fichier « ratings » ; ses clés « :am », « :pm »,
+   « :high », « :low » ne servent pas (même réserve que pour le BERA). */
+const avxRate = (s, date) => avxCache('r|' + s.k + '|' + date, async () => {
+  const j = await avxGet(s, date, '.ratings.json'), R = j && j.maxDangerRatings, m = new Map();
+  if(R && typeof R === 'object') Object.keys(R).forEach(id => { const v = +R[id]; if(!id.includes(':') && v >= 1 && v <= 5) m.set(id, v); });
+  return m.size ? m : null; });
+/* bulletins complets d'un service pour un jour : Map (région → bulletin décodé par avParse, sans son texte), ou null */
+const avxDay = (s, date) => avxCache('b|' + s.k + '|' + date, async () => {
+  const j = await avxGet(s, date, '.json'), m = new Map(), iso = v => String(v || '').replace(/(\.\d{3})\d+/, '$1');
+  (j && Array.isArray(j.bulletins) ? j.bulletins : []).forEach(b => { let B; try{ B = avParse(b, date); }catch(e){ return; }
+    /* texte non repris ; une heure de rédaction à minuit pile n'est qu'une date (Catalogne) ; fractions de seconde ramenées à 3 chiffres pour Safari */
+    B.act = ''; B.snow = ''; B.written = /T00:00:00/.test(B.written) ? '' : iso(B.written); B.to = iso(B.to);
+    (b.regions || []).forEach(g => { if(g && g.regionID) m.set(String(g.regionID), B); }); });
+  return m.size ? m : null; });
+/* région d'un service voisin qui contient le point : {s, id}, ou null. Une erreur est levée si les contours d'un service dont l'emprise contient le point
+   n'ont pas pu être lus, et qu'aucun autre service ne le contient : on ne peut alors pas dire « hors de toute région ». */
+async function avxFind(lat, lon){
+  let err = null;
+  for(const s of AVX){ const b = s.b; if(lat < b[0] || lat > b[2] || lon < b[1] || lon > b[3]) continue;
+    let g; try{ g = await avxGeo(s); }catch(e){ err = e; continue; }
+    for(const m of g){ const q = m.b; if(lat >= q[0] && lat <= q[2] && lon >= q[1] && lon <= q[3] && m.r.some(r => inRing(lon, lat, r))) return {s, id: m.id}; } }
+  if(err) throw err;
+  return null;
+}
+/* bulletin d'une région voisine pour le point ouvert : remplit o (S.bera, S.beraMsg, S.beraX) */
+async function avxLoad(x, o){
+  const s = x.s, d0 = parisDay(0), d1 = parisDay(1), N = await avxNames(), name = avxName(N, x.id);
+  o.beraX = {s, name};
+  if(s.nl){ o.beraMsg = 'Ce point est dans la région « ' + name + ' » (' + s.n + '). Le bulletin d\u2019avalanche ' + s.de + ' se lit sur sa page officielle, par le lien ci-dessus : son niveau de danger n\u2019est pas repris ici.'; return; }
+  const get = s.lite ? avxRate : avxDay, wrap = p => p.then(v => ({v}), e => ({e})), [a, b] = await Promise.all([wrap(get(s, d0)), wrap(get(s, d1))]);
+  const one = (q, d) => { const v = q.v ? q.v.get(x.id) : null; return v == null ? null : typeof v === 'number' ? {day: d, written: '', to: '', max: v, alt: null, r1: v, ev1: null, r2: null, ev2: null, pentes: null, act: '', snow: ''} : v; };
+  const B0 = one(a, d0), B1 = one(b, d1);
+  if(B0 || B1) o.bera = {x: s, id: x.id, massif: name, day: d0, max: B0 ? B0.max : null, dayJ2: d1, maxJ2: B1 ? B1.max : null, days: [B0, B1], err: [!!a.e, !!b.e]};
+  else o.beraMsg = a.e ? 'Bulletin momentanément indisponible (' + s.by + ' : ' + a.e.message + '). Le bulletin officiel reste accessible par le lien ci-dessus.'
+    : a.v ? 'Le bulletin du jour ne donne pas de niveau de danger pour la région « ' + name + ' » (' + s.n + ') : zone non évaluée. Le lien ci-dessus ouvre la page officielle.'
+    : 'Aucun bulletin publié aujourd\u2019hui pour la région « ' + name + ' » (' + s.n + ') : hors saison, ou service qui ne publie pas ce jour. Le lien ci-dessus ouvre la page officielle.';
 }
 /* secours : API « Données Publiques BRA » de Météo-France, avec la clé personnelle si elle est enregistrée (jamais essayée avec une vraie clé) */
 async function mfGet(path){
@@ -1517,7 +1634,9 @@ function nearMassif(lat, lon){
   return best;
 }
 function beraLinks(){
-  const id = S.beraId, m = BMF[id], box = $('#beraLinks');
+  const id = S.beraId, m = BMF[id], box = $('#beraLinks'), X = S.beraX;
+  $('#beraTitle').textContent = X ? 'Bulletin d\u2019avalanche · ' + X.s.n : 'Bulletin d\u2019estimation du risque d\u2019avalanche (BERA)';
+  if(X){ box.innerHTML = `<a class="btn" target="_blank" rel="noopener" href="${esc(X.s.u)}">Bulletin officiel · ${esc(X.s.by)} ↗</a>`; return; }
   if(!m){ box.innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://meteofrance.com/meteo-montagne">Météo montagne de Météo-France ↗</a>'; return; }
   const u = 'https://meteofrance.com/meteo-montagne/';
   box.innerHTML = (S.beraEst ? `<p class="muted est">Massif estimé d'après la position (contours des massifs injoignables) : <b>${esc(MASSIFS[id])}</b>. À vérifier, et à corriger dans la liste si besoin.</p>` : '') +
@@ -1527,11 +1646,16 @@ function beraLinks(){
 /* bulletin du massif du point ouvert : aujourd'hui et demain (S.bera.days), sans clé. Renvoie false si un autre lieu a été ouvert entre-temps. */
 let beraPSeq = 0;
 async function loadBera(){
-  const seq = ++beraPSeq, pl = S.place, o = {bera: null, beraMsg: '', beraEst: false, beraId: null}, fin = () => { if(seq !== beraPSeq) return false; Object.assign(S, o); S.beraSel = null; return true; };
+  const seq = ++beraPSeq, pl = S.place, o = {bera: null, beraMsg: '', beraEst: false, beraId: null, beraX: null}, fin = () => { if(seq !== beraPSeq) return false; Object.assign(S, o); S.beraSel = null; return true; };
   let id = S.massif === 'auto' ? null : +S.massif;
   if(!id){ try{ id = await findMassif(pl.lat, pl.lon); }catch(e){ id = nearMassif(pl.lat, pl.lon); o.beraEst = !!id; } }
   o.beraId = id;
-  if(!id){ o.beraMsg = 'Ce point se situe hors des massifs couverts par un BERA. Vous pouvez choisir un massif dans la liste.'; return fin(); }
+  if(!id){
+    /* hors des massifs français : région d'un service d'avalanche voisin, lue dans le même relais */
+    let x = null, xe = null; try{ x = await avxFind(pl.lat, pl.lon); }catch(e){ xe = e; }
+    if(x){ try{ await avxLoad(x, o); }catch(e){ o.bera = null; o.beraMsg = 'Bulletin momentanément indisponible (' + e.message + ').'; } }
+    else o.beraMsg = xe ? 'Bulletin momentanément indisponible (contours des régions voisines ' + String(xe.message).replace(/^contours\s*:?\s*/, '') + ').' : 'Ce point se situe hors des massifs couverts par un bulletin d\u2019avalanche. Vous pouvez choisir un massif français dans la liste.';
+    return fin(); }
   const d0 = parisDay(0), d1 = parisDay(1), [a, b] = await Promise.allSettled([beraDay(d0), beraDay(d1)]);
   const B0 = a.status === 'fulfilled' && a.value ? a.value.get(id) || null : null, B1 = b.status === 'fulfilled' && b.value ? b.value.get(id) || null : null;
   if(B0 || B1){ o.bera = {id, massif: MASSIFS[id] || 'massif ' + id, day: d0, max: B0 ? B0.max : null, dayJ2: d1, maxJ2: B1 ? B1.max : null, days: [B0, B1], err: [a.status === 'rejected', b.status === 'rejected']}; return fin(); }
@@ -1552,12 +1676,15 @@ function renderBera(){
   const B = S.bera, box = $('#bera');
   beraLinks();
   if(!B){ box.className = 'muted'; box.textContent = S.beraMsg || '—'; return; }
-  const D = B.days, P = S.P;
+  const D = B.days, P = S.P, X = B.x || null;
   /* jour montré : aujourd'hui tant que son bulletin est valable, sinon demain ; puis celui que l'utilisateur touche */
   if(S.beraSel == null || !D[S.beraSel]) S.beraSel = D[0] && (!D[1] || !D[0].to || Date.now() < Date.parse(D[0].to)) ? 0 : D[1] ? 1 : 0;
   const k = S.beraSel, C = D[k];
   const sd = v => new Date(v + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
   const fd = v => { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Paris'}); };
+  const fdTo = v => { const d = new Date(Math.round(new Date(v) / 6e4) * 6e4); if(isNaN(d)) return esc(v);
+    const h = d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris'});
+    return h === '00:00' ? new Date(d - 36e5).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris'}) + ' à minuit' : fd(v); };
   const span = X => !X ? '' : X.ev1 || X.ev2 ? 'évolue en cours de journée' : X.r1 && X.r2 && X.r1 !== X.r2 ? 'selon l\u2019altitude : ' + Math.min(X.r1, X.r2) + ' à ' + Math.max(X.r1, X.r2) : '';
   const bd = (i, lab, d, r, sub) => { const q = RISK[r], tag = D[i] ? 'button' : 'div', sel = !!D[i] && i === k;
     return `<${tag} class="bd${q ? '' : ' na'}${sel ? ' sel' : ''}"${D[i] ? ` type="button" data-bd="${i}" aria-pressed="${sel}"` : ''}${q ? ` style="background:${q[0]};color:${q[1]}"` : ''}><small>${lab}${d ? ' · ' + sd(d) : ''}</small><b>${r || '?'}</b><span>${q ? q[2] : D[i] ? 'non chiffré' : B.err && B.err[i] ? 'lecture impossible' : 'non publié'}</span>${sub ? '<i>' + sub + '</i>' : ''}</${tag}>`; };
@@ -1566,23 +1693,24 @@ function renderBera(){
   if(C.alt && (C.r1 || C.r2)){
     alt = `Sous ${C.alt} m : ${beraLv(C.r1, C.ev1)}<br>Au-dessus de ${C.alt} m : ${beraLv(C.r2, C.ev2)}`;
     if(P && P.elev != null && P.elev === P.elev){ const low = P.elev < C.alt, r = low ? C.r1 : C.r2; if(r) alt += `<br>À l'altitude du point (${r0(P.elev)} m) : ${beraLv(r, low ? C.ev1 : C.ev2)}`; }
-  } else if(C.r1) alt = `Toutes altitudes : ${beraLv(C.r1, C.ev1)}`;
+  } else if(C.r1) alt = `${X ? 'Niveau de danger' : 'Toutes altitudes'} : ${beraLv(C.r1, C.ev1)}`;
   const ld = beraLead(C.act);
   box.className = '';
   box.innerHTML = `<div class="bdays">${bd(0, 'Aujourd\'hui', B.day, B.max, span(D[0]))}${bd(1, 'Demain', B.dayJ2, B.maxJ2, D[1] ? [trend, span(D[1])].filter(Boolean).join(' · ') : B.maxJ2 ? trend : B.err && B.err[1] ? 'à réessayer plus tard' : 'paraît en fin d\u2019après-midi')}</div>` +
-    `<p class="muted" style="margin:-4px 0 12px">Risque maximal du massif, sur 5. Le bulletin ne chiffre que ces deux jours${D[0] && D[1] ? ' : touchez l\u2019un ou l\u2019autre pour lire son bulletin' : ''}.</p>` +
+    `<p class="muted" style="margin:-4px 0 12px">Risque maximal ${X ? 'de la région' : 'du massif'}, sur 5. Le bulletin ne chiffre que ces deux jours${D[0] && D[1] ? ' : touchez l\u2019un ou l\u2019autre pour ' + (X ? 'voir son détail' : 'lire son bulletin') : ''}.</p>` +
     `<div class="bera">` +
     (C.pentes ? `<div>${rose(C.pentes)}<div class="muted" style="text-align:center">Pentes concernées</div></div>` : '') +
-    `<div class="txt"><p><b>Massif ${esc(B.massif)}</b><br>${alt}</p></div></div>` +
+    `<div class="txt"><p><b>${X ? esc(B.massif) + '</b> · ' + esc(X.n) : 'Massif ' + esc(B.massif) + '</b>'}<br>${alt}</p></div></div>` +
     (ld[0] ? `<p class="blead">${esc(ld[0])}</p>` : '') +
     (ld[1] || C.snow ? `<details class="fold" id="beraFull"${S.beraOpen ? ' open' : ''}><summary>Bulletin complet : stabilité du manteau neigeux, enneigement, qualité de la neige</summary><div class="btxt">${beraTxt(ld[1])}${beraTxt(C.snow)}</div></details>` : '') +
-    `<p class="muted">Source : Météo-France${C.written ? ', bulletin rédigé le ' + fd(C.written) : ''}${C.to ? ', valable jusqu\u2019au ' + fd(C.to) : ''}, reproduit sans modification` +
-    (B.mf ? '' : ' et relayé par le réseau européen des services d\u2019avalanche (EAWS, avalanche.report)') + `. Valable hors des pistes balisées et ouvertes ; le bulletin complet de Météo-France reste la référence.</p>`;
+    (X ? `<p class="muted">Source : <a href="${esc(X.su)}" target="_blank" rel="noopener" style="color:inherit">${esc(X.src)}</a>, licence <a href="${CCBY}" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>${C.written ? ', bulletin rédigé le ' + fd(C.written) : ''}${C.to ? ', valable jusqu\u2019au ' + fdTo(C.to) : ''}. Seul le niveau de danger est repris ici${X.lite ? ' (le plus élevé de la région)' : ''}, par le relais du réseau européen des services d\u2019avalanche (EAWS, avalanche.report) : expositions, altitudes concernées et texte se lisent dans le bulletin officiel (lien ci-dessus), qui reste la référence. Valable hors des pistes balisées et ouvertes.</p>`
+    : `<p class="muted">Source : Météo-France${C.written ? ', bulletin rédigé le ' + fd(C.written) : ''}${C.to ? ', valable jusqu\u2019au ' + fd(C.to) : ''}, reproduit sans modification` +
+    (B.mf ? '' : ' et relayé par le réseau européen des services d\u2019avalanche (EAWS, avalanche.report)') + `. Valable hors des pistes balisées et ouvertes ; le bulletin complet de Météo-France reste la référence.</p>`);
   box.querySelectorAll('[data-bd]').forEach(e => { e.onclick = () => { S.beraSel = +e.dataset.bd; renderBera(); }; });
   const full = $('#beraFull'); if(full) full.addEventListener('toggle', () => { S.beraOpen = full.open; });
 }
 async function refreshBera(){
-  S.bera = null; S.beraMsg = 'Lecture du bulletin…'; S.beraEst = false; S.beraId = S.massif === 'auto' ? null : +S.massif; renderBera();
+  S.bera = null; S.beraMsg = 'Lecture du bulletin…'; S.beraEst = false; S.beraX = null; S.beraId = S.massif === 'auto' ? null : +S.massif; renderBera();
   if(!await loadBera()) return; renderBera(); if(S.P){ renderWindows(); renderNow(); }
 }
 
@@ -1591,14 +1719,67 @@ let beraSeq = 0;
 const BM = {key: '', day: ''};
 async function loadBeraMap(){
   const seq = ++beraSeq, d0 = parisDay(0), d1 = parisDay(1), dm = mapTimes ? mapTimes[mapT].slice(0, 10) : d0; BM.day = dm;
+  let msg = '';
   try{
     const geo = await getMassifs(), [a, t] = await Promise.allSettled([beraDay(d0), beraDay(d1)]); if(seq !== beraSeq || !LAY.bera) return;
     /* le fichier du jour montré n'a pas pu être lu : le dire, et non « pas encore paru » ; la panne de l'autre jour ne prive pas de celui-ci */
     const bad = dm === d0 ? a : dm === d1 ? t : null; if(bad && bad.status === 'rejected') throw bad.reason;
     const A = a.status === 'fulfilled' ? a.value : null, T = t.status === 'fulfilled' ? t.value : null, M = dm === d0 ? A : dm === d1 ? T : null;
     drawBeraMap(geo, M, dm === d0 ? T : null, dm);
-    setInfo('bera', M ? '' : dm === d1 ? 'BERA de demain : il paraît en fin d\u2019après-midi.' : dm === d0 ? 'BERA : aucun bulletin publié aujourd\u2019hui (hors saison).' : 'BERA : publié pour aujourd\u2019hui et demain seulement.');
-  }catch(e){ if(seq === beraSeq){ G.bera.clearLayers(); BM.key = ''; setInfo('bera', 'BERA : ' + e.message + '.'); } }
+    msg = M ? '' : dm === d1 ? 'BERA de demain : il paraît en fin d\u2019après-midi.' : dm === d0 ? 'BERA : aucun bulletin publié aujourd\u2019hui (hors saison).' : 'BERA : publié pour aujourd\u2019hui et demain seulement.';
+  }catch(e){ if(seq !== beraSeq || !LAY.bera) return; G.bera.clearLayers(); BM.key = ''; msg = 'BERA : ' + e.message + '.'; }
+  setInfo('bera', msg);
+  /* pays voisins : une panne chez eux ne retire rien à la France, et inversement */
+  const out = await loadBeraX(seq, dm, d0, d1); if(seq !== beraSeq || !LAY.bera) return;
+  if(out.length) setInfo('bera', (msg ? msg + ' ' : '') + 'Bulletins d\u2019avalanche voisins injoignables : ' + out.join(', ') + '.');
+}
+/* régions des services voisins dont l'emprise croise la vue (à partir du zoom 7), colorées comme les massifs français ; gris : pas de niveau (pas encore paru,
+   ou service dont le niveau n'est pas repris). Un sous-groupe par service (BX), redessiné seulement si son contenu change. Renvoie les pays en panne. */
+const BX = new Map();
+function beraXClear(k){ BX.forEach((v, q) => { if(k == null || q === k){ G.berax.removeLayer(v.grp); BX.delete(q); } }); }
+async function loadBeraX(seq, dm, d0, d1){
+  const vb = map.getBounds(), z = map.getZoom(), on = z >= 7 ? AVX.filter(s => vb.getSouth() <= s.b[2] && vb.getNorth() >= s.b[0] && vb.getWest() <= s.b[3] && vb.getEast() >= s.b[1]) : [], out = [];
+  [...BX.keys()].forEach(k => { if(!on.some(s => s.k === k)) beraXClear(k); });
+  if(!on.length) return out;
+  /* au lancement, les pictogrammes de la carte passent d'abord (3 s d'attente au plus) */
+  for(let k = 0; k < 20 && LAY.wx && !WXF.done; k++) await new Promise(r => setTimeout(r, 150));
+  if(seq !== beraSeq || !LAY.bera) return out;
+  const N = await avxNames(), wrap = p => p.then(v => ({v}), e => ({e})), none = Promise.resolve({v: null});
+  await Promise.all(on.map(async s => {
+    try{
+      const [geo, a, t] = await Promise.all([avxGeo(s), !s.nl && (dm === d0 || dm === d1) ? wrap(avxRate(s, dm)) : none, !s.nl && dm === d0 ? wrap(avxRate(s, d1)) : none]);
+      if(seq !== beraSeq || !LAY.bera) return;
+      if(a.e) out.push(s.n);
+      drawBeraX(s, geo, a.v || null, t.v || null, dm, N, z, !!a.e);
+    }catch(e){ if(seq === beraSeq){ out.push(s.n); beraXClear(s.k); } }
+  }));
+  return out;
+}
+function drawBeraX(s, geo, M, T, day, N, z, err){
+  const key = day + '|' + z + '|' + (M ? geo.map(m => M.get(m.id) || 0).join('') : err ? 'x' : '-') + '|' + (T ? 1 : 0), c = BX.get(s.k);
+  if(c && c.key === key) return;
+  beraXClear(s.k);
+  const grp = L.layerGroup().addTo(G.berax); BX.set(s.k, {key, grp});
+  const sd = v => new Date(v + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
+  geo.forEach(m => {
+    const v = M ? M.get(m.id) : null, r = v ? RISK[v] : null, col = r ? r[0] : '#8a8f98', name = avxName(N, m.id);
+    const lay = L.polygon(m.r.map(q => q.map(p => [p[1], p[0]])), {color: r ? col : '#6b7280', weight: r ? 1.4 : 1, opacity: .9, fillColor: col, fillOpacity: r ? .28 : .05}).addTo(grp);
+    lay.on('click', e => {
+      if(e.originalEvent) e.originalEvent._bera = true;
+      const el = document.createElement('div'), tv = T ? T.get(m.id) : null;
+      el.innerHTML = `<b>${esc(name)}</b> · ${esc(s.n)}${s.nl ? '' : ' · ' + sd(day)}<br>` +
+        (s.nl ? `Bulletin d\u2019avalanche ${esc(s.de)} : il se lit sur sa page officielle, son niveau n\u2019est pas repris ici.`
+          : (v ? `Risque maximal : <b>${v}${r ? ' · ' + r[2] : ''}</b>` : err ? 'Bulletin illisible pour l\u2019instant.' : 'Pas de bulletin publié pour ce jour.') + (tv && RISK[tv] ? `<br>Demain : ${tv} · ${RISK[tv][2]}` : '') +
+            `<br><span style="color:#666">Source : <a href="${esc(s.su)}" target="_blank" rel="noopener" style="color:inherit">${esc(s.src)}</a>, CC BY 4.0 · ne remplace pas le bulletin complet</span>`) +
+        `<br><a href="${esc(s.u)}" target="_blank" rel="noopener">Bulletin officiel ↗</a><br>`;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = s.nl ? 'Voir les prévisions ici' : 'Bulletin et prévisions ici';
+      b.onclick = () => { map.closePopup(); openPoint(e.latlng.lat, e.latlng.lng, null, null, s.nl ? null : 'neige'); };
+      el.appendChild(b); L.popup().setLatLng(e.latlng).setContent(el).openOn(map);
+    });
+    /* chiffre au centre seulement si la région est assez grande à l'écran (les 149 régions suisses sont petites) */
+    if(r){ const p1 = map.project([m.b[0], m.b[1]], z), p2 = map.project([m.b[2], m.b[3]], z);
+      if(Math.min(Math.abs(p2.x - p1.x), Math.abs(p1.y - p2.y)) >= 46) L.marker(m.c, {interactive: false, keyboard: false, icon: L.divIcon({className: '', iconSize: [22, 22], html: `<div class="rk rks" style="background:${col};color:${r[1]}">${v}</div>`})}).addTo(grp); }
+  });
 }
 function drawBeraMap(geo, M, N, day){
   if(!LAY.bera){ G.bera.clearLayers(); BM.key = ''; return; }
@@ -1782,7 +1963,7 @@ function initMap(){
   if(!store.get('mm_basev', 0)){ store.set('mm_base', 'Plan'); store.set('mm_basev', 2); }
   setBase(store.get('mm_base', 'Plan'));
   map.createPane('zone').style.zIndex = 350;
-  ['zone', 'bera', 'sea', 'sites', 'cam', 'nivo', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
+  ['zone', 'bera', 'berax', 'sea', 'sites', 'cam', 'nivo', 'bal', 'wx'].forEach(k => G[k] = L.layerGroup().addTo(map));
   SF.cv = L.DomUtil.create('canvas', 'sfc', map.getPane('zone'));
   map.on('movestart', () => { if(ZN.on) zMin(true); });
   map.on('zoomstart', () => { if(SF.cv) SF.cv.style.opacity = 0; });
@@ -2297,7 +2478,7 @@ function renderLegend(){
   if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure, mm</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige'));
   if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Neige prévue, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>cumul entre maintenant et l\'heure choisie' : '<b>Neige fraîche prévue, cm</b>cumul des 72 h avant l\'heure choisie ; dessous, isotherme 0 °C');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
-  if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join(''));
+  if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
   if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(252,252,254,.95)', 'dans le nuage') + sw('rgba(84,94,114,.7)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join('') + '<br>carte de l\'IGN ; au-delà, calcul plus grossier,<br>qui sous-estime les pentes');
   if(LAY.trace) out.push('<b>Itinéraires hivernaux</b>' + sw('#003dc4', 'à ski ou à raquettes (IGN)') + '<br>en pointillé : passage délicat<br>indicatifs : ne disent rien des conditions');
@@ -2335,7 +2516,7 @@ function refreshLayers(){
   if(!map) return;
   renderLegend(); aimLoad(); if(ZN.on) loadZones(); else if(G.zone) G.zone.clearLayers(); sfLoad(); $('#btnRadar').classList.toggle('on', !!LAY.radar); $('#btnRadar').setAttribute('aria-pressed', !!LAY.radar); dense();
   $('#seaInfo').classList.toggle('hide', !LAY.sea);
-  LAY.bera ? loadBeraMap() : (beraSeq++, BM.key = '', G.bera.clearLayers());
+  LAY.bera ? loadBeraMap() : (beraSeq++, BM.key = '', G.bera.clearLayers(), beraXClear());
   LAY.wx ? loadWx() : drawWx();
   if(LAY.sea) loadSea(); else if(seaTiles) map.removeLayer(seaTiles);
   LAY.bal ? loadBal() : G.bal.clearLayers();
