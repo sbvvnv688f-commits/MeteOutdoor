@@ -426,6 +426,46 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 .rk{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .rk.rks{width:22px;height:22px;border-radius:6px;font-size:13px}
 .me{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,125,224,.35)}
+/* Ma balise (v36) : repère sur la carte, liste des paramètres, fenêtre d'ajout, page des mesures */
+.pwm{display:flex;flex-direction:column;align-items:center;gap:1px;width:44px;cursor:pointer}
+.pwp{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;color:#1c5fc4;box-shadow:0 0 0 2px #257de0,0 1px 4px rgba(0,0,0,.45)}
+.pwm.off .pwp{color:#7a7a7a;box-shadow:0 0 0 2px #8a8a8a,0 1px 4px rgba(0,0,0,.45)}
+.pwm b{background:rgba(17,17,17,.92);color:#fff;border-radius:7px;padding:0 5px;font-size:11px;line-height:15px;font-weight:700;white-space:nowrap}
+.pwrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pwrow .btn{min-height:44px;padding:8px 12px}
+.pwgo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:var(--page);text-align:left;cursor:pointer}
+.pwgo svg{flex:0 0 auto;color:var(--accent)}
+.pwgo span{display:block;min-width:0}
+.pwgo b,.pwgo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pwgo small{font-size:12px;color:var(--ink2)}
+#pwsWin input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--axis);border-radius:8px;background:var(--page);color:var(--ink)}
+#pwsWin .cwfoot .btn:disabled{opacity:.45;cursor:default}
+#pvEdit{flex:0 0 auto;min-height:44px;padding:8px 12px}
+#pvState{display:flex;align-items:baseline;gap:7px;margin:0 2px 10px;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+#pvState i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--axis)}
+#pvState i.ok{background:var(--good)}
+#pvState i.ko{background:var(--crit)}
+.pvhero{display:flex;align-items:flex-end;gap:16px;margin-bottom:12px}
+.pvhero>b{font-size:54px;line-height:.95;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.pvhero>b small{font-size:20px;font-weight:600;margin-left:3px;color:var(--ink2);letter-spacing:0}
+.pvhero>span{font-size:13px;line-height:1.5;color:var(--ink2);padding-bottom:2px}
+#pvNow .tiles{grid-template-columns:repeat(2,1fr)}
+#pvNow .tile b small{font-size:12px;font-weight:500;color:var(--ink2)}
+#pvNow .tile b svg{vertical-align:-3px;margin-right:3px}
+#pvNow.pvold .pvhero,#pvNow.pvold .tiles{opacity:.5}
+.pvhd{display:flex;align-items:center;gap:8px}
+.pvhd h2{flex:1;margin:0}
+#pvRng{display:flex;gap:6px}
+#pvRng .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+#pvRead{position:sticky;top:60px;z-index:1;margin:0;padding:7px 0 5px;min-height:32px;background:var(--card);font-size:12.5px;line-height:1.4}
+.pvc{margin-top:10px}
+.pvc h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin:0 0 3px;font-size:13px;font-weight:600}
+.pvc h3 small{font-weight:400;font-size:12px;color:var(--ink2)}
+.pvc h3 em{margin-left:auto;font-style:normal;font-weight:400;font-size:12px;color:var(--ink2)}
+.pvc h3 i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.pvc canvas{display:block;touch-action:pan-y}
+#pvFoot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+#pvFoot .btn{min-height:44px;padding:8px 14px;font-size:15px;background:var(--card)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -707,6 +747,34 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <div class="card mc"><h2>Couches</h2><div class="opts tl" id="cwLay" role="group" aria-label="Couches"></div></div>
     <div class="cwfoot" id="cwFoot"></div>
   </div>
+  <div id="pwsWin" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <div class="sheethead"><h2 class="stitle" id="pwTitle">Ajouter une balise</h2><button class="x" id="pwClose" aria-label="Fermer sans enregistrer">×</button></div>
+    <div class="card mc"><h2><label for="pwName">Nom</label></h2>
+      <input type="text" id="pwName" maxlength="40" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" placeholder="Ma balise">
+      <h2 class="cwsub"><label for="pwId">Identifiant de la station</label></h2>
+      <input type="text" id="pwId" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Station ID">
+      <h2 class="cwsub"><label for="pwKey">Clé d'API</label></h2>
+      <input type="password" id="pwKey" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="API Key">
+      <p class="cwerr hide" id="pwErr" role="alert"></p></div>
+    <div class="card mc"><h2>Où les trouver</h2>
+      <p class="muted" style="margin:0 0 7px">La station doit envoyer ses mesures à Weather Underground (réglage « Wunderground » de la console).</p>
+      <p class="muted" style="margin:0 0 7px"><b>Identifiant</b> : le « Station ID » saisi dans la console, affiché aussi dans votre compte Weather Underground.</p>
+      <p class="muted" style="margin:0 0 7px"><b>Clé d'API</b> : à créer une fois dans le compte Weather Underground de la station, page <a href="https://www.wunderground.com/member/api-keys" target="_blank" rel="noopener" style="color:inherit">API Keys</a>. Ce n'est pas le « Station Key » de la console, qui ne sert qu'à l'envoi.</p>
+      <p class="muted" style="margin:0">La clé reste enregistrée sur cet appareil et n'est transmise qu'à Weather Underground.</p></div>
+    <div class="cwfoot" id="pwFoot"></div>
+  </div>
+  <div id="pwsView" class="sheet hide" role="dialog" aria-labelledby="pvTitle">
+    <div class="sheethead"><h2 class="stitle" id="pvTitle"></h2><button class="btn" id="pvEdit">Modifier</button><button class="x" id="pvClose" aria-label="Fermer">×</button></div>
+    <p id="pvState" role="status"></p>
+    <div class="card hide" id="pvNow"></div>
+    <div class="card" id="pvHist">
+      <div class="pvhd"><h2>Relevés</h2><div id="pvRng" role="group" aria-label="Période"><button class="btn" data-r="d" aria-pressed="true">24 h</button><button class="btn" data-r="w" aria-pressed="false">7 jours</button></div></div>
+      <p id="pvRead" class="muted" aria-live="polite"></p>
+      <div id="pvCharts"></div>
+    </div>
+    <div id="pvFoot"><button class="btn" id="pvFc">Voir les prévisions ici</button><button class="btn" id="pvMap">Voir sur la carte</button></div>
+    <p class="muted src">Mesures : votre station, relayées par Weather Underground (The Weather Company). Une mesure vaut pour l'emplacement de la station ; heures de cet appareil.</p>
+  </div>
   <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
     <div class="sheethead"><h2 class="stitle">Paramètres</h2><button class="x" id="setClose" aria-label="Fermer">×</button></div>
     <div class="card"><h2>Apparence</h2>
@@ -717,6 +785,11 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         </div></div>
     <div class="card"><h2>Aller à une zone</h2>
       <div class="bkey"><select id="region" aria-label="Aller à une zone"></select></div>
+    </div>
+    <div class="card"><h2>Ma balise météo</h2>
+      <p class="muted">Une station météo personnelle qui envoie ses mesures à Weather Underground : elle apparaît sur la carte, avec sa page de mesures.</p>
+      <div id="pwsList"></div>
+      <div class="bkey"><button class="btn" id="pwsAdd">Ajouter une balise</button></div>
     </div>
     <div class="card"><h2>Clés d'accès (facultatives)</h2>
       <p class="muted"><b>BERA</b> : il s'affiche sans clé. Une clé personnelle Météo-France reste facultative : elle ne sert que de secours si le relais des bulletins ne répond pas (API « Données Publiques BRA » sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, clé de type « API Key »). Elle reste enregistrée sur cet appareil uniquement.</p>
@@ -735,6 +808,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile blanc : le terrain est dans le nuage. Voile gris : le terrain est sous les nuages (plus il est sombre, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>Neige mesurée</b> (étiquettes sombres, en cm) : hauteur de neige au sol relevée aux postes du réseau nivo-météorologique de Météo-France (stations de ski ; relevés publiés le lendemain matin, donc vieux d'un à deux jours) et, en Suisse, mesure manuelle de 7 h de MétéoSuisse. Une mesure vaut pour l'emplacement du poste ; les postes sans neige sont estompés et n'apparaissent qu'en zoomant. L'onglet Neige d'un point donne les trois postes les plus proches, à moins de 30 km.</p>
+    <p class="muted"><b>Ma balise</b> (repère rond bleu, avec sa température) : votre station météo personnelle, lue chez Weather Underground, où elle envoie ses mesures. Touchez le repère pour ses mesures et ses relevés sur 24 h ou 7 jours. Repère gris : aucune mesure reçue depuis plus d'une heure.</p>
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
@@ -861,7 +935,7 @@ const dayLabel = d => new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'
 const cardinal = d => d == null ? '' : ['N','NE','E','SE','S','SO','O','NO'][Math.round(d/45)%8];
 function showErr(msg){ const e = $('#err'); e.textContent = msg; e.classList.toggle('hide', !msg); }
 /* ---------- chargements : barre libellée (ce qui charge, combien reste) et état de chaque source ---------- */
-const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA et bulletins d\u2019avalanche voisins (relais EAWS)'], ['avalanches.org', 'Contours des massifs et des régions (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['/OBS/NIVOSE/', 'Neige mesurée (Météo-France)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geo.admin.ch', 'Mesures de MétéoSuisse (stations, neige)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
+const SRCN = [['geocoding-api.open-meteo.com', 'Recherche de lieux (Open-Meteo)'], ['openmeteo', 'Prévisions (fichiers publics Open-Meteo)'], ['open-meteo.com', 'Prévisions (API Open-Meteo)'], ['avalanche.report', 'BERA et bulletins d\u2019avalanche voisins (relais EAWS)'], ['avalanches.org', 'Contours des massifs et des régions (EAWS)'], ['meteofrance.fr', 'BERA (Météo-France, clé personnelle)'], ['/OBS/NIVOSE/', 'Neige mesurée (Météo-France)'], ['cloud.ovh.net', 'Vigilance (Météo-France)'], ['geo.api.gouv.fr', 'Département du point (geo.api.gouv.fr)'], ['geo.admin.ch', 'Mesures de MétéoSuisse (stations, neige)'], ['geopf.fr', 'Pentes et itinéraires (IGN)'], ['data.gouv.fr', 'Balises et sites (FFVL, par data.gouv.fr)'], ['ffvl.fr', 'Balises et sites (FFVL)'], ['openwindmap.org', 'Balises (OpenWindMap, ex-Pioupiou)'], ['overpass-api.de', 'Sites (OpenStreetMap)'], ['windy.com', 'Webcams (Windy)'], ['api.weather.com', 'Ma balise (Weather Underground)'], ['rainviewer.com', 'Radar de pluie (RainViewer)']];
 const srcName = url => (SRCN.find(a => url.includes(a[0])) || [0, 'Autre source'])[1];
 const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeric', minute: '2-digit'}).replace(':', ' h ');
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
@@ -5191,9 +5265,9 @@ function openMenu(){
   closeBoard(); closeSheet(); closeMenu(); syncMenu(); $('#menu').classList.remove('hide'); $('#menu').scrollTop = 0;
 }
 function openSettings(){
-  closeBoard(); closeSheet(); closeMenu(); syncMenu(); renderSources(); $('#settings').classList.remove('hide'); $('#settings').scrollTop = 0;
+  closeBoard(); closeSheet(); closeMenu(); syncMenu(); renderSources(); pwsList(); $('#settings').classList.remove('hide'); $('#settings').scrollTop = 0;
 }
-function closeMenu(){ $('#menu').classList.add('hide'); $('#settings').classList.add('hide'); $('#cfgWin').classList.add('hide'); CW.c = null; }
+function closeMenu(){ $('#menu').classList.add('hide'); $('#settings').classList.add('hide'); $('#cfgWin').classList.add('hide'); CW.c = null; $('#pwsWin').classList.add('hide'); $('#pwsView').classList.add('hide'); PW.ed = null; }
 /* configurations d'affichage : fond, météo et couches, par défaut une par sport ; créées, renommées et supprimées par l'utilisateur (clé mm_configs) */
 const CFG_LAY = ['sea', 'bera', 'slope', 'trace', 'nivo', 'shade', 'sunny', 'bal', 'radar', 'sat', 'flash', 'sites', 'cam', 'aim'];
 const CFG_WXN = {wx: 'Temps', wind: 'Vent', rain: 'Pluie et neige', alt: 'Vent en altitude', snow: 'Neige fraîche', plaf: 'Plafond', regel: 'Regel', off: 'Sans météo'};
@@ -5330,7 +5404,7 @@ $('#btnMenu').addEventListener('click', () => $('#menu').classList.contains('hid
 $('#menuClose').addEventListener('click', closeMenu);
 $('#err').addEventListener('click', () => showErr(''));
 $('#synTxt').addEventListener('click', e => { if(e.target.id === 'synRetry') refresh(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(CW.c) return cwClose(); favList(false); closeMenu(); closeBoard(); closeSheet(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(CW.c) return cwClose(); if(PW.ed) return pwClose(); favList(false); closeMenu(); closeBoard(); closeSheet(); } });
 $('#optBase').addEventListener('change', e => { if(map){ setBase(e.target.value); syncMenu(); } });
 $('#altLv').addEventListener('change', e => { altLv = +e.target.value; store.set('mm_altlv', altLv); if(mapParam === 'alt'){ renderLegend(); drawWx(); } renderCfg(); });
 /* curseur du radar : pendant le geste, l'image suit le doigt de façon continue (images intermédiaires) ; au relâchement, retour sur l'image réelle la plus proche.
@@ -5528,6 +5602,314 @@ function netWatch(){
   netT = setTimeout(() => { netT = 0; if(document.hidden || !netDown()) return; if(navigator.onLine === false){ netWatch(); return; } netN++; netBack(false); }, netN < 1 ? 3e4 : netN < 2 ? 6e4 : 12e4);
 }
 window.addEventListener('online', () => { clearTimeout(onT); onT = setTimeout(() => { netN = 0; netBack(true); }, 1500); });
+/* ---------- Ma balise (v36) ----------
+   Station météo personnelle (Bresser, Ecowitt, Davis…) qui envoie ses mesures à Weather Underground, relue par l'API ouverte aux propriétaires de station
+   (documents « APIs for Personal Weather Station Contributors » de The Weather Company, lus le 30/12/2026) :
+     current        dernière mesure reçue depuis moins de 60 min, sinon 204 sans corps
+     all/1day       relevés du jour, jusqu'à un toutes les 5 min
+     hourly/7day    relevés horaires sur 7 jours, mêmes champs
+   units=m : °C, km/h, hPa, mm, m. L'en-tête CORS est ouvert (vérifié en réel avec une clé factice : 401). Le quota de la clé n'est écrit nulle part :
+   lectures espacées (page ouverte : mesure toutes les 90 s, jour toutes les 10 min, semaine toutes les 30 min ; repère seul : toutes les 5 min, appli à l'écran).
+   La clé d'API ne quitte jamais l'appareil (clé mm_pws) ; elle n'est écrite ni dans le diagnostic ni dans un message. */
+const PWS_U = 'https://api.weather.com/v2/pws/observations/', PWS_MAX = 4, PW_DEF = 'Ma balise';
+const PWS_IC = '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8.5M8 21h8M12 8.5L6.6 6M12 8.5L17.4 6M12 8.5V4.6M9.3 12.5h5.4M9.3 15h5.4M9.3 17.5h5.4"/><circle cx="5.2" cy="5.4" r="1.7"/><circle cx="18.8" cy="5.4" r="1.7"/><circle cx="12" cy="3" r="1.5"/></svg>';
+const pwN = v => typeof v === 'number' && isFinite(v) ? v : null;
+const pwIdOk = id => /^[A-Za-z0-9]{3,24}$/.test(id);
+let PWS = (v => Array.isArray(v) ? v.filter(o => o && typeof o.id === 'string' && pwIdOk(o.id) && typeof o.key === 'string' && o.key).slice(0, PWS_MAX)
+  .map(o => ({id: o.id, key: o.key, name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 40) : PW_DEF, lat: pwN(o.lat), lon: pwN(o.lon)})) : [])(store.get('mm_pws', null));
+const PW = {st: new Map(), k: -1, ed: null, rng: 'd', wait: 0, hov: null, g: null};
+const pwsKeep = () => store.set('mm_pws', PWS);
+const pwSlot = () => ({at: 0, err: null, p: null, v: null});
+function pwsSt(s){ let o = PW.st.get(s.id); if(!o){ o = {c: pwSlot(), d: pwSlot(), w: pwSlot(), cur: null, off: false, m: null, html: ''}; PW.st.set(s.id, o); } return o; }
+function pwsDrop(id){ const o = PW.st.get(id); if(o && o.m && G.pws) G.pws.removeLayer(o.m); PW.st.delete(id); }
+const pwsE = (k, m) => Object.assign(new Error(m), {k});
+const pwAgo = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'à l\u2019instant' : m < 90 ? 'il y a ' + m + ' min' : 'il y a ' + Math.round(m / 60) + ' h'; };
+const pvOpen = () => !$('#pwsView').classList.contains('hide');
+/* une lecture : tableau des relevés, ou null quand le service n'a rien pour cette station (204, corps vide) */
+async function pwsGet(s, path){
+  if(Date.now() < PW.wait) throw pwsE('wait', 'Weather Underground : trop de demandes, nouvel essai à ' + hm(PW.wait) + '.');
+  let r;
+  try{ r = await tfetch(PWS_U + path + '?stationId=' + encodeURIComponent(s.id) + '&format=json&units=m&numericPrecision=decimal&apiKey=' + encodeURIComponent(s.key)); }
+  catch(e){ throw pwsE('net', e.mute ? 'Weather Underground ne répond pas.' : 'Weather Underground injoignable.'); }
+  if(r.status === 204) return null;
+  if(r.status === 401 || r.status === 403) throw pwsE('key', 'Clé d\u2019API refusée par Weather Underground.');
+  if(r.status === 429){ PW.wait = Date.now() + 6e5; throw pwsE('wait', 'Weather Underground : trop de demandes, nouvel essai à ' + hm(PW.wait) + '.'); }
+  if(r.status === 400) throw pwsE('bad', 'Demande refusée par Weather Underground : vérifiez l\u2019identifiant de la station.');
+  if(!r.ok) throw pwsE('http', 'Weather Underground : erreur ' + r.status + '.');
+  const j = await r.json().catch(() => null), o = j && j.observations;
+  return Array.isArray(o) && o.length ? o : null;
+}
+const pwT = o => { const t = pwN(o.epoch) != null ? o.epoch * 1000 : Date.parse(o.obsTimeUtc); return isFinite(t) ? t : 0; };
+function pwsCur(o){
+  const m = (o && o.metric) || {};
+  return {t: pwT(o), lat: pwN(o.lat), lon: pwN(o.lon), nb: typeof o.neighborhood === 'string' ? o.neighborhood.trim().slice(0, 60) : '', qc: pwN(o.qcStatus), hum: pwN(o.humidity), dir: pwN(o.winddir), uv: pwN(o.uv), sol: pwN(o.solarRadiation),
+    temp: pwN(m.temp), dew: pwN(m.dewpt), hi: pwN(m.heatIndex), wc: pwN(m.windChill), ws: pwN(m.windSpeed), wg: pwN(m.windGust), pr: pwN(m.pressure), rr: pwN(m.precipRate), rt: pwN(m.precipTotal), elev: pwN(m.elev)};
+}
+function pwsRow(o){
+  const m = (o && o.metric) || {}, a = pwN(m.pressureMax), b = pwN(m.pressureMin);
+  return {t: pwT(o), lat: pwN(o.lat), lon: pwN(o.lon), hum: pwN(o.humidityAvg), dir: pwN(o.winddirAvg), uv: pwN(o.uvHigh), sol: pwN(o.solarRadiationHigh), temp: pwN(m.tempAvg), tmin: pwN(m.tempLow), tmax: pwN(m.tempHigh), dew: pwN(m.dewptAvg),
+    ws: pwN(m.windspeedAvg), wg: pwN(m.windgustHigh), pr: a != null && b != null ? (a + b) / 2 : a != null ? a : b, rt: pwN(m.precipTotal)};
+}
+const pwRows = o => o ? o.map(pwsRow).filter(r => r.t).sort((a, b) => a.t - b.t) : [];
+function pwsPos(s, c){
+  if(!c || c.lat == null || c.lon == null || Math.abs(c.lat) > 90 || Math.abs(c.lon) > 180 || (!c.lat && !c.lon)) return;
+  if(s.lat != null && Math.abs(s.lat - c.lat) < 1e-4 && Math.abs(s.lon - c.lon) < 1e-4) return;
+  s.lat = +c.lat.toFixed(5); s.lon = +c.lon.toFixed(5); pwsKeep();
+}
+/* what : c (mesure en cours), d (relevés du jour) ou w (7 jours). Une seule lecture à la fois par station et par sorte ; un échec n'est gardé que jusqu'à la lecture suivante */
+function pwsLoad(s, what){
+  const st = pwsSt(s), sl = st[what]; if(sl.p) return sl.p;
+  sl.p = pwsGet(s, what === 'c' ? 'current' : what === 'd' ? 'all/1day' : 'hourly/7day').then(o => {
+    sl.err = null;
+    if(what === 'c'){ st.off = !o; if(o){ st.cur = pwsCur(o[0]); pwsPos(s, st.cur); } }
+    else{ sl.v = pwRows(o); if(s.lat == null && sl.v.length) pwsPos(s, sl.v[sl.v.length - 1]); }
+  }).catch(e => { sl.err = e && e.k ? e : pwsE('fmt', 'Weather Underground : réponse illisible.'); })
+    .then(() => { sl.at = Date.now(); sl.p = null; if(PW.st.get(s.id) === st) pwsPaint(s, what); });
+  return sl.p;
+}
+const pwsLive = st => !!st.cur && !st.off && Date.now() - st.cur.t < 36e5;
+function pwsMark(s){
+  if(!map || !G.pws) return; const st = pwsSt(s);
+  if(s.lat == null || s.lon == null){ if(st.m){ G.pws.removeLayer(st.m); st.m = null; st.html = ''; } return; }
+  const c = st.cur, live = pwsLive(st), html = `<div class="pwm${live || !st.c.at ? '' : ' off'}"><div class="pwp">${PWS_IC}</div>${live && c.temp != null ? `<b>${r0(c.temp)}°</b>` : ''}</div>`;
+  if(!st.m){ st.m = L.marker([s.lat, s.lon], {title: s.name, zIndexOffset: 600, icon: L.divIcon({className: '', iconSize: [44, 47], iconAnchor: [22, 15], html})}).addTo(G.pws); st.html = html; st.m.on('click', () => pwsOpen(PWS.indexOf(s))); return; }
+  const ll = st.m.getLatLng(); if(ll.lat !== s.lat || ll.lng !== s.lon) st.m.setLatLng([s.lat, s.lon]);
+  if(st.html !== html){ st.html = html; st.m.setIcon(L.divIcon({className: '', iconSize: [44, 47], iconAnchor: [22, 15], html})); }
+}
+function pwsPaint(s, what){
+  const k = PWS.indexOf(s); if(k < 0) return; pwsMark(s);
+  if(!$('#settings').classList.contains('hide')) pwsList();
+  if(PW.k === k && pvOpen()){ pvRender(); if(what !== 'c') pvHist(); }
+}
+function pwsBrief(s){
+  const st = pwsSt(s), c = st.cur, e = st.c.err;
+  if(e) return e.message; if(st.off) return 'Hors ligne : rien reçu depuis plus d\u2019une heure'; if(!c) return '\u2026';
+  return (c.temp != null ? r1(c.temp) + ' °C · ' : '') + 'mesuré ' + pwAgo(c.t);
+}
+function pwsList(){
+  $('#pwsList').innerHTML = PWS.map((s, k) => `<div class="pwrow"><button class="pwgo" data-a="see" data-k="${k}" aria-label="Voir les mesures de ${esc(s.name)}">${PWS_IC}<span><b>${esc(s.name)}</b><small>${esc(pwsBrief(s))}</small></span></button><button class="btn" data-a="edit" data-k="${k}">Modifier</button></div>`).join('');
+  $('#pwsAdd').classList.toggle('hide', PWS.length >= PWS_MAX);
+}
+/* minuterie de 30 s, appli à l'écran : chaque lecture a son propre rythme. force : relit ce qui a échoué faute de réseau */
+function pwsTick(force){
+  if(document.hidden || !map) return; const now = Date.now(), open = pvOpen();
+  PWS.forEach((s, k) => { const st = pwsSt(s), on = open && PW.k === k, e = st.c.err;
+    if(now - st.c.at >= (e && e.k === 'key' ? 18e5 : on ? 9e4 : 3e5) - 2000 || (force === true && e && e.k === 'net')) pwsLoad(s, 'c');
+    if(on){ if(now - st.d.at >= 6e5 || (force === true && st.d.err)) pwsLoad(s, 'd'); if(now - st.w.at >= 18e5 || (force === true && st.w.err)) pwsLoad(s, 'w'); }
+    else pwsMark(s); });
+  if(open) pvState();
+}
+function pwsStart(){
+  if(!map || G.pws) return; G.pws = L.layerGroup().addTo(map);
+  PWS.forEach(pwsMark); if(PWS.length) setTimeout(() => pwsTick(), 1200);
+  setInterval(pwsTick, 3e4);
+}
+/* ---- fenêtre d'ajout et de modification ---- */
+function pwErr(msg){ const e = $('#pwErr'); e.textContent = msg || ''; e.classList.toggle('hide', !msg); }
+function pwFoot(){
+  const e = PW.ed; if(!e) return; const dis = e.busy ? ' disabled' : '';
+  $('#pwFoot').innerHTML = e.del ? `<span class="cask">Supprimer « ${esc(PWS[e.k].name)} » ?</span><button class="btn" data-a="nodel">Non</button><button class="btn del" data-a="okdel">Supprimer</button>`
+    : (e.k >= 0 ? `<button class="btn del" data-a="del"${dis}>Supprimer</button>` : '') + `<span class="sp"></span><button class="btn" data-a="cancel">Annuler</button><button class="btn pri" data-a="save"${dis}>${e.k >= 0 ? 'Enregistrer' : 'Vérifier et enregistrer'}</button>`;
+}
+function pwOpen(k, back){
+  const s = k >= 0 ? PWS[k] : null; if(k >= 0 && !s) return;
+  closeBoard(); closeSheet(); closeMenu();
+  PW.ed = {k, back: back || 'set', del: false, busy: false};
+  $('#pwTitle').textContent = s ? 'Modifier la balise' : 'Ajouter une balise';
+  $('#pwName').value = s ? s.name : ''; $('#pwId').value = s ? s.id : ''; $('#pwKey').value = s ? s.key : '';
+  pwErr(''); pwFoot(); $('#pwsWin').classList.remove('hide'); $('#pwsWin').scrollTop = 0;
+}
+function pwClose(){
+  const e = PW.ed; PW.ed = null; $('#pwsWin').classList.add('hide'); if(!e) return;
+  if(e.back === 'view' && PWS[e.k]) pwsOpen(e.k); else openSettings();
+}
+/* rien n'est enregistré tant que Weather Underground n'a pas répondu pour cette station avec cette clé */
+async function pwSave(){
+  const e = PW.ed; if(!e || e.busy) return;
+  const id = $('#pwId').value.trim(), key = $('#pwKey').value.replace(/\s+/g, ''), old = e.k >= 0 ? PWS[e.k] : null, name = $('#pwName').value.trim().slice(0, 40);
+  if(!pwIdOk(id)) return pwErr('Saisissez l\u2019identifiant de la station : lettres et chiffres, sans espace.');
+  if(key.length < 8) return pwErr('Saisissez la clé d\u2019API du compte Weather Underground.');
+  if(PWS.some((s, i) => i !== e.k && s.id.toLowerCase() === id.toLowerCase())) return pwErr('Cette station est déjà enregistrée.');
+  if(old && old.id === id && old.key === key){ old.name = name || PW_DEF; pwsKeep(); const st = pwsSt(old); if(st.m){ G.pws.removeLayer(st.m); st.m = null; } pwsMark(old); return pwClose(); }
+  e.busy = true; pwErr(''); pwFoot();
+  const s = {id, key, name, lat: null, lon: null}; let cur = null, rows = null, err = null;
+  try{ const o = await pwsGet(s, 'current'); if(o) cur = pwsCur(o[0]); else rows = pwRows(await pwsGet(s, 'all/1day')); }catch(x){ err = x && x.k ? x : pwsE('fmt', 'Weather Underground : réponse illisible.'); }
+  if(PW.ed !== e) return;
+  e.busy = false; pwFoot();
+  if(err) return pwErr(err.message + (err.k === 'key' ? ' Vérifiez la clé : celle de la page « API Keys », pas le « Station Key ».' : err.k === 'net' ? ' Vérifiez la connexion, puis réessayez.' : ''));
+  if(!cur && !(rows && rows.length)) return pwErr('Weather Underground n\u2019a aucune mesure d\u2019aujourd\u2019hui pour cette station : vérifiez l\u2019identifiant, et que la console envoie bien ses mesures.');
+  if(old) pwsDrop(old.id);
+  pwsDrop(id); s.name = (name || (cur && cur.nb) || PW_DEF).slice(0, 40);
+  const st = pwsSt(s), now = Date.now();
+  if(cur){ st.cur = cur; st.c.at = now; pwsPos(s, cur); } else{ st.off = true; st.c.at = now; st.d.v = rows; st.d.at = now; pwsPos(s, rows[rows.length - 1]); }
+  if(old) PWS[e.k] = s; else PWS.push(s);
+  pwsKeep(); pwsMark(s);
+  PW.ed = null; $('#pwsWin').classList.add('hide');
+  if(map && s.lat != null) map.setView([s.lat, s.lon], Math.max(map.getZoom(), 11), {animate: false});
+  pwsOpen(PWS.indexOf(s));
+}
+function pwDel(){
+  const e = PW.ed, s = e && PWS[e.k]; if(!s) return;
+  pwsDrop(s.id); PWS.splice(e.k, 1); pwsKeep(); PW.k = -1; PW.ed = null; $('#pwsWin').classList.add('hide'); openSettings();
+}
+/* ---- page des mesures ---- */
+function pwsOpen(k){
+  const s = PWS[k]; if(!s) return;
+  closeBoard(); closeSheet(); closeMenu();
+  PW.k = k; PW.hov = null; PW.rng = 'd'; pvRender(); $('#pwsView').classList.remove('hide'); $('#pwsView').scrollTop = 0; pvHist();
+  const st = pwsSt(s), now = Date.now();
+  if(now - st.c.at > 3e4) pwsLoad(s, 'c'); if(now - st.d.at > 6e5 || st.d.err) pwsLoad(s, 'd'); if(now - st.w.at > 18e5 || st.w.err) pwsLoad(s, 'w');
+}
+function pvState(){
+  const s = PWS[PW.k]; if(!s) return; const st = pwsSt(s), c = st.cur, e = st.c.err, age = c ? Date.now() - c.t : 0;
+  $('#pvState').innerHTML = e ? '<i class="ko"></i><span>' + esc(e.message) + (c ? ' Dernière mesure connue à ' + hm(c.t) + '.' : '') + '</span>'
+    : st.off ? '<i class="ko"></i><span>Hors ligne : Weather Underground n\u2019a rien reçu depuis plus d\u2019une heure' + (c ? ' (dernière mesure connue à ' + hm(c.t) + ')' : '') + '.</span>'
+    : !c ? '<span>\u2026</span>'
+    : `<i class="${age < 12e5 ? 'ok' : ''}"></i><span>` + (age < 12e5 ? 'En ligne · mesuré ' : 'Dernière mesure ') + pwAgo(c.t) + ' (' + hm(c.t) + ')' + (c.qc === 0 ? ' · mesure jugée douteuse par Weather Underground' : '') + '</span>';
+  $('#pvNow').classList.toggle('pvold', !!c && !pwsLive(st));
+}
+/* minimum et maximum de température depuis minuit, heure de l'appareil */
+function pvDay(st, c){
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); let lo = null, hi = null;
+  const add = (a, b) => { if(a != null && (lo == null || a < lo)) lo = a; if(b != null && (hi == null || b > hi)) hi = b; };
+  (st.d.v || []).forEach(r => { if(r.t >= +d0) add(r.tmin != null ? r.tmin : r.temp, r.tmax != null ? r.tmax : r.temp); });
+  if(lo == null || hi == null) return null; if(c && c.temp != null && pwsLive(st)) add(c.temp, c.temp);
+  return {lo, hi};
+}
+/* tendance de la pression : écart avec le relevé le plus proche d'il y a 3 h (à 40 min près) */
+function pvTrend(st, c){
+  if(c.pr == null) return ''; const t = c.t - 108e5; let best = null;
+  [st.d.v, st.w.v].forEach(a => (a || []).forEach(r => { if(r.pr != null && Math.abs(r.t - t) <= 24e5 && (!best || Math.abs(r.t - t) < Math.abs(best.t - t))) best = r; }));
+  if(!best) return ''; const d = c.pr - best.pr;
+  return Math.abs(d) < 1 ? 'stable sur 3 h' : (d > 0 ? 'en hausse, +' : 'en baisse, \u2212') + r1(Math.abs(d)) + ' hPa en 3 h';
+}
+const pvUv = v => v < 3 ? 'faible' : v < 6 ? 'modéré' : v < 8 ? 'fort' : v < 11 ? 'très fort' : 'extrême';
+function pvRender(){
+  const s = PWS[PW.k]; if(!s) return; const st = pwsSt(s), c = st.cur, N = $('#pvNow');
+  $('#pvTitle').textContent = s.name; pvState(); N.classList.toggle('hide', !c);
+  $('#pvFoot').classList.toggle('hide', s.lat == null);
+  if(!c) return;
+  const T = [], u = (v, unit) => `${v}<small> ${unit}</small>`, tile = (n, v, sub) => T.push(`<div class="tile"><span>${n}</span><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`);
+  const feel = c.temp == null ? null : c.wc != null && c.wc <= c.temp - 1 ? c.wc : c.hi != null && c.hi >= c.temp + 1 ? c.hi : null, day = pvDay(st, c), L1 = [];
+  if(feel != null) L1.push('Ressenti ' + r1(feel) + ' °C');
+  if(day) L1.push('Aujourd\u2019hui : mini ' + r1(day.lo) + ' ° · maxi ' + r1(day.hi) + ' °');
+  if(c.elev != null && c.elev > 0) L1.push((c.nb ? esc(c.nb) + ' · ' : '') + 'altitude ' + r0(c.elev) + ' m'); else if(c.nb) L1.push(esc(c.nb));
+  if(c.ws != null || c.wg != null) tile('Vent', !c.ws && !c.wg ? 'Calme' : (c.dir != null ? arrowSvg(c.dir, 18, css('--ink')) : '') + u(r0(c.ws), 'km/h'), [c.wg != null && (c.ws || c.wg) ? 'rafale ' + r0(c.wg) + ' km/h' : '', c.dir != null && (c.ws || c.wg) ? 'de ' + cardinal(c.dir) : ''].filter(Boolean).join(' · '));
+  if(c.hum != null) tile('Humidité', u(r0(c.hum), '%'), c.dew != null ? 'point de rosée ' + r1(c.dew) + ' °C' : '');
+  if(c.pr != null) tile('Pression', u(r1(c.pr), 'hPa'), pvTrend(st, c));
+  if(c.rt != null || c.rr != null) tile('Pluie aujourd\u2019hui', u(r1(c.rt), 'mm'), c.rr == null ? '' : c.rr > 0 ? 'en ce moment ' + r1(c.rr) + ' mm/h' : 'pas de pluie en ce moment');
+  if(c.uv != null) tile('Indice UV', r0(c.uv), pvUv(Math.round(c.uv)));
+  if(c.sol != null) tile('Rayonnement solaire', u(r0(c.sol), 'W/m²'), '');
+  N.innerHTML = `<div class="pvhero"><b>${r1(c.temp)}<small>°C</small></b><span>${L1.join('<br>')}</span></div><div class="tiles">${T.join('')}</div>`;
+}
+/* relevés tracés : 24 h glissantes (relevés du jour, précédés des relevés horaires de la veille quand la semaine est lue) ou 7 jours */
+function pvRows(){
+  const st = pwsSt(PWS[PW.k]); if(PW.rng === 'w') return st.w.v || [];
+  const d = st.d.v || [], t0 = Date.now() - 864e5, first = d.length ? d[0].t : Infinity;
+  return (st.w.v || []).filter(r => r.t >= t0 && r.t < first - 6e5).concat(d.filter(r => r.t >= t0));
+}
+const PV_CH = [
+  {k: 'temp', n: 'Température', u: '°C', s: ['temp', 'dew'], ln: ['Température', 'Point de rosée'], min: 4},
+  {k: 'wind', n: 'Vent', u: 'km/h', s: ['ws', 'wg'], ln: ['Vent moyen', 'Rafales'], z: 1, min: 10},
+  {k: 'rain', n: 'Pluie', u: 'mm', bars: 1, z: 1},
+  {k: 'pr', n: 'Pression', u: 'hPa', s: ['pr'], min: 4},
+  {k: 'hum', n: 'Humidité', u: '%', s: ['hum'], min: 20, cap: [0, 100]},
+  {k: 'sol', n: 'Rayonnement solaire', u: 'W/m²', s: ['sol'], z: 1, min: 100}
+];
+const PV_G = {H: 104, l: 38, r: 8, t: 8, b: 18};
+/* pluie par tranche : différences du cumul depuis minuit (precipTotal), qui repart de zéro chaque jour */
+function pvRain(rows, t0, t1, bin){
+  const n = Math.max(1, Math.round((t1 - t0) / bin)), a = new Float64Array(n); let prev = null, any = false;
+  rows.forEach(r => { if(r.rt == null) return; any = true; const dt = new Date(r.t);
+    const add = prev == null ? (dt.getHours() === 0 && dt.getMinutes() < 20 ? r.rt : 0) : r.rt >= prev - .05 ? Math.max(0, r.rt - prev) : r.rt;
+    prev = r.rt; const i = Math.floor((r.t - t0) / bin); if(add > 0 && i >= 0 && i < n) a[i] += add; });
+  return any ? a : null;
+}
+function pvHist(){
+  const s = PWS[PW.k], box = $('#pvCharts'); if(!s) return; const st = pwsSt(s), sl = st[PW.rng], rows = pvRows(), day = PW.rng === 'd';
+  document.querySelectorAll('#pvRng button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === PW.rng));
+  if(!rows.length){ PW.g = null; $('#pvRead').textContent = '';
+    box.innerHTML = `<p class="muted" style="margin:6px 0 0">${sl.err ? 'Relevés indisponibles. ' + esc(sl.err.message) : !sl.at ? '\u2026' : day ? 'Aucun relevé reçu depuis 24 h.' : 'Aucun relevé reçu sur 7 jours.'}</p>`; return; }
+  const hr = 36e5, last = rows[rows.length - 1].t, t1 = Math.ceil(last / hr) * hr, d0 = new Date(rows[0].t); d0.setHours(0, 0, 0, 0);
+  const t0 = day ? t1 - 24 * hr : +d0, W = Math.max(240, Math.floor(box.clientWidth) || 320), bin = day ? hr : 3 * hr;
+  const g = PW.g = {rows, t0, t1, W, day, bin, ch: []};
+  let h = '';
+  PV_CH.forEach(d => {
+    const o = {d}; let lo = Infinity, hi = -Infinity, sum = '';
+    if(d.bars){ o.a = pvRain(rows, t0, t1, bin); if(!o.a) return; const tot = o.a.reduce((x, y) => x + y, 0); hi = Math.max.apply(null, o.a); lo = 0;
+      if(!(tot > 0)){ h += `<div class="pvc"><h3>${d.n}<em>aucune sur la période</em></h3></div>`; return; }
+      sum = 'cumul ' + r1(tot) + ' mm'; hi = Math.max(hi, 1); }
+    else{ const a = rows.map(r => r[d.s[0]]).filter(v => v != null), b = d.s[1] ? rows.map(r => r[d.s[1]]).filter(v => v != null) : [];
+      if(!a.length) return; a.concat(b).forEach(v => { if(v < lo) lo = v; if(v > hi) hi = v; });
+      sum = d.k === 'temp' ? 'mini ' + r1(Math.min.apply(null, a)) + ' · maxi ' + r1(Math.max.apply(null, a)) : d.k === 'wind' && b.length ? 'rafale maxi ' + r0(Math.max.apply(null, b)) : d.k === 'sol' ? 'maxi ' + r0(hi) : d.k === 'pr' ? r0(Math.min.apply(null, a)) + ' à ' + r0(Math.max.apply(null, a)) : '';
+      if(d.z) lo = 0; if(hi - lo < d.min){ const m = (hi + lo) / 2; lo = d.z ? 0 : m - d.min / 2; hi = lo + d.min; } }
+    const step = niceStep(hi - lo, 3); o.lo = Math.floor(lo / step + 1e-9) * step; o.hi = Math.ceil(hi / step - 1e-9) * step; o.step = step;
+    if(d.cap){ o.lo = Math.max(d.cap[0], o.lo); o.hi = Math.min(d.cap[1], o.hi); }
+    o.i = g.ch.length; g.ch.push(o);
+    h += `<div class="pvc"><h3>${d.n} <small>${d.u}</small>${d.ln ? d.ln.map((n, i) => `<small><i style="background:var(--m${i + 1})"></i>${n}</small>`).join('') : ''}${sum ? `<em>${sum}</em>` : ''}</h3><canvas data-i="${o.i}" role="img" aria-label="${d.n}, ${day ? 'dernières 24 heures' : '7 derniers jours'}${sum ? ' : ' + sum : ''}"></canvas></div>`;
+  });
+  box.innerHTML = h; if(PW.hov != null && (PW.hov < t0 || PW.hov > t1)) PW.hov = null;
+  pvDraw();
+}
+function pvDraw(){
+  const g = PW.g; if(!g) return; const G0 = PV_G, pw = g.W - G0.l - G0.r, ph = G0.H - G0.t - G0.b, X = t => G0.l + (t - g.t0) / (g.t1 - g.t0) * pw;
+  const ink2 = css('--ink2'), grid = css('--grid'), axis = css('--axis'), card = css('--card'), col = [css('--m1'), css('--m2')], gap = g.day ? 6e6 : 126e5;
+  let hr = null; if(PW.hov != null) g.rows.forEach(r => { if(r.t >= g.t0 && (!hr || Math.abs(r.t - PW.hov) < Math.abs(hr.t - PW.hov))) hr = r; });
+  g.ch.forEach(o => {
+    const cv = $('#pvCharts').querySelector('canvas[data-i="' + o.i + '"]'); if(!cv) return;
+    const ctx = setupCanvas(cv, g.W, G0.H), Y = v => G0.t + (o.hi - v) / (o.hi - o.lo) * ph, dec = o.step < 1 ? 1 : 0;
+    ctx.font = '10.5px system-ui,-apple-system,sans-serif'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    for(let v = o.lo; v <= o.hi + o.step * 1e-6; v += o.step){ const y = Math.round(Y(v)) + .5; ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(G0.l, y); ctx.lineTo(g.W - G0.r, y); ctx.stroke();
+      ctx.fillStyle = ink2; ctx.textAlign = 'right'; ctx.fillText(dec ? v.toFixed(1).replace('.', ',') : String(Math.round(v)), G0.l - 5, y); }
+    /* heures : toutes les 3 h sur 24 h ; sur 7 jours, un trait par minuit et le jour écrit à midi */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const d = new Date(g.t0); d.setMinutes(0, 0, 0); if(+d < g.t0) d.setHours(d.getHours() + 1);
+    for(; +d <= g.t1; d.setHours(d.getHours() + 1)){ const hh = d.getHours(), x = Math.round(X(+d)) + .5;
+      if(hh === 0 && x > G0.l + 1){ ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(x, G0.t); ctx.lineTo(x, G0.t + ph); ctx.stroke(); }
+      ctx.fillStyle = ink2;
+      if(g.day){ if(hh % 3 === 0 && x > G0.l + 8 && x < g.W - G0.r - 6) ctx.fillText(hh + ' h', x, G0.H - 4); }
+      else if(hh === 12 && x > G0.l + 14 && x < g.W - G0.r - 10) ctx.fillText(d.toLocaleDateString('fr-FR', {weekday: 'short'}), x, G0.H - 4); }
+    if(o.a){ const bw = pw / o.a.length; ctx.fillStyle = col[0];
+      o.a.forEach((v, i) => { if(!(v > 0)) return; const x = G0.l + i * bw, y = Math.min(Y(v), G0.t + ph - 1), w = Math.max(1, bw - (bw > 5 ? 2 : 0)); ctx.fillRect(x + (bw - w) / 2, y, w, G0.t + ph - y); }); }
+    else o.d.s.forEach((f, si) => { ctx.strokeStyle = col[si]; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath(); let pt = 0, run = 0, px = 0, py = 0;
+      g.rows.forEach(r => { const v = r[f]; if(v == null || r.t < g.t0) return; const x = X(r.t), y = Y(v);
+        if(!pt || r.t - pt > gap){ if(run === 1){ ctx.moveTo(px - .01, py); ctx.lineTo(px + .01, py); } ctx.moveTo(x, y); run = 1; } else{ ctx.lineTo(x, y); run++; } pt = r.t; px = x; py = y; });
+      if(run === 1){ ctx.moveTo(px - .01, py); ctx.lineTo(px + .01, py); } ctx.stroke(); });
+    if(hr){ const x = Math.round(X(hr.t)) + .5; ctx.strokeStyle = ink2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, G0.t); ctx.lineTo(x, G0.t + ph); ctx.stroke();
+      if(!o.a) o.d.s.forEach((f, si) => { const v = hr[f]; if(v == null) return; ctx.fillStyle = card; ctx.beginPath(); ctx.arc(X(hr.t), Y(v), 6, 0, 7); ctx.fill(); ctx.fillStyle = col[si]; ctx.beginPath(); ctx.arc(X(hr.t), Y(v), 4, 0, 7); ctx.fill(); }); }
+  });
+  /* valeurs à l'heure touchée, en clair */
+  const R = $('#pvRead');
+  if(!hr){ R.textContent = 'Touchez un graphique pour lire les valeurs à une heure donnée.'; return; }
+  const P = [], rain = g.ch.find(o => o.a), bi = rain ? Math.floor((hr.t - g.t0) / g.bin) : -1;
+  if(hr.temp != null) P.push(r1(hr.temp) + ' °C'); if(hr.dew != null) P.push('rosée ' + r1(hr.dew) + ' °C');
+  if(hr.ws != null) P.push('vent ' + r0(hr.ws) + ' km/h' + (hr.wg != null ? ', rafale ' + r0(hr.wg) : '') + (hr.dir != null && (hr.ws || hr.wg) ? ' de ' + cardinal(hr.dir) : ''));
+  if(rain && bi >= 0 && bi < rain.a.length) P.push('pluie ' + r1(rain.a[bi]) + ' mm en ' + (g.day ? '1 h' : '3 h'));
+  if(hr.pr != null) P.push(r1(hr.pr) + ' hPa'); if(hr.hum != null) P.push(r0(hr.hum) + ' %'); if(hr.sol) P.push(r0(hr.sol) + ' W/m²'); if(hr.uv) P.push('UV ' + r0(hr.uv));
+  R.innerHTML = '<b style="color:var(--ink)">' + new Date(hr.t).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric'}) + ' à ' + hm(hr.t) + '</b> · ' + P.join(' · ');
+}
+function pvPoint(e){
+  const g = PW.g, cv = e.target.closest && e.target.closest('canvas'); if(!g || !cv) return;
+  const b = cv.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - b.left - PV_G.l) / (g.W - PV_G.l - PV_G.r))), t = g.t0 + f * (g.t1 - g.t0);
+  if(PW.hov != null && Math.abs(t - PW.hov) < (g.t1 - g.t0) / 600) return; PW.hov = t; pvDraw();
+}
+$('#pwsAdd').addEventListener('click', () => pwOpen(-1, 'set'));
+$('#pwsList').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; const k = +b.dataset.k; if(b.dataset.a === 'see') pwsOpen(k); else if(b.dataset.a === 'edit') pwOpen(k, 'set'); });
+$('#pwClose').addEventListener('click', pwClose);
+$('#pwFoot').addEventListener('click', e => { const b = e.target.closest('button'), a = b && b.dataset.a, ed = PW.ed; if(!a || !ed) return;
+  if(a === 'cancel') pwClose(); else if(a === 'save') pwSave(); else if(a === 'del'){ ed.del = true; pwFoot(); } else if(a === 'nodel'){ ed.del = false; pwFoot(); } else if(a === 'okdel') pwDel(); });
+['#pwName', '#pwId', '#pwKey'].forEach((q, i, A) => { $(q).addEventListener('input', () => pwErr(''));
+  $(q).addEventListener('keydown', e => { if(e.key !== 'Enter') return; if(A[i + 1]) $(A[i + 1]).focus(); else{ e.target.blur(); pwSave(); } }); });
+$('#pvClose').addEventListener('click', closeMenu);
+$('#pvEdit').addEventListener('click', () => pwOpen(PW.k, 'view'));
+$('#pvRng').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || b.dataset.r === PW.rng) return; PW.rng = b.dataset.r; PW.hov = null; pvHist();
+  const s = PWS[PW.k], sl = s && pwsSt(s)[PW.rng]; if(sl && (sl.err || Date.now() - sl.at > (PW.rng === 'w' ? 18e5 : 6e5))) pwsLoad(s, PW.rng); });
+$('#pvCharts').addEventListener('pointerdown', pvPoint); $('#pvCharts').addEventListener('pointermove', pvPoint);
+$('#pvFc').addEventListener('click', () => { const s = PWS[PW.k]; if(s && s.lat != null){ closeMenu(); openPoint(s.lat, s.lon, s.name); } });
+$('#pvMap').addEventListener('click', () => { const s = PWS[PW.k]; if(s && s.lat != null){ closeMenu(); map.setView([s.lat, s.lon], Math.max(map.getZoom(), 12)); } });
+document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => pwsTick(true), 400); });
+window.addEventListener('online', () => setTimeout(() => pwsTick(true), 2500));
+let pvRz = 0; window.addEventListener('resize', () => { if(!pvOpen() || pvRz) return; pvRz = requestAnimationFrame(() => { pvRz = 0; if(pvOpen()) pvHist(); }); });
 const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].some(k => { try{ return localStorage.getItem(k) != null; }catch(e){ return true; } });
 /* mode parapente posé dès le lancement : jusqu'à la v33 la classe n'arrivait qu'à l'ouverture d'un point ou au choix d'un sport, et le choix « Plafond »
    manquait au menu Affichage d'ici là (relevé du 30/12/2026, essais/sc_volcls.mjs) */
@@ -5535,6 +5917,7 @@ document.body.classList.toggle('vol', S.sport === 'vol');
 layout();
 omLib().catch(() => {});
 initMap();
+pwsStart();
 /* le doigt se pose sur la carte, ses boutons ou le bandeau des heures : connexions rouvertes d'avance (voir omHeat) */
 ['#tab-carte', '#menu'].forEach(q => $(q).addEventListener('pointerdown', () => { try{ omHeat(); }catch(e){} }, {capture: true, passive: true}));
 /* après le premier affichage : index des champs fins prêt d'avance, réponses périmées effacées */
