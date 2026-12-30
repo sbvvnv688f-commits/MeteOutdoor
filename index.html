@@ -375,6 +375,17 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 .opts.tl label:has(input:checked){border-color:var(--accent);color:var(--ink);font-weight:600}
 .opts.tl label:has(input:checked) svg{color:var(--accent)}
 .opts.tl label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+/* repli pour les navigateurs sans :has() (Safari d'iOS 14.5 à 15.3) : la case, sans dessin propre, s'étend sur toute la tuile et en trace le cadre
+   (l'étiquette cède sa bordure à la case et gagne autant de marge intérieure : la tuile garde sa taille) */
+@supports not selector(:has(*)){
+  .opts.tl label{border:0;padding:7.5px 3.5px}
+  .opts.tl.ic6 label{padding:5.5px 3.5px}
+  .opts.tl input{opacity:1;top:0;left:0;width:100%;height:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:none;border:1.5px solid transparent;border-radius:10px}
+  .opts.tl input:checked{border-color:var(--accent)}
+  .opts.tl input:checked ~ svg{color:var(--accent)}
+  .opts.tl input:checked ~ span{color:var(--ink);font-weight:600}
+  .opts.tl input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+}
 .card.mc{padding:10px 12px;margin-bottom:8px}
 .card.mc h2{margin:0 0 7px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
 #cfgChips{margin-bottom:2px}
