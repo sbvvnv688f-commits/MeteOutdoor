@@ -2682,20 +2682,51 @@ function rdFlowAt(F, ox, oy, pas, w, h, FX, FY){
       FX[n] = (fx[r0 + p] * (1 - a) + fx[r0 + p1] * a) * (1 - b) + (fx[r1 + p] * (1 - a) + fx[r1 + p1] * a) * b;
       FY[n] = (fy[r0 + p] * (1 - a) + fy[r0 + p1] * a) * (1 - b) + (fy[r1 + p] * (1 - a) + fy[r1 + p1] * a) * b; } }
 }
+/* Lecture d'une mosaïque en un point quelconque. rdLin : simple interpolation entre les quatre pixels voisins (la valeur de la source, pour la lire sous le doigt).
+   Le dessin (rdBlend) lit à travers un noyau lissant (B-spline du second degré sur les neuf pixels les plus proches ; RDK : trois poids pour chacun des 128 décalages d'un pixel),
+   qui arrondit les escaliers de la source au lieu de les reproduire : c'est ce qui donne des contours lisses quand un pixel du radar couvre plusieurs pixels de
+   l'écran (demande du 30/12/2026, « un rendu moins pixelisé »). Essayé d'abord avec le noyau cubique à seize pixels : même rendu à l'œil, lecture une fois et
+   demie plus longue. Au bord de la mosaïque, le dessin se replie sur rdLin ; hors de la mosaïque, 0. */
+const RDK = (() => { const o = new Float32Array(387); for(let i = 0; i < 129; i++){ const d = (Math.min(i, 127) + .5) / 128 - .5; o[3 * i] = (.5 - d) * (.5 - d) / 2; o[3 * i + 1] = .75 - d * d; o[3 * i + 2] = (.5 + d) * (.5 + d) / 2; } return o; })();
+function rdLin(M, W, H, X, Y){
+  const x0 = Math.floor(X), y0 = Math.floor(Y); if(x0 < 0 || y0 < 0 || x0 > W - 2 || y0 > H - 2) return 0; const a = X - x0, b = Y - y0, k = y0 * W + x0;
+  return ((M[k] & 127) * (1 - a) + (M[k + 1] & 127) * a) * (1 - b) + ((M[k + W] & 127) * (1 - a) + (M[k + W + 1] & 127) * a) * b;
+}
+/* carte d'occupation d'une mosaïque (W et H multiples de 8) : un octet par pavé de 8 × 8 pixels, 1 s'il pleut dans ce pavé ou dans l'un de ses huit voisins
+   (le noyau lissant lit un à deux pixels autour du point) */
+function rdOcc(M, W, H){
+  const bw = W >> 3, bh = H >> 3, r = new Uint8Array(bw * bh), o = new Uint8Array(bw * bh);
+  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){ let any = 0; for(let y = 0; y < 8 && !any; y++){ const k = (by * 8 + y) * W + bx * 8; any = (M[k] | M[k + 1] | M[k + 2] | M[k + 3] | M[k + 4] | M[k + 5] | M[k + 6] | M[k + 7]) & 127; } if(any) r[by * bw + bx] = 1; }
+  for(let by = 0; by < bh; by++) for(let bx = 0; bx < bw; bx++){ let any = 0; for(let y = Math.max(0, by - 1); y <= Math.min(bh - 1, by + 1) && !any; y++) for(let x = Math.max(0, bx - 1); x <= Math.min(bw - 1, bx + 1); x++) if(r[y * bw + x]){ any = 1; break; } o[by * bw + bx] = any; }
+  return o;
+}
 /* Image intermédiaire entre A (t = 0) et B (t = 1) : chaque point lit A en amont du déplacement et B en aval, puis mélange les deux selon t.
    Sans champ de déplacement (FX nul) c'est un simple fondu ; sans B, l'image A telle quelle. Le point (i, j) de la trame est au pixel (ox + i × pas, oy + j × pas).
-   Sorties : out, un octet par point = 2 × niveau (0 à 254) ; fl (facultatif), 1 si le service du radar donnait de la neige à cet endroit. */
-function rdBlend(A, B, W, H, t, ox, oy, pas, w, h, FX, FY, out, fl){
-  const xm = W - 1, ym = H - 1, t1 = 1 - t;
+   Sorties : out, un nombre par point = 2 × niveau (0 à 254, non arrondi : les limites de couleur se placent entre deux points) ; fl (facultatif), 1 si le service
+   du radar donnait de la neige à cet endroit. lin : lecture simple au lieu du noyau lissant (pour un appareil lent, pendant la lecture animée).
+   OA, OB (facultatifs) : carte d'occupation de chaque mosaïque (voir rdOcc) ; les points qui tombent dans une région sans pluie ne sont pas calculés. */
+function rdBlend(A, B, W, H, t, ox, oy, pas, w, h, FX, FY, out, fl, lin, OA, OB){
+  const xm = W - 2, ym = H - 2, t1 = 1 - t, bw = W >> 3, K = RDK;
   for(let j = 0, n = 0; j < h; j++){ const y = oy + j * pas;
-    for(let i = 0; i < w; i++, n++){ const x = ox + i * pas; let u = 0, v = 0, va = -1, vb = -1, f = 0; if(FX){ u = FX[n]; v = FY[n]; }
-      if(A){ const X = x - t * u, Y = y - t * v; va = 0;
-        if(X >= 0 && Y >= 0 && X < xm && Y < ym){ const x0 = X | 0, y0 = Y | 0, a = X - x0, b = Y - y0, k = y0 * W + x0, p = A[k], q = A[k + 1], r = A[k + W], s = A[k + W + 1];
-          va = ((p & 127) * (1 - a) + (q & 127) * a) * (1 - b) + ((r & 127) * (1 - a) + (s & 127) * a) * b; f = (p | q | r | s) >> 7; } }
-      if(B){ const X = x + t1 * u, Y = y + t1 * v; vb = 0;
-        if(X >= 0 && Y >= 0 && X < xm && Y < ym){ const x0 = X | 0, y0 = Y | 0, a = X - x0, b = Y - y0, k = y0 * W + x0, p = B[k], q = B[k + 1], r = B[k + W], s = B[k + W + 1];
-          vb = ((p & 127) * (1 - a) + (q & 127) * a) * (1 - b) + ((r & 127) * (1 - a) + (s & 127) * a) * b; f |= (p | q | r | s) >> 7; } }
-      out[n] = (va < 0 ? vb : vb < 0 ? va : va * t1 + vb * t) * 2 + .5; if(fl) fl[n] = f; } }
+    for(let i = 0; i < w; i++, n++){ const x = ox + i * pas; let u = 0, v = 0, va = -1, vb = -1; if(FX){ u = FX[n]; v = FY[n]; }
+      /* le noyau est écrit ici, pour chacune des deux images, et non dans une fonction : c'est la boucle la plus chaude du dessin */
+      if(A){ const X = x - t * u, Y = y - t * v;
+        if(OA && !(X >= 0 && Y >= 0 && X < W && Y < H && OA[(Y >> 3) * bw + (X >> 3)])) va = 0;
+        else { const x0 = Math.floor(X + .5), y0 = Math.floor(Y + .5);
+          if(lin || x0 < 1 || y0 < 1 || x0 > xm || y0 > ym) va = rdLin(A, W, H, X, Y);
+          else { const p = ((X - x0 + .5) * 128 | 0) * 3, q = ((Y - y0 + .5) * 128 | 0) * 3, a0 = K[p], a1 = K[p + 1], a2 = K[p + 2]; let k = (y0 - 1) * W + x0 - 1;
+            const r0 = (A[k] & 127) * a0 + (A[k + 1] & 127) * a1 + (A[k + 2] & 127) * a2; k += W; const r1 = (A[k] & 127) * a0 + (A[k + 1] & 127) * a1 + (A[k + 2] & 127) * a2; k += W;
+            va = r0 * K[q] + r1 * K[q + 1] + ((A[k] & 127) * a0 + (A[k + 1] & 127) * a1 + (A[k + 2] & 127) * a2) * K[q + 2]; } } }
+      if(B){ const X = x + t1 * u, Y = y + t1 * v;
+        if(OB && !(X >= 0 && Y >= 0 && X < W && Y < H && OB[(Y >> 3) * bw + (X >> 3)])) vb = 0;
+        else { const x0 = Math.floor(X + .5), y0 = Math.floor(Y + .5);
+          if(lin || x0 < 1 || y0 < 1 || x0 > xm || y0 > ym) vb = rdLin(B, W, H, X, Y);
+          else { const p = ((X - x0 + .5) * 128 | 0) * 3, q = ((Y - y0 + .5) * 128 | 0) * 3, a0 = K[p], a1 = K[p + 1], a2 = K[p + 2]; let k = (y0 - 1) * W + x0 - 1;
+            const r0 = (B[k] & 127) * a0 + (B[k + 1] & 127) * a1 + (B[k + 2] & 127) * a2; k += W; const r1 = (B[k] & 127) * a0 + (B[k + 1] & 127) * a1 + (B[k + 2] & 127) * a2; k += W;
+            vb = r0 * K[q] + r1 * K[q + 1] + ((B[k] & 127) * a0 + (B[k + 1] & 127) * a1 + (B[k + 2] & 127) * a2) * K[q + 2]; } } }
+      out[n] = (va < 0 ? vb : vb < 0 ? va : va * t1 + vb * t) * 2;
+      if(fl){ let f = 0, X = Math.round(x - t * u), Y = Math.round(y - t * v); if(A && X >= 0 && Y >= 0 && X < W && Y < H) f = A[Y * W + X] >> 7;
+        if(B && !f){ X = Math.round(x + t1 * u); Y = Math.round(y + t1 * v); if(X >= 0 && Y >= 0 && X < W && Y < H) f = B[Y * W + X] >> 7; } fl[n] = f; } } }
 }
 /* niveau (dBZ) ↔ intensité (mm/h), relation de Marshall et Palmer : Z = 200 × R^1,6 */
 const rdMm = L => Math.pow(Math.pow(10, L / 10) / 200, .625), rdLev = mm => mm >= .1 ? Math.max(7, Math.min(127, Math.round(23.01 + 16 * Math.log10(mm)))) : 0;
@@ -2704,39 +2735,48 @@ const rdTw = (T, RH) => T * Math.atan(.151977 * Math.sqrt(RH + 8.313659)) + Math
 /*RD-FIN*/
 const RAD = {host: '', fr: [], fut: [], seq: [], run: 0, bb: null, k: 0, pos: 0, fms: 0, play: 0, raf: 0, tm: 0};
 const RDV = {cv: null, g: null, mk: '', M: new Map(), F: new Map(), Fp: new Set(), fk: 0, ko: new Map(), fw: null, fv: null, T: null, H: new Map(), Hp: new Set(), Hk: new Map(), P: new Map(),
-  ty: null, tyK: '', tyV: 0, tyT: 0, lv: null, fl: null, oc: null, ox: null, im: null, u: null, z: 0, att: false, a: null, dp: -1, dk: ''};
+  ty: null, tyK: '', tyV: 0, tyT: 0, tyU: true, tv: null, lv: null, fl: null, oc: null, ox: null, im: null, u: null, z: 0, att: false, a: null, dp: -1, dk: '', df: null, dw: [], ms: 0, sl: 0, slow: false, out: ''};
 /* RD_TW : en dessous de cette température du thermomètre mouillé (°C), au sol, les précipitations sont dessinées en neige. Calé le 30/12/2026 sur 1,1 million de
    nœuds d'AROME avec précipitations : le modèle place lui-même la moitié de neige vers −0,3 °C, les statistiques d'observation vers +1 °C ; 0,5 °C est entre les
    deux (97 % d'accord avec le modèle) et revient à la règle de la surface « Pluie » (0,8 °C de température) par air humide. RD_MS : durée à l'écran de 10 min de radar. */
 const RD_TW = .5, RD_MS = 360, RV0 = new Uint8Array(0);
 /* couleur d'une tuile → niveau (dBZ, de 8 à 74) ; bit 7 : neige d'après le service. Une couleur voisine d'une couleur de la table (bord lissé, transparence) prend son niveau. */
-let RVM = null, RVQ = null, rvC = null;
+let RVM = null, RVQ = null;
 function rvLevel(r, g, b){
   if(!RVM){ RVM = new Map(); RVQ = []; RVC.forEach((t, sn) => { for(let i = 0; i * 6 < t.length; i++){ const c = parseInt(t.substr(i * 6, 6), 16), v = (8 + i) | (sn << 7); RVQ.push([c >> 16, c >> 8 & 255, c & 255, v]); if(!RVM.has(c)) RVM.set(c, v); } }); }
   const k = r << 16 | g << 8 | b; let v = RVM.get(k);
   if(v === undefined){ let bd = 1e9; v = 8; for(const q of RVQ){ const d = (q[0] - r) * (q[0] - r) + (q[1] - g) * (q[1] - g) + (q[2] - b) * (q[2] - b); if(d < bd){ bd = d; v = q[3]; } } if(bd > 400) v = 8; if(RVM.size < 6000) RVM.set(k, v); }
   return v;
 }
-/* une tuile décodée : 65 536 niveaux, ou RV0 si elle est vide, ou null si elle n'a pas pu être lue (elle sera redemandée) */
-const RVT = new Map();
-function rvTile(path, zt, x, y){
-  const url = RAD.host + path + '/256/' + zt + '/' + x + '/' + y + '/2/1_1.png'; let p = RVT.get(url); if(p) return p;
+/* Une tuile décodée : 65 536 niveaux, ou RV0 si elle est vide, ou null si elle n'a pas pu être lue (elle sera redemandée). Le service s'arrête au zoom 7, mais il
+   sert aussi des tuiles de 512 pixels, deux fois plus fines (vérifié en réel le 30/12/2026 : même adresse, « 512 » à la place de « 256 ») : le « zoom 8 » de la
+   mosaïque est fait des quarts de ces tuiles-là. rvImg rend les niveaux d'une image : un tableau pour 256 pixels, quatre (un par quart) pour 512.
+   RVT garde les images décodées : poids 1 par tuile de 256 pixels, 4 par tuile de 512, 260 au plus (17 Mo). */
+const RVT = new Map(), rvCx = {}; let RVW = 0;
+const rvDrop = url => { const p = RVT.get(url); if(p){ RVW -= p.wt; RVT.delete(url); } };
+function rvImg(path, sz, zt, x, y){
+  const url = RAD.host + path + '/' + sz + '/' + zt + '/' + x + '/' + y + '/2/1_1.png'; let p = RVT.get(url); if(p) return p;
   p = new Promise(res => { const img = new Image(); img.crossOrigin = 'anonymous';
     /* image muette : abandonnée au bout de 12 s (la tuile sera redemandée) ; sans cela la promesse ne serait jamais tenue et l'image du radar jamais prête */
-    const tm = muteT(() => { img.onload = img.onerror = null; img.src = ''; RVT.delete(url); res(null); }, 12e3);
-    img.onload = () => { tm.stop(); let L = RV0; try{ if(!rvC){ const cv = document.createElement('canvas'); cv.width = cv.height = 256; rvC = cv.getContext('2d', {willReadFrequently: true}); }
-        rvC.clearRect(0, 0, 256, 256); rvC.drawImage(img, 0, 0, 256, 256); const d = rvC.getImageData(0, 0, 256, 256).data; let o = null;
-        for(let i = 3, n = 0; n < 65536; i += 4, n++) if(d[i] >= 125){ if(!o) o = new Uint8Array(65536); o[n] = rvLevel(d[i - 3], d[i - 2], d[i - 1]); }
-        if(o) L = o; }catch(e){ L = null; RVT.delete(url); } res(L); };
-    img.onerror = () => { tm.stop(); RVT.delete(url); res(null); }; img.src = url; });
-  RVT.set(url, p); if(RVT.size > 260) RVT.delete(RVT.keys().next().value); return p;
+    const tm = muteT(() => { img.onload = img.onerror = null; img.src = ''; rvDrop(url); res(null); }, 12e3);
+    img.onload = () => { tm.stop(); let L = RV0; try{ let c = rvCx[sz]; if(!c){ const cv = document.createElement('canvas'); cv.width = cv.height = sz; c = rvCx[sz] = cv.getContext('2d', {willReadFrequently: true}); }
+        c.clearRect(0, 0, sz, sz); c.drawImage(img, 0, 0, sz, sz); const d = c.getImageData(0, 0, sz, sz).data, nq = sz >> 8, Q = []; let any = false;
+        for(let qy = 0; qy < nq; qy++) for(let qx = 0; qx < nq; qx++){ let o = null;
+          for(let r = 0; r < 256; r++){ let i = ((qy * 256 + r) * sz + qx * 256) * 4 + 3; for(let n = r * 256, e = n + 256; n < e; n++, i += 4) if(d[i] >= 125){ if(!o) o = new Uint8Array(65536); o[n] = rvLevel(d[i - 3], d[i - 2], d[i - 1]); } }
+          Q.push(o || RV0); if(o) any = true; }
+        L = nq === 1 ? Q[0] : any ? Q : RV0; }catch(e){ L = null; rvDrop(url); } res(L); };
+    img.onerror = () => { tm.stop(); rvDrop(url); res(null); }; img.src = url; });
+  p.wt = sz === 512 ? 4 : 1; RVT.set(url, p); RVW += p.wt; while(RVW > 260 && RVT.size > 1) rvDrop(RVT.keys().next().value); return p;
 }
-/* Géométrie de la vue. Mosaïque : tuiles du zoom zt (7 au plus, 24 tuiles au plus) qui couvrent la carte, W × H pixels. Trame dessinée : w × h points, un pour s pixels
-   de l'écran ; le point (i, j) est au pixel (ox + i × pas, oy + j × pas) de la mosaïque. */
+const rvTile = (path, zt, x, y) => zt < 8 ? rvImg(path, 256, zt, x, y) : rvImg(path, 512, 7, x >> 1, y >> 1).then(Q => !Q ? null : Q.length ? Q[(y & 1) * 2 + (x & 1)] : RV0);
+/* Géométrie de la vue. Trame dessinée : w × h points, un pour s pixels de l'écran (130 000 points au plus). Mosaïque : tuiles du zoom zt qui couvrent la carte
+   (24 au plus), W × H pixels ; zt est choisi pour qu'un pixel de la mosaïque vaille à peu près un point de la trame (pas de 0,6 à 1,2 : plus fin, la trame en
+   sauterait un pixel sur deux et dessinerait des pavés), jusqu'au zoom 8 (tuiles de 512 pixels du zoom 7), au-delà duquel la mosaïque est agrandie par le noyau
+   lissant. Le point (i, j) de la trame est au pixel (ox + i × pas, oy + j × pas) de la mosaïque. */
 function rdGeo(){
-  const z = map.getZoom(), sz = map.getSize(), pb = map.getPixelBounds().min; let zt = clamp(Math.floor(z + .25), 0, 7), sc, x0, y0, nx, ny;
+  const z = map.getZoom(), sz = map.getSize(), pb = map.getPixelBounds().min; let s = 2; while(sz.x * sz.y / (s * s) > 13e4) s++;
+  let zt = clamp(Math.floor(z - Math.log2(s) + .25), 0, 8), sc, x0, y0, nx, ny;
   for(;; zt--){ sc = Math.pow(2, zt - z); x0 = Math.floor(pb.x * sc / 256); y0 = Math.floor(pb.y * sc / 256); nx = Math.floor((pb.x + sz.x) * sc / 256) - x0 + 1; ny = Math.floor((pb.y + sz.y) * sc / 256) - y0 + 1; if(nx * ny <= 24 || !zt) break; }
-  let s = 2; while(sz.x * sz.y / (s * s) > 17e4) s++;
   const w = Math.ceil(sz.x / s), h = Math.ceil(sz.y / s), la = new Float64Array(h), lo = new Float64Array(w);
   for(let j = 0; j < h; j++) la[j] = map.containerPointToLatLng([0, (j + .5) * s]).lat; for(let i = 0; i < w; i++) lo[i] = map.containerPointToLatLng([(i + .5) * s, 0]).lng;
   return {zt, x0, y0, nx, ny, W: nx * 256, H: ny * 256, key: [zt, x0, y0, nx, ny].join('/'), s, w, h, pas: s * sc, ox: (pb.x + s / 2) * sc - x0 * 256 - .5, oy: (pb.y + s / 2) * sc - y0 * 256 - .5, la, lo, z,
@@ -2783,13 +2823,13 @@ async function rdFutL(q, g, e){
   return L;
 }
 /* image n° i de la suite : sa mosaïque si elle est prête ; rdLoad la demande (un échec n'est pas redemandé avant 20 s) */
-const rdFrame = i => { const q = RAD.seq[i], e = q && RDV.M.get(q.id); return e ? e.L : null; };
+const rdFrame = i => { const q = RAD.seq[i], e = q && RDV.M.get(q.id); return e ? e.L : null; }, rdOc = i => { const q = RAD.seq[i], e = q && RDV.M.get(q.id); return e && e.L ? e.O : null; };
 function rdLoad(i){
   const q = RAD.seq[i], g = RDV.g; if(!q || !g) return Promise.resolve(null);
   let e = RDV.M.get(q.id); if(e) return e.p; if(Date.now() - (RDV.ko.get(q.id) || 0) < 2e4) return Promise.resolve(null);
   const mk = g.key, bad = () => { if(RDV.M.get(q.id) === e){ RDV.M.delete(q.id); RDV.ko.set(q.id, Date.now()); if(RDV.ko.size > 200) RDV.ko.clear(); } return null; };
-  e = {L: null, p: null, box: null, ko: false}; RDV.M.set(q.id, e);
-  e.p = (q.o ? rdObs(q.o, g, e) : rdFutL(q, g, e)).then(L => { if(RDV.mk !== mk || RDV.M.get(q.id) !== e) return null; if(!L) return bad(); e.L = L; rdGot(q.id); return L; }, bad);
+  e = {L: null, O: null, p: null, box: null, ko: false}; RDV.M.set(q.id, e);
+  e.p = (q.o ? rdObs(q.o, g, e) : rdFutL(q, g, e)).then(L => { if(RDV.mk !== mk || RDV.M.get(q.id) !== e) return null; if(!L) return bad(); e.O = rdOcc(L, g.W, g.H); e.L = L; rdGot(q.id); return L; }, bad);
   return e.p;
 }
 function rdGot(id){ rdFlowPump(); if(RAD.play) return; const k = Math.floor(RAD.pos); if([k, k + 1].some(i => RAD.seq[i] && RAD.seq[i].id === id)) rdDraw(); }
@@ -2893,50 +2933,90 @@ function rdDzGet(T, model){
   }
   T.dz.set(model, o); return o;
 }
-/* pluie (0), neige (1) ou inconnu (2) en chaque point de la trame, à l'instant t : entre les deux heures qui l'encadrent, sinon l'heure lue la plus proche (3 h au plus) */
+/* Part de neige en chaque point de la trame, à l'instant t : 0 pluie, 200 neige, 255 inconnu (RDV.tyU : il y a de l'inconnu). Température prise entre les deux
+   heures qui encadrent t, sinon à l'heure lue la plus proche (3 h au plus). La limite entre pluie et neige est adoucie sur la largeur d'un point de la trame,
+   d'après la pente locale de la température : sans cela elle se dessinerait en escalier. */
 function rdTypeUpd(t){
-  const T = RDV.T, g = RDV.g, n = g.w * g.h, key = Math.round(t / 3e5) + '|' + RDV.tyV + '|' + g.vkey; if(RDV.tyK === key && RDV.ty && RDV.ty.length === n) return; RDV.tyK = key;
-  const ty = RDV.ty && RDV.ty.length === n ? RDV.ty : (RDV.ty = new Uint8Array(n)); if(!T || T.vkey !== g.vkey){ ty.fill(2); return; }
+  const T = RDV.T, g = RDV.g, n = g.w * g.h, key = Math.round(t / 9e5) + '|' + RDV.tyV + '|' + g.vkey; if(RDV.tyK === key && RDV.ty && RDV.ty.length === n) return; RDV.tyK = key;
+  const ty = RDV.ty && RDV.ty.length === n ? RDV.ty : (RDV.ty = new Uint8Array(n)); RDV.tyU = true; if(!T || T.vkey !== g.vkey){ ty.fill(255); return; }
   const h0 = Math.floor(t / 36e5) * 36e5, f = (t - h0) / 36e5; let A = rdTwR(T, h0), B = f > 0 ? rdTwR(T, h0 + 36e5) : null;
   if(!A && !B){ let bd = 3 * 36e5 + 1, bh = 0; for(const [h, c] of RDV.H) if(c.tw && Math.abs(h - t) < bd){ bd = Math.abs(h - t); bh = h; } if(bh) A = rdTwR(T, bh); }
-  if(!A && !B){ ty.fill(2); return; } if(!A){ A = B; B = null; }
-  const dz = rdDzGet(T, A.model), lim = RD_TW * 100, a = A.o;
-  if(!B || !f) for(let i = 0; i < n; i++){ const v = a[i]; ty[i] = v === -32768 ? 2 : v + (dz ? dz[i] : 0) <= lim ? 1 : 0; }
-  else { const b = B.o; for(let i = 0; i < n; i++){ const u = a[i], v = b[i]; ty[i] = u === -32768 || v === -32768 ? 2 : u + (v - u) * f + (dz ? dz[i] : 0) <= lim ? 1 : 0; } }
+  if(!A && !B){ ty.fill(255); return; } if(!A){ A = B; B = null; }
+  const dz = rdDzGet(T, A.model), lim = RD_TW * 100, a = A.o, b = B && f ? B.o : null, w = g.w, h = g.h, v = RDV.tv && RDV.tv.length === n ? RDV.tv : (RDV.tv = new Float32Array(n)); let unk = false;
+  /* marge sous le seuil, en centièmes de °C (positive : neige) ; NaN : pas de valeur */
+  for(let i = 0; i < n; i++){ const p = a[i], q = b ? b[i] : 0; if(p === -32768 || q === -32768){ v[i] = NaN; unk = true; continue; } v[i] = lim - ((b ? p + (q - p) * f : p) + (dz ? dz[i] : 0)); }
+  for(let j = 0, m = 0; j < h; j++) for(let i = 0; i < w; i++, m++){ const c = v[m]; if(c !== c){ ty[m] = 255; continue; }
+    let gx = (i < w - 1 ? v[m + 1] : c) - (i ? v[m - 1] : c), gy = (j < h - 1 ? v[m + w] : c) - (j ? v[m - w] : c); if(gx !== gx) gx = 0; if(gy !== gy) gy = 0;
+    const k = .5 + c / (2 * Math.max(2, .25 * Math.sqrt(gx * gx + gy * gy))); ty[m] = k <= 0 ? 0 : k >= 1 ? 200 : k * 200 + .5; }
+  RDV.tyU = unk;
 }
 /* heure d'une position du curseur (entre deux images : heure intermédiaire) */
 const rdT = pos => { const q = RAD.seq, i = Math.min(q.length - 1, Math.floor(pos)), a = pos - i; return a > 0 && i < q.length - 1 ? q[i].t + a * (q[i + 1].t - q[i].t) : q[i].t; };
 /* sous le doigt, sur l'image affichée : intensité en mm/h, neige ou pluie, heure, observé ou prévu */
 function rdAt(lat, lon){
-  const g = RDV.g, lv = RDV.lv, ty = RDV.ty; if(!g || !lv || !ty || !RAD.seq.length || RDV.dk !== g.vkey || RDV.dp < 0 || lv.length !== g.w * g.h || ty.length !== lv.length) return null;
+  const g = RDV.g, lv = RDV.lv, ty = RDV.ty, N = RAD.seq.length; if(!g || !lv || !ty || !N || RDV.dk !== g.vkey || RDV.dp < 0 || lv.length !== g.w * g.h || ty.length !== lv.length) return null;
   const p = map.latLngToContainerPoint([lat, lon]), i = Math.floor(p.x / g.s), j = Math.floor(p.y / g.s), n = j * g.w + i; if(i < 0 || j < 0 || i >= g.w || j >= g.h) return null;
-  return {mm: lv[n] >= 14 ? rdMm(lv[n] / 2) : 0, sn: ty[n] === 1 || (ty[n] === 2 && !!RDV.fl[n]), t: rdT(RDV.dp), fut: Math.round(RDV.dp) >= RAD.fr.length};
+  /* la valeur de la source à cet endroit, sans le lissage du dessin (qui rabote les pics d'un seul pixel) ; à défaut, celle qui est dessinée */
+  const pos = RDV.dp, k = Math.min(N - 1, Math.floor(pos)), t = pos - k, A = rdFrame(k), B = t > 0 ? rdFrame(k + 1) : null, fv = RDV.df, u = fv ? fv.FX[n] : 0, v = fv ? fv.FY[n] : 0;
+  const x = g.ox + (p.x / g.s - .5) * g.pas, y = g.oy + (p.y / g.s - .5) * g.pas, va = A ? rdLin(A, g.W, g.H, x - t * u, y - t * v) : -1, vb = B ? rdLin(B, g.W, g.H, x + (1 - t) * u, y + (1 - t) * v) : -1;
+  const raw = va < 0 ? vb : vb < 0 ? va : va * (1 - t) + vb * t, lev = raw >= 7 ? raw : lv[n] / 2;
+  return {mm: lev >= 7 ? rdMm(lev) : 0, sn: ty[n] === 255 ? !!RDV.fl[n] : ty[n] >= 100, t: rdT(pos), fut: Math.round(pos) >= RAD.fr.length};
 }
-/* couleur de chaque niveau (octet = 2 × niveau) : pluie (0), neige (1), points de la trame de la neige (2 : foncés sur les roses clairs, blancs sur les violets) */
-const RDL = [null, null, null];
-const rdLut = q => RDL[q] || (RDL[q] = Uint32Array.from({length: 256}, (_, b) => { if(b < 14) return 0; const mm = Math.max(.1, rdMm(b / 2)); return q === 2 ? pk(mm < 1.3 ? '#6a1466' : '#ffffff', 235) : stepCol(q ? SNOWP : RAINP, mm); }));
+/* Couleurs : table fine (un huitième de dBZ, 4 valeurs par rang : rouge, vert, bleu déjà multipliés par l'opacité, puis l'opacité) des couleurs de la pluie (0)
+   et de la neige (1), en sommes cumulées. La couleur d'un point est la moyenne de la table sur l'intervalle de niveaux que ce point recouvre (son niveau, plus
+   ou moins la moitié de ce dont le niveau change d'un point au suivant) : la limite entre deux couleurs, comme le bord d'une zone de pluie, s'étale sur la largeur
+   d'un point de la trame au lieu de tomber en escalier, et les classes restent nettes, celles de la légende. */
+const RDL = [null, null], RDN = 1017, RDA = new Float64Array(4), RD_DOT = 2 * (23.01 + 16 * Math.log10(1.3));
+const rdLut = q => { if(RDL[q]) return RDL[q]; const S = new Float32Array((RDN + 1) * 4), C = new Uint32Array(RDN + 1), P = q ? SNOWP : RAINP;
+  for(let i = 0; i < RDN; i++){ const b = i / 4, c = b < 14 ? 0 : stepCol(P, Math.max(.1, rdMm(b / 2))), a = c >>> 24, k = 4 * i; C[i] = c; S[k + 4] = S[k] + (c & 255) * a / 255; S[k + 5] = S[k + 1] + (c >> 8 & 255) * a / 255; S[k + 6] = S[k + 2] + (c >> 16 & 255) * a / 255; S[k + 7] = S[k + 3] + a; }
+  C[RDN] = C[RDN - 1]; return RDL[q] = {S, C}; };
+/* ajoute à RDA la moyenne de la table S entre les rangs (k0 / 4 + f0) et (k1 / 4 + f1), pondérée par wt ; d : inverse de la largeur de l'intervalle */
+function rdAvg(S, k0, f0, k1, f1, d, wt){
+  const o = RDA, e = d * wt;
+  o[0] += (S[k1] + f1 * (S[k1 + 4] - S[k1]) - S[k0] - f0 * (S[k0 + 4] - S[k0])) * e; o[1] += (S[k1 + 1] + f1 * (S[k1 + 5] - S[k1 + 1]) - S[k0 + 1] - f0 * (S[k0 + 5] - S[k0 + 1])) * e;
+  o[2] += (S[k1 + 2] + f1 * (S[k1 + 6] - S[k1 + 2]) - S[k0 + 2] - f0 * (S[k0 + 6] - S[k0 + 2])) * e; o[3] += (S[k1 + 3] + f1 * (S[k1 + 7] - S[k1 + 3]) - S[k0 + 3] - f0 * (S[k0 + 7] - S[k0 + 3])) * e;
+}
 function rdDraw(){
   const cv = RDV.cv; if(!cv || !map || RDV.z) return; const g = RDV.g, N = RAD.seq.length;
   if(!LAY.radar || !N || !g){ if(cv.width) cv.width = cv.height = 0; RDV.dp = -1; RDV.dk = ''; RDV.a = null; return; }
   const pos = clamp(RAD.pos, 0, N - 1), k = Math.min(N - 1, Math.floor(pos)), t = pos - k, qa = RAD.seq[k], qb = t > 0 ? RAD.seq[k + 1] : null, A = rdFrame(k), B = qb ? rdFrame(k + 1) : null;
   /* image pas encore lue : celle qui est à l'écran reste en place (elle suit la carte), estompée si elle n'est pas de la même heure */
   if(!A && !B){ if(cv.width) cv.style.opacity = RDV.dp === pos ? 1 : .4; return; }
-  const n = g.w * g.h, dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d');
-  if(!RDV.oc || RDV.oc.width !== g.w || RDV.oc.height !== g.h){ RDV.lv = new Uint8Array(n); RDV.fl = new Uint8Array(n); RDV.oc = document.createElement('canvas'); RDV.oc.width = g.w; RDV.oc.height = g.h; RDV.ox = RDV.oc.getContext('2d'); RDV.im = RDV.ox.createImageData(g.w, g.h); RDV.u = new Uint32Array(RDV.im.data.buffer); RDV.fv = null; }
+  const T0 = performance.now(), n = g.w * g.h, dpr = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d');
+  if(!RDV.oc || RDV.oc.width !== g.w || RDV.oc.height !== g.h){ RDV.lv = new Float32Array(n); RDV.fl = new Uint8Array(n); RDV.oc = document.createElement('canvas'); RDV.oc.width = g.w; RDV.oc.height = g.h; RDV.ox = RDV.oc.getContext('2d'); RDV.im = RDV.ox.createImageData(g.w, g.h); RDV.u = new Uint32Array(RDV.im.data.buffer); RDV.fv = null; }
   let FX = null, FY = null;
   if(qb && A && B && qa.pk){ const F = RDV.F.get(qa.pk); if(F && F.n){ const key = qa.pk + '|' + g.vkey; let fv = RDV.fv; if(!fv || fv.key !== key){ fv = RDV.fv = {key, FX: fv && fv.FX.length === n ? fv.FX : new Float32Array(n), FY: fv && fv.FY.length === n ? fv.FY : new Float32Array(n)}; rdFlowAt(F, g.ox, g.oy, g.pas, g.w, g.h, fv.FX, fv.FY); } FX = fv.FX; FY = fv.FY; } }
-  rdBlend(A, B, g.W, g.H, t, g.ox, g.oy, g.pas, g.w, g.h, FX, FY, RDV.lv, RDV.fl);
+  RDV.df = FX ? RDV.fv : null;
   rdTypeUpd(qb ? qa.t + t * (qb.t - qa.t) : qa.t);
-  /* couleurs : pluie ou neige ; la neige porte en plus une trame de points, lisible même quand le rose et le bleu se confondent (daltonisme). La trame est
-     accrochée à la carte : elle ne glisse pas quand on la déplace. */
-  const lv = RDV.lv, fl = RDV.fl, ty = RDV.ty, u = RDV.u, LR = rdLut(0), LS = rdLut(1), LD = rdLut(2), w = g.w, ax = g.ax, ay = g.ay;
-  for(let j = 0, m = 0; j < g.h; j++){ const J = j + ay, dot = (J & 3) === 0, sh = (J >> 2 & 1) << 1;
-    for(let i = 0; i < w; i++, m++){ const v = lv[m]; if(v < 14){ u[m] = 0; continue; } const q = ty[m]; u[m] = q === 1 || (q === 2 && fl[m]) ? (dot && ((i + ax + sh) & 3) === 0 ? LD[v] : LS[v]) : LR[v]; } }
+  /* appareil lent (voir la fin de la fonction) : lecture simple de la mosaïque tant que l'animation tourne, et une image de l'écran sur deux (radarPlay) ; le dessin lissé revient à l'arrêt */
+  const lin = !!RAD.play && RDV.slow;
+  rdBlend(A, B, g.W, g.H, t, g.ox, g.oy, g.pas, g.w, g.h, FX, FY, RDV.lv, RDV.tyU ? RDV.fl : null, lin, A ? rdOc(k) : null, B ? rdOc(k + 1) : null);
+  /* couleurs : pluie ou neige, mêlées sur la limite entre les deux */
+  const lv = RDV.lv, fl = RDV.fl, ty = RDV.ty, u = RDV.u, LR = rdLut(0).S, LS = rdLut(1).S, CR = rdLut(0).C, CS = rdLut(1).C, o = RDA, w = g.w, h = g.h; let snow = false;
+  for(let j = 0, m = 0; j < h; j++) for(let i = 0; i < w; i++, m++){ const v = lv[m], gx = (i < w - 1 ? lv[m + 1] : v) - (i ? lv[m - 1] : v), gy = (j < h - 1 ? lv[m + w] : v) - (j ? lv[m - w] : v), hw = Math.max(.25, .25 * Math.sqrt(gx * gx + gy * gy));
+    if(v + hw <= 14){ u[m] = 0; continue; }
+    let lo = (v - hw) * 4, hi = (v + hw) * 4; if(lo < 0) lo = 0; if(hi > RDN) hi = RDN;
+    const i0 = lo | 0, i1 = hi >= RDN ? RDN - 1 : hi | 0, q = ty[m], sn = q === 255 ? (fl[m] ? 1 : 0) : q / 200;
+    /* le point est tout entier dans une même classe (le cas général, hors des limites) : sa couleur, sans calcul. Les couleurs d'une palette sont toutes différentes :
+       même couleur aux deux bouts de l'intervalle, même classe sur tout l'intervalle. */
+    if(sn === 0){ if(CR[i0] === CR[i1]){ u[m] = CR[i0]; continue; } } else if(sn === 1 && CS[i0] === CS[i1]){ u[m] = CS[i0]; if(CS[i0]) snow = true; continue; }
+    const d = 1 / (hi - lo); o[0] = o[1] = o[2] = o[3] = 0; if(sn < 1) rdAvg(LR, i0 << 2, lo - i0, i1 << 2, hi - i1, d, 1 - sn); if(sn > 0){ rdAvg(LS, i0 << 2, lo - i0, i1 << 2, hi - i1, d, sn); if(sn >= .5) snow = true; }
+    const a = o[3]; if(a < 1){ u[m] = 0; continue; } const e = 255 / a;
+    u[m] = (a > 255 ? 255 : a + .5 | 0) << 24 | Math.min(255, o[2] * e + .5 | 0) << 16 | Math.min(255, o[1] * e + .5 | 0) << 8 | Math.min(255, o[0] * e + .5 | 0); }
   RDV.ox.putImageData(RDV.im, 0, 0);
   L.DomUtil.setPosition(cv, map.latLngToLayerPoint(g.ll0));
   if(cv.width !== Math.round(g.sx * dpr) || cv.height !== Math.round(g.sy * dpr)){ cv.width = Math.round(g.sx * dpr); cv.height = Math.round(g.sy * dpr); cv.style.width = g.sx + 'px'; cv.style.height = g.sy + 'px'; }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, g.sx, g.sy); c.imageSmoothingEnabled = true; c.drawImage(RDV.oc, 0, 0, g.w, g.h, 0, 0, g.w * g.s, g.h * g.s); cv.style.opacity = 1;
+  /* La neige porte en plus une trame de points, lisible même quand le rose et le bleu se confondent (daltonisme) : foncés sur les roses clairs, blancs sur les
+     violets. Points ronds dessinés à la finesse de l'écran ; la trame est accrochée à la carte, elle ne glisse pas quand on la déplace. */
+  if(snow){ const s = g.s, R = 1.05, W = RDV.dw, ax = g.ax, ay = g.ay; let nw = 0; c.fillStyle = 'rgba(106,20,102,.8)'; c.beginPath();
+    for(let j = (4 - (ay & 3)) & 3; j < h; j += 4){ const sh = ((j + ay) >> 2 & 1) << 1;
+      for(let i = (4 - ((ax + sh) & 3)) & 3; i < w; i += 4){ const m = j * w + i, v = lv[m]; if(v < 16) continue; const q = ty[m]; if(q === 255 ? !fl[m] : q < 100) continue;
+        const x = (i + .5) * s, y = (j + .5) * s; if(v < RD_DOT){ c.moveTo(x + R, y); c.arc(x, y, R, 0, 6.2832); } else { W[nw++] = x; W[nw++] = y; } } }
+    c.fill(); if(nw){ c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); for(let q = 0; q < nw; q += 2){ c.moveTo(W[q] + R, W[q + 1]); c.arc(W[q], W[q + 1], R, 0, 6.2832); } c.fill(); } }
   RDV.dp = pos; RDV.dk = g.vkey; RDV.a = {ll: g.ll0, z: g.z};
+  /* durée du dessin ; appareil lent : pendant la lecture animée, 24 dessins de plus de 13 ms de plus que de dessins plus courts (une image isolée plus longue ne compte pas) */
+  const ms = performance.now() - T0; RDV.ms = RDV.ms ? RDV.ms * .9 + ms * .1 : ms; if(RAD.play && !RDV.slow){ RDV.sl = ms > 13 ? RDV.sl + 1 : Math.max(0, RDV.sl - 1); if(RDV.sl >= 24) RDV.slow = true; }
 }
 /* pendant un zoom, l'image déjà dessinée est étirée et déplacée avec la carte, comme le sont les tuiles ; elle est redessinée à l'arrivée (rdMove) */
 function rdAnchor(center, zoom){
@@ -2951,7 +3031,7 @@ function rdMove(){
   if(g.key !== RDV.mk){ RDV.M.clear(); RDV.mk = g.key; RDV.fw = null; }
   else for(const [k, e] of [...RDV.M]) if(e.box && !sfIn(e.box)){ RDV.M.delete(k); for(const q of [...RDV.F.keys()]) if(q.split('>').includes(k)) RDV.F.delete(q); }
   const x0 = g.ox, y0 = g.oy, x1 = g.ox + g.w * g.pas, y1 = g.oy + g.h * g.pas, fw = RDV.fw;
-  if(!fw || x0 < fw[0] || y0 < fw[1] || x1 > fw[2] || y1 > fw[3]){ const pad = Math.max(96, .35 * Math.max(x1 - x0, y1 - y0)); RDV.fw = [x0 - pad, y0 - pad, x1 + pad, y1 + pad]; RDV.F.clear(); RDV.Fp.clear(); RDV.fk++; }
+  if(!fw || x0 < fw[0] || y0 < fw[1] || x1 > fw[2] || y1 > fw[3]){ const pad = Math.max(96, 60 / g.km, .35 * Math.max(x1 - x0, y1 - y0)); RDV.fw = [x0 - pad, y0 - pad, x1 + pad, y1 + pad]; RDV.F.clear(); RDV.Fp.clear(); RDV.fk++; }
   RDV.g = g; RDV.fv = null;
   if(!RDV.T || RDV.T.vkey !== g.vkey) RDV.T = {vkey: g.vkey, la: g.la, lo: g.lo, z: g.z, box: sfBox(), r: new Map(), dz: new Map()};
   rdInfo(); rdAnchor(map.getCenter(), map.getZoom()); rdNeed(); rdDraw(); rdFlowPump(); radarPre();
@@ -2972,7 +3052,7 @@ function rdOn(){
 function rdOff(){
   if(RAD.play) radarPlay(false, true); clearInterval(RAD.tm); RAD.tm = 0;
   if(RDV.att){ RDV.att = false; if(map.attributionControl) map.attributionControl.removeAttribution('Radar : RainViewer'); }
-  if(RDV.g || RDV.M.size){ RDV.M.clear(); RDV.F.clear(); RDV.Fp.clear(); RDV.fk++; RDV.H.clear(); RDV.P.clear(); RVT.clear(); RDV.fv = null; RDV.T = null; RDV.g = null; RDV.mk = ''; RDV.fw = null; }
+  if(RDV.g || RDV.M.size){ RDV.M.clear(); RDV.F.clear(); RDV.Fp.clear(); RDV.fk++; RDV.H.clear(); RDV.P.clear(); RVT.clear(); RVW = 0; RDV.fv = null; RDV.df = null; RDV.ms = 0; RDV.sl = 0; RDV.slow = false; RDV.out = ''; RDV.T = null; RDV.g = null; RDV.mk = ''; RDV.fw = null; }
   rdDraw();
 }
 /* préchargement : les images observées (les plus proches de l'image courante d'abord), puis la pluie prévue ; les températures des heures concernées en même temps */
@@ -3015,13 +3095,16 @@ function radarPlay(on, keep){
   if(!on){ if(!keep && RAD.pos % 1) radarShow(Math.round(RAD.pos)); return; }
   /* partie de la dernière image observée (l'état par défaut) ou de la fin, la lecture reprend au début : c'est le film des deux dernières heures qu'on veut voir */
   if(RAD.pos === RAD.fr.length - 1 || RAD.pos >= RAD.seq.length - 1) RAD.pos = 0;
-  let last = 0, hold = 0;
+  let last = 0, hold = 0, skip = false;
   const tick = ts => { RAD.raf = 0; if(!RAD.play) return; if(!LAY.radar || !RAD.seq.length) return radarPlay(false, true);
+    /* appareil lent (voir rdDraw) : une image de l'écran sur deux, le mouvement reste continu */
+    if(RDV.slow && (skip = !skip)){ RAD.raf = requestAnimationFrame(tick); return; }
     const dt = last ? Math.min(120, ts - last) : 0, end = rdReady(); last = ts; let pos = RAD.pos;
     if(end >= 1 && !RDV.z){
       if(hold){ if(ts >= hold){ hold = 0; pos = 0; } }
       else if(pos >= end){ pos = end; hold = ts + 900; }
-      else { const k = Math.floor(pos); pos = Math.min(end, pos + dt / ((RAD.seq[k + 1].t - RAD.seq[k].t) / 6e5 * RD_MS)); }
+      /* en vue rapprochée la pluie traverse l'écran en quelques images : la lecture ralentit (jusqu'à trois fois à partir du zoom 11) pour que l'œil puisse la suivre */
+      else { const k = Math.floor(pos); pos = Math.min(end, pos + dt / ((RAD.seq[k + 1].t - RAD.seq[k].t) / 6e5 * RD_MS * clamp(Math.pow(2, map.getZoom() - 9.5), 1, 3))); }
       radarShow(pos);
     } else rdNeed();
     RAD.raf = requestAnimationFrame(tick); };
