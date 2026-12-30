@@ -334,7 +334,7 @@ section{animation:pop .2s ease-out}
 .hrs .ic0{width:28px;height:28px}
 .hrs.pre button{opacity:.55}
 /* page d'un point en cours de lecture (classe nop, posée à l'ouverture d'un autre lieu) : rien du lieu précédent ne reste lisible sous le nouveau nom */
-.sheet.nop #wk,.sheet.nop #wkKey,.sheet.nop #srcNote,.sheet.nop #volLine,.sheet.nop #win,.sheet.nop #winNote,.sheet.nop #sunT,.sheet.nop #sunDirect,.sheet.nop #mhead,.sheet.nop .meteo,.sheet.nop #ccNote,.sheet.nop #sndBox,.sheet.nop #detail,.sheet.nop #snowTiles,.sheet.nop #snow,.sheet.nop #cc,.sheet.nop #mleg,.sheet.nop #mleg2,.sheet.nop #agg{visibility:hidden}
+.sheet.nop #tr,.sheet.nop #trSum,.sheet.nop #wk,.sheet.nop #wkKey,.sheet.nop #srcNote,.sheet.nop #volLine,.sheet.nop #win,.sheet.nop #winNote,.sheet.nop #sunT,.sheet.nop #sunDirect,.sheet.nop #mhead,.sheet.nop .meteo,.sheet.nop #ccNote,.sheet.nop #sndBox,.sheet.nop #detail,.sheet.nop #snowTiles,.sheet.nop #snow,.sheet.nop #cc,.sheet.nop #mleg,.sheet.nop #mleg2,.sheet.nop #agg{visibility:hidden}
 .wk button{display:grid;grid-template-columns:58px 30px 1fr 54px 52px 12px 28px;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--grid);background:none;color:var(--ink);padding:8px 2px;font-size:13.5px;text-align:left;cursor:pointer}
 .wk button:first-child{border-top:0}
 .wk button:disabled{cursor:default;color:var(--ink);opacity:.8}
@@ -347,6 +347,8 @@ section{animation:pop .2s ease-out}
 .rel b{width:4px;border-radius:1px;background:var(--axis);opacity:.45}
 .rel b:nth-child(1){height:5px}.rel b:nth-child(2){height:7px}.rel b:nth-child(3){height:9px}.rel b:nth-child(4){height:11px}.rel b:nth-child(5){height:13px}
 .rel b.on{background:var(--ink);opacity:1}
+.trr{display:grid;grid-template-columns:58px 30px 1fr auto 28px;align-items:center;gap:6px;border-top:1px solid var(--grid);padding:8px 2px;font-size:13.5px}
+.trr:first-child{border-top:0}
 .wkk{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--ink2);margin:8px 0 0}
 .synhead .btn{flex:0 0 auto;width:44px;height:40px;font-size:19px;padding:0;color:#f6b400;background:var(--page)}
 .synhead .btn[aria-pressed=true]{background:var(--page);border-color:#f6b400;color:#f6b400}
@@ -591,6 +593,12 @@ header{border-width:0 0 1px}
       <div class="wk" id="wk"></div>
       <p class="wkk" id="wkKey"></p>
       <details class="fold"><summary>Fiabilité : comment c'est calculé</summary><p class="muted">De 1 à 5 barres. L'appli compare la prévision affichée aux autres modèles disponibles ce jour-là (jusqu'à cinq : AROME, ARPEGE, ECMWF, GFS, GEM) pour la température maximale, le cumul de précipitations et les nuages de la journée, puis y ajoute la probabilité de précipitations des 51 scénarios de l'ensemble européen (ECMWF). Cinq barres : tout concorde. Une ou deux : les modèles divergent, la prévision peut encore changer. Au-delà de quatre jours, quatre barres au plus. C'est un indice d'accord calculé par l'appli, pas une garantie.</p></details>
+    </div>
+    <div class="card hide" id="trCard">
+      <h2>Tendance à 15 jours</h2>
+      <p class="muted" id="trSum" style="margin:0 0 6px"></p>
+      <div class="wk" id="tr"></div>
+      <p class="wkk"><span>Moyenne de deux modèles mondiaux, GFS (NOAA) et ECMWF. « 0 à 8 mm » : un seul des deux annonce des précipitations.</span><span><span class="rel"><b class="on"></b><b class="on"></b><b></b><b></b><b></b></span> accord entre les deux (3 barres au plus)</span><span>À cette échéance, seule l'allure générale est à retenir.</span></p>
     </div>
   </section>
   <section id="tab-sport" class="hide">
@@ -867,7 +875,7 @@ header{border-width:0 0 1px}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v40</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v41</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -4979,7 +4987,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v40 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v41 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5062,8 +5070,55 @@ function renderSynth(){
     (S.sport === 'ski' && P.fresh && P.fresh[i] >= 1 ? `<span class="hr">neige fraîche utile : environ ${r0(P.fresh[i])} cm</span>` : ''));
   $('#synTxt').textContent = synthDay(P, d);
 }
+/* Tendance à 15 jours (v41, demande du 30/12/2026 : « après les prévisions à 7 jours, propose les tendances à 15 jours ») : jours 8 à 15, lus sans quota
+   dans les séries des deux modèles mondiaux qui vont jusque-là (GFS 0,13° à l'heure, ECMWF IFS 0,25° toutes les 3 puis 6 h ; vérifié en réel le 30/12/2026 :
+   les deux portent des valeurs jusqu'au quinzième jour, les probabilités des ensembles s'arrêtent au neuvième). Par jour : moyenne des deux modèles
+   (températures ramenées à l'altitude du lieu), fourchette des cumuls, et un indice d'accord de 1 à 3 (écart des maximales, toléré de 0,3 °C par 100 m
+   d'écart d'altitude entre les mailles, et accord sec ou arrosé au seuil de 1 mm). Un jour qu'un seul modèle couvre est donné sans indice.
+   Renvoie {time, d: [{n, tx, tn, pm, sn, p1, s1, wet, cd, wc, v} ou null]}. */
+const TRM = ['ncep_gfs013', 'ecmwf_ifs025'], TRV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover'], TRC = new Map(), TR_D0 = 7, TR_ND = 8;
+function tsTrend(lat, lon, elev){
+  const ze = elev != null && elev !== '' && +elev === +elev ? +elev : null, key = lat.toFixed(2) + ',' + lon.toFixed(2) + ',' + (ze == null ? '' : Math.round(ze)), c = TRC.get(key); if(c && Date.now() - c.t < 72e5) return c.p;
+  const o = {t: Date.now()};
+  o.p = (async () => {
+    const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5) + TR_D0 * 24, N = TR_ND * 24, ok = x => x === x;
+    const zp = ze != null ? Promise.resolve(ze) : elevAt(lat, lon).then(z => z != null && z === z ? z : null, () => null);
+    const A = await Promise.all(TRM.map(m => tsHourly(m, TRV, lat, lon, h0, N, zp, 'bg').catch(() => null))), zt = await zp;
+    if(A.every(x => !x)) throw new Error('fichiers de prévision injoignables');
+    const out = {time: [], d: []};
+    for(let d = 0; d < TR_ND; d++){
+      const i0 = d * 24, day = []; for(let i = i0; i < i0 + 24; i++) day.push(sunPos((h0 + i) * 36e5 - 18e5, lat, lon).alt > 0); if(!day.some(Boolean)) day.fill(true);
+      out.time.push(new Date((h0 + i0) * 36e5 + off * 1000).toISOString().slice(0, 10));
+      const L = A.map(s => { if(!s) return null; let n = 0, mx = -1e9, mn = 1e9, ps = 0, sw = 0, cs = 0, cn = 0;
+        for(let i = i0; i < i0 + 24; i++){ const t = s.temperature_2m[i], p = s.precipitation[i]; if(!ok(t) || !ok(p)) continue; n++; mx = Math.max(mx, t); mn = Math.min(mn, t); ps += Math.max(0, p); sw += Math.max(0, s.snowfall_water_equivalent[i] || 0); const cc = s.cloud_cover[i]; if(day[i - i0] && ok(cc)){ cs += cc; cn++; } }
+        const dz = zt != null && ok(s.zm) ? clamp(s.zm - zt, -1500, 1500) * .0065 : 0;
+        /* maille du modèle nettement plus haute ou plus basse que le lieu (ECMWF : 1 000 m pour Annecy, 450 m) : sa neige ne vaut pas pour le lieu ;
+           on tranche alors par la température moyenne du jour ramenée au lieu (pluie au-dessus de 1,5 °C, neige sous 0 °C) */
+        if(Math.abs(dz) > 1){ const tm = (mx + mn) / 2 + dz; if(tm > 1.5) sw = 0; else if(tm < 0) sw = ps; }
+        return n >= 22 ? {tx: mx + dz, tn: mn + dz, zm: ok(s.zm) ? s.zm : null, ps, sw, cd: cn ? cs / cn : null} : null; }).filter(Boolean);
+      if(!L.length){ out.d.push(null); continue; }
+      const avg = f => { const a = L.map(f).filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }, wet = L.filter(x => x.ps >= 1).length, top = L.reduce((a, b) => b.ps > a.ps ? b : a);
+      const pm = avg(x => x.ps), swm = avg(x => x.sw), cd = avg(x => x.cd);
+      let v = null; if(L.length > 1){ const dT = Math.abs(L[0].tx - L[1].tx) - (L[0].zm != null && L[1].zm != null ? Math.abs(L[0].zm - L[1].zm) * .003 : 0), sc = (dT <= 2 ? 1 : dT <= 4 ? .5 : 0) + (wet === 0 || wet === L.length ? 1 : 0); v = sc >= 2 ? 3 : sc >= 1 ? 2 : 1; }
+      out.d.push({n: L.length, tx: avg(x => x.tx), tn: avg(x => x.tn), pm, sn: swm * .7, p1: top.ps, s1: top.sw * .7, wet, cd,
+        wc: wet === L.length ? wmoOf(pm / 6, swm / 6, 100, 0) : wmoOf(0, 0, wet ? Math.max(cd || 0, 70) : cd || 0, 0), v});
+    }
+    return out;
+  })();
+  TRC.set(key, o); o.p.catch(() => { if(TRC.get(key) === o) TRC.delete(key); }); if(TRC.size > 40) TRC.delete(TRC.keys().next().value); return o.p;
+}
+/* carte « Tendance à 15 jours » de l'onglet Prévisions : cachée tant que rien n'est lu pour ce lieu ; D : résumé des 7 jours, pour dire plus doux ou plus froid */
+function renderTrend(T, D){
+  const card = $('#trCard'), R = T && T.d ? T.d.map((x, k) => x && {t: T.time[k], x}).filter(Boolean) : []; card.classList.toggle('hide', !R.length && !(T && T.err)); if(!R.length){ $('#tr').innerHTML = ''; $('#trSum').textContent = T && T.err ? 'Tendance indisponible pour l\'instant : les fichiers des modèles mondiaux (GFS, ECMWF) ne répondent pas.' : ''; return; }
+  const AG = ['', 'faible', 'moyen', 'bon'];
+  $('#tr').innerHTML = R.map(({t, x}) => `<div class="trr"><span>${dayLabel(t)}</span>${ico(x.wc, 26)}<span class="tt"><b>${r0(x.tx)}°</b> <span>${r0(x.tn)}°</span></span><span class="pp">${x.wet === x.n ? prTxt(x.pm, x.sn) : x.wet ? '0 à ' + prTxt(x.p1, x.s1) : ''}</span>${x.v == null ? '<span class="rel"></span>' : `<span class="rel" role="img" aria-label="Accord ${AG[x.v]} entre les deux modèles" title="Accord ${AG[x.v]} entre les deux modèles">${[1, 2, 3, 4, 5].map(q => `<b${q <= x.v ? ' class="on"' : ''}></b>`).join('')}</span>`}</div>`).join('');
+  const m = a => a.reduce((p, q) => p + q, 0) / a.length, tx = m(R.map(r => r.x.tx)), w7 = D ? D.temperature_2m_max.filter(v => v != null) : [], dT = w7.length ? tx - m(w7) : 0,
+    nW = R.filter(r => r.x.wet === r.x.n).length, nS = R.filter(r => r.x.wet && r.x.wet < r.x.n).length, pl = (n, a, b) => n + ' ' + (n > 1 ? b : a);
+  $('#trSum').textContent = 'Du ' + dayLabel(R[0].t) + ' au ' + dayLabel(R[R.length - 1].t) + ' : ' + (!w7.length ? '' : dT >= 2 ? 'plus doux que les sept prochains jours, ' : dT <= -2 ? 'plus froid que les sept prochains jours, ' : 'températures proches de celles des sept prochains jours, ') + 'maximales vers ' + r0(tx) + '° ; ' +
+    (nW ? pl(nW, 'jour arrosé', 'jours arrosés') : 'aucun jour arrosé') + (R.every(r => r.x.n < 2) ? ' selon le seul modèle qui répond' : ' selon les deux modèles') + (nS ? ', ' + pl(nS, 'incertain', 'incertains') : '') + '.';
+}
 /* premier volet : la journée choisie heure par heure (bande horizontale), puis les sept jours (liste) */
-const JR = {key: '', wk: new Map(), rel: new Map(), past: new Map()};
+const JR = {key: '', wk: new Map(), rel: new Map(), past: new Map(), tr: new Map()};
 /* jours au-delà du profil détaillé (4 jours) : résumé quotidien lu dans les séries (ECMWF 9 km au-delà d'ARPEGE), sans API, gardé 2 h */
 async function loadWeek(){
   const p = S.place, P = S.P, k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2), c = JR.wk.get(k); if(c && Date.now() - c.t < (c.d ? 72e5 : 6e4)) return;
@@ -5074,6 +5129,8 @@ async function loadWeek(){
   tsPast(p.lat, p.lon, ze).then(ps => { JR.past.set(k, ps); if(JR.past.size > 40) JR.past.delete(JR.past.keys().next().value); if(S.place === p && S.P && sheetOpen()) renderDetail(); }, () => {});
   /* indice de fiabilité : lu ensuite, en tâche de fond, sans rien annoncer ; il s'affiche quand il est prêt */
   try{ const r = await relDaily(p.lat, p.lon, ze); JR.rel.set(k, r); if(JR.rel.size > 40) JR.rel.delete(JR.rel.keys().next().value); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){}
+  /* v41 : tendance des jours 8 à 15, en dernier et en tâche de fond ; la carte reste cachée si rien ne répond */
+  try{ const t = await tsTrend(p.lat, p.lon, ze); JR.tr.set(k, t); if(JR.tr.size > 40) JR.tr.delete(JR.tr.keys().next().value); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){ JR.tr.set(k, {err: 1}); if(S.place === p){ JR.key = ''; renderJour(); } }
 }
 /* barres de fiabilité d'un jour (1 à 5) ; vide tant que l'indice n'est pas lu ou si un seul modèle couvre ce jour */
 function relBars(R, d){
@@ -5092,6 +5149,7 @@ function renderJour(){
       h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? prTxt(p, s.snowfall[x] || 0) : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
     $('#hrs').innerHTML = h; $('#hrs').classList.remove('pre');
     const wkk = S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2), wkc = JR.wk.get(wkk), D = wkc && wkc.d, RL = JR.rel.get(wkk), spn = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase();
+    renderTrend(JR.tr.get(wkk), D);
     $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><i class="dot all" style="margin-right:7px"></i>toute la journée favorable</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
     /* pastille du jour : le meilleur niveau tenu deux heures de jour d'affilée, heures à venir seulement pour le jour en cours. Même règle que le créneau
        favorable (bestWindow) : une pastille verte veut dire qu'un créneau existe dans l'onglet Créneaux, une heure isolée ne suffit pas. */
