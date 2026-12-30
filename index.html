@@ -647,7 +647,8 @@ header{border-width:0 0 1px}
       <label class="mgopt"><input type="checkbox" id="mgTh"> Thermiques : air instable et plafond estimé</label>
       <details class="fold"><summary>Légende</summary>
       <div class="legend">
-        <p><b>Ciel</b><span><i style="background:rgba(var(--cloud),.75)"></i>nuages</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:var(--accent)"></i>isotherme 0 °C</span></p>
+        <p><b>Ciel</b><span><i style="background:#9fd0f8"></i>ciel dégagé</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px rgba(90,104,124,.7)"></i>nuages</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:#0a3f8f"></i>isotherme 0 °C</span></p>
+        <p><b>Zoom</b><span>écartez ou pincez deux doigts sur le graphique : détail des nuages et du vent, ou altitude jusqu'à 6 000 m</span></p>
         <p><b>Précipitations par heure</b><span><i style="background:var(--accent)"></i>pluie, en mm</span><span><i style="background:var(--snow)"></i>neige, en cm, sur sa propre ligne</span></p>
         <p><b>Vent, en km/h</b><span class="lgw"><i style="background:#0aac23"></i>20<i style="background:#d19a00"></i>30<i style="background:#f1701e"></i>40<i style="background:#dc3c3d"></i>50<i style="background:#8e3bb0"></i></span><span>une flèche tous les 250 m</span></p>
         <p><b>Score <span id="lgSport"></span></b><span><i style="background:var(--good)"></i>favorable</span><span><i style="background:var(--warn)"></i>moyen</span><span><i style="background:var(--serious)"></i>médiocre</span><span><i style="background:var(--crit)"></i>défavorable</span></p>
@@ -874,14 +875,14 @@ header{border-width:0 0 1px}
     <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couche « Pentes » : carte des pentes de l'IGN (relief à maille de 5 m), en France et dans une bande d'une vingtaine de kilomètres au-delà des frontières ; plus loin, les pentes sont calculées sur un relief plus grossier, qui lisse les petites barres et les couloirs et sous-estime les pentes. « Itinéraires ski » : traces de randonnée hivernale relevées par l'IGN dans les Alpes et les Pyrénées, indicatives, sans égard aux conditions du jour. « Ombres du relief » : calculées sur un relief à maille d'environ 10 à 50 m. Aucune de ces couches ne remplace la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile gris : le terrain est dans le nuage ou sous les nuages (plus il est marqué, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
+      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile blanc : le terrain est dans le nuage ou sous les nuages (plus il est opaque, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>Neige mesurée</b> (étiquettes sombres, en cm) : hauteur de neige au sol relevée aux postes du réseau nivo-météorologique de Météo-France (stations de ski ; relevés publiés le lendemain matin, donc vieux d'un à deux jours) et, en Suisse, mesure manuelle de 7 h de MétéoSuisse. Une mesure vaut pour l'emplacement du poste ; les postes sans neige sont estompés et n'apparaissent qu'en zoomant. L'onglet Neige d'un point donne les trois postes les plus proches, à moins de 30 km.</p>
     <p class="muted"><b>Ma balise</b> (repère rond bleu, avec sa température) : votre station météo personnelle, lue chez Weather Underground, où elle envoie ses mesures. Touchez le repère pour ses mesures et ses relevés sur 24 h ou 7 jours. Repère gris : aucune mesure reçue depuis plus d'une heure.</p>
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v44</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v45</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -968,13 +969,34 @@ const MF = 'https://public-api.meteofrance.fr/public/DPBRA/v1';
 const MASSIFS = {1:'Chablais',2:'Aravis',3:'Mont-Blanc',4:'Bauges',5:'Beaufortain',6:'Haute-Tarentaise',7:'Chartreuse',8:'Belledonne',9:'Maurienne',10:'Vanoise',11:'Haute-Maurienne',12:'Grandes-Rousses',13:'Thabor',14:'Vercors',15:'Oisans',16:'Pelvoux',17:'Queyras',18:'Dévoluy',19:'Champsaur',20:'Embrunais-Parpaillon',21:'Ubaye',22:'Haut-Var Haut-Verdon',23:'Mercantour',40:'Cinto-Rotondo',41:'Renoso-Incudine',64:'Pays basque',65:'Aspe-Ossau',66:'Haute-Bigorre',67:'Aure-Louron',68:'Luchonnais',69:'Couserans',70:'Haute-Ariège',72:'Orlu Saint-Barthélemy',73:'Capcir-Puymorens',74:'Cerdagne-Canigou'};
 const RISK = {1:['#ccff66','#111','Faible'],2:['#ffff00','#111','Limité'],3:['#ff9900','#111','Marqué'],4:['#ff0000','#fff','Fort'],5:['#a00000','#fff','Très fort']};
 /* météogramme : l'en-tête (jours, heures) est un canevas à part, figé en haut du volet (MH) ; le graphique commence aux pictogrammes */
-const PXH = 20, MH = 38, Y = {ico:0, t:24, w:42, alt:78, altH:440, p:528, pH:76, s:614, sH:20};
+let PXH = 20; const MH = 38, Y = {ico:0, t:24, w:42, alt:78, altH:440, p:528, pH:76, s:614, sH:20};
 /* Précipitations du météogramme : la pluie (mm) et la neige (cm) ont chacune leur ligne, leur couleur et leur graduation (demande du 30/12/2026 : « fais bien la
    distinction entre neige et pluie, par moment les deux se superposent et on ne comprend pas bien »). Jusqu'à la v34 une heure mêlée empilait les deux dans la même
    barre, sur une graduation commune, en bleu et en violet. La ligne de la neige n'existe que s'il neige dans la période : le graphique s'allonge alors de 56 px.
    Y.rn, Y.sn : haut de chaque ligne (−1 : absente) ; Y.rmax, Y.smax : haut de leur graduation. */
 let Y_HR2 = Y.s + Y.sH + 4, H_TOTAL = Y_HR2 + 18;
+/* v45 (demande du 31/12/2026 : « fais en sorte qu'on puisse zoomer et dézoomer dans le météogramme, par pincement, afin de voir plus finement les nuages et
+   le vent, mais également pour voir plus haut en altitude, jusqu'à 6 000 m »). Un seul facteur MGZ.k : au-dessus de 1 les heures s'élargissent et la zone
+   d'altitude s'allonge (jusqu'à MGZ.vmax) ; en dessous de 1 les heures se resserrent et l'échelle d'altitude monte jusqu'à MG_HI, à hauteur constante.
+   Le pas des flèches de vent suit la place disponible (mgHs : une heure sur 1, 2 ou 3 ; mgZs : tous les 125, 250 ou 500 m). */
+const MGZ = {k: 1, min: .6, max: 2, vmax: 1.6}, PXH0 = 20, ALTH0 = 440, MG_HI = 6000;
+/* couleurs du ciel du météogramme : comme le ciel de la page, elles ne dépendent pas du thème */
+const MGSKY = {d: '#9fd0f8', n: '#6c8db5', ink: '#0c1a30', iso: '#0a3f8f'};
+function mgZoom(k){ MGZ.k = clamp(k, MGZ.min, MGZ.max); PXH = Math.round(PXH0 * MGZ.k * 2) / 2; Y.altH = Math.round(ALTH0 * clamp(MGZ.k, 1, MGZ.vmax)); }
+const mgHs = () => PXH >= 34 ? 1 : PXH >= 17 ? 2 : 3;
+const mgZs = sc => { const pz = Y.altH / (sc.hi - sc.lo); return pz * 125 >= 21 ? 125 : pz * 250 >= 17 ? 250 : 500; };
+/* applique un zoom en gardant sous les doigts (ax, ay : position à l'écran) la même heure et, dans la zone d'altitude, la même altitude */
+function mgApply(k, ax, ay){
+  const P = S.P; if(!P) return; const box = $('#scroll'), r = box.getBoundingClientRect(), cr = $('#cv').getBoundingClientRect(), k0 = MGZ.k;
+  const hx = (ax - cr.left) / PXH, yy = ay - cr.top, s0 = altScale(P), z = yy > Y.alt && yy < Y.alt + Y.altH ? s0.lo + (Y.alt + Y.altH - yy) / Y.altH * (s0.hi - s0.lo) : null;
+  mgZoom(k); if(MGZ.k === k0) return;
+  renderGutter(); renderMeteo();
+  $('#cross').style.left = (S.sel * PXH + PXH / 2) + 'px'; { const e = $('#selH'); e.style.left = clamp(S.sel * PXH + PXH / 2, 16, P.n * PXH - 16) + 'px'; }
+  box.scrollLeft = Math.max(0, hx * PXH - (ax - r.left)); mhSync();
+  if(z != null){ const d = altScale(P).y(z) - yy, sh = $('#sheet'); if(Math.abs(d) > 1 && sh.scrollHeight > sh.clientHeight) sh.scrollTop += d; }
+}
 function mgLay(P){
+  Y.p = Y.alt + Y.altH + 10;
   let rm = 0, sm = 0; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); if(q.rn > rm) rm = q.rn; if(q.sn > sm) sm = q.sn; }
   const rn = rm >= .1, sn = sm >= .1, two = rn && sn, H = two ? 62 : 76;
   Y.pH = H; Y.rn = rn || !sn ? Y.p : -1; Y.sn = sn ? (two ? Y.p + H + 10 : Y.p) : -1; Y.rmax = Math.max(2, rm); Y.smax = Math.max(2, sm);
@@ -1101,7 +1123,8 @@ function niceStep(range, n){
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
 function setupCanvas(cv, w, h){
-  const dpr = window.devicePixelRatio || 1;
+  /* Safari refuse un canevas de plus de 16,7 millions de points : au-delà de 14 millions (météogramme agrandi), la finesse est réduite */
+  let dpr = window.devicePixelRatio || 1; if(w * h * dpr * dpr > 14e6) dpr = Math.sqrt(14e6 / (w * h));
   cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
   cv.style.width = w+'px'; cv.style.height = h+'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx;
@@ -1493,7 +1516,8 @@ function renderSnd(){
     + 'Noir : température ; bleu : point de rosée (les deux courbes se touchent dans les nuages) ; tirets : particule partie du sol 1,5 °C plus chaude ; jaune : air instable. Estimation à partir de niveaux espacés de 250 à 550 m : une inversion mince peut échapper au modèle.';
 }
 function altScale(P){
-  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(4000, Math.ceil((P.elev + 2500) / 500) * 500);
+  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi0 = Math.max(4000, Math.ceil((P.elev + 2500) / 500) * 500),
+    hi = MGZ.k < 1 ? Math.min(Math.max(MG_HI, hi0), Math.round((lo + (hi0 - lo) / MGZ.k) / 250) * 250) : hi0;
   return {lo, hi, y: z => Y.alt + Y.altH - (clamp(z, lo, hi) - lo) / (hi - lo) * Y.altH};
 }
 /* tuiles de l'heure choisie : seulement ce qui compte pour le sport sélectionné */
@@ -1542,7 +1566,7 @@ function renderGutter(){
   const P = S.P, sc = altScale(P), g = $('#gutter'); let h = ''; mgLay(P);
   const add = (y, txt) => h += `<div style="top:${y}px">${txt}</div>`;
   add(Y_HR2 + 9, 'Heure'); add(Y.t + 9, 'T °C'); add(Y.w + 7, 'Vent'); add(Y.w + 23, 'rafales');
-  for(let z = sc.lo; z <= sc.hi; z += 500) add(sc.y(z), z + ' m');
+  for(let z = sc.lo, dz = Y.altH / (sc.hi - sc.lo) * 250 >= 34 ? 250 : 500; z <= sc.hi; z += dz) add(sc.y(z), z + ' m');
   { const lane = (top, mx, unit, name, col) => { add(top + 12, (mx < 10 ? r1(mx) : r0(mx)) + ' ' + unit); h += `<div style="top:${top + 12 + (Y.pH - 12) / 2}px;color:var(${col});font-weight:700">${name}</div>`; add(top + Y.pH, '0'); };
     if(Y.rn >= 0) lane(Y.rn, Y.rmax, 'mm/h', 'Pluie', '--accent'); if(Y.sn >= 0) lane(Y.sn, Y.smax, 'cm/h', 'Neige', '--snow'); }
   add(Y.s + Y.sH/2, SPORTS.find(a => a[0] === S.sport)[2]);
@@ -1555,7 +1579,7 @@ const mhSync = () => { $('#mhIn').style.transform = 'translateX(' + -$('#scroll'
 /* sur téléphone la barre d'onglets est elle-même collée 24 px sous le haut du volet (poignée) : l'en-tête se place juste dessous */
 const mhTop = () => { const h = $('#sheet .sheethead'), n = h.offsetHeight; if(n) $('#mhead').style.top = (parseFloat(getComputedStyle(h).top) || 0) + n + 'px'; };
 function renderMHead(){
-  const P = S.P, n = P.n, W = n * PXH, ctx = setupCanvas($('#cvH'), W, MH), ink = css('--ink'), ink2 = css('--ink2'), axis = css('--axis'), card = css('--card');
+  const P = S.P, n = P.n, W = n * PXH, hs = mgHs(), ctx = setupCanvas($('#cvH'), W, MH), ink = css('--ink'), ink2 = css('--ink2'), axis = css('--axis'), card = css('--card');
   ctx.clearRect(0, 0, W, MH); ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(37,125,224,.09)'; P.days.forEach((d, k) => { if(k % 2) ctx.fillRect(d.i0 * PXH, 0, (d.i1 - d.i0 + 1) * PXH, MH); });
   const pill = (txt, x) => { const w = ctx.measureText(txt).width + 12; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 1, w, 17, 5) : ctx.rect(x, 1, w, 17); ctx.fill(); ctx.fillStyle = card; ctx.fillText(txt, x + 6, 10); };
@@ -1568,13 +1592,13 @@ function renderMHead(){
     const noon = d.i0 + 12 - (+P.time[d.i0].slice(11, 13)); if(noon > d.i0 + 8 && noon + 5 <= d.i1) pill(lab, noon * PXH);
     ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'center';
     for(let i = d.i0; i <= d.i1; i++){ const hh = +P.time[i].slice(11, 13), xc = i*PXH + PXH/2;
-      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, 33); ctx.lineTo(xc, hh % 2 === 0 ? 37 : 35); ctx.stroke();
-      if(hh % 2 === 0) ctx.fillText(hh + ' h', xc, 26); }
+      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, 33); ctx.lineTo(xc, hh % hs === 0 ? 37 : 35); ctx.stroke();
+      if(hh % hs === 0) ctx.fillText(hh + ' h', xc, 26); }
   });
   mhTop(); mhSync();
 }
 function renderMeteo(){
-  const P = S.P, n = P.n, W = n * PXH, sc = altScale(P), s = P.s; mgLay(P);
+  const P = S.P, n = P.n, W = n * PXH, sc = altScale(P), s = P.s, hs = mgHs(); mgLay(P);
   const ctx = setupCanvas($('#cv'), W, H_TOTAL);
   const ink = css('--ink'), ink2 = css('--ink2'), grid = css('--grid'), axis = css('--axis'), cloud = css('--cloud'), acc = css('--accent');
   ctx.clearRect(0, 0, W, H_TOTAL); ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle';
@@ -1584,8 +1608,11 @@ function renderMeteo(){
   /* nuit */
   ctx.fillStyle = 'rgba(128,128,128,.10)';
   for(let i = 0; i < n; i++) if(s.is_day[i] === 0) ctx.fillRect(i*PXH, 0, PXH, H_TOTAL);
+  /* ciel (v45, demande du 31/12/2026 : « mets du ciel bleu quand il n'y a pas de nuage ») : bleu clair de jour, bleu plus sombre la nuit, fondu d'une heure à l'autre */
+  { const g = ctx.createLinearGradient(0, 0, W, 0); for(let i = 0; i < n; i++) g.addColorStop(clamp((i + .5) / n, 0, 1), s.is_day[i] === 0 ? MGSKY.n : MGSKY.d);
+    ctx.fillStyle = g; ctx.fillRect(0, Y.alt, W, Y.altH); }
   /* grille d'altitude */
-  ctx.strokeStyle = grid; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1;
   for(let z = sc.lo; z <= sc.hi; z += 250){ const y = Math.round(sc.y(z)) + .5; ctx.globalAlpha = z % 1000 === 0 ? 1 : z % 500 === 0 ? .65 : .3; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } ctx.globalAlpha = 1;
   /* même présentation pour tous les sports, celle du mode parapente (demande du 30/12/2026) ; l'air instable et le plafond des thermiques
      ne sont tracés que si la case « Thermiques » est cochée */
@@ -1596,28 +1623,28 @@ function renderMeteo(){
       ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; const y1 = sc.y(e[k].z), y2 = sc.y(e[k-1].z); ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1); } }
   /* nuages */
   /* nébulosité interpolée entre les niveaux du modèle et entre les heures, calculée un point sur deux puis lissée à l'agrandissement : plus de pavés */
-  { const yT = sc.y(sc.hi), yB = sc.y(sc.lo), CH = Math.max(2, Math.round((yB - yT) / 2)), CW = Math.max(2, Math.round(W / 2)), rgb = cloud.split(',').map(Number);
+  { const yT = sc.y(sc.hi), yB = sc.y(sc.lo), CH = Math.max(2, Math.round((yB - yT) / 2)), CW = Math.max(2, Math.round(W / 2)), rgb = [255, 255, 255];
     const ccAt = (col, z) => { let a = null; for(const c of col){ if(c.cc == null || c.z == null) continue; if(c.z >= z){ if(!a) return z >= c.zb ? c.cc : 0; return a.cc + (c.cc - a.cc) * (z - a.z) / ((c.z - a.z) || 1); } a = c; } return a && z <= a.zt ? a.cc : 0; };
     const cols = []; for(let i = 0; i < n; i++){ const col = P.cols[i].slice().sort((a, b) => a.z - b.z), v = new Float32Array(CH); for(let j = 0; j < CH; j++) v[j] = ccAt(col, sc.hi + (j + .5) / CH * (sc.lo - sc.hi)); cols.push(v); }
     const off = document.createElement('canvas'); off.width = CW; off.height = CH; const oc = off.getContext('2d'), im = oc.createImageData(CW, CH), d = im.data;
-    for(let x = 0; x < CW; x++){ const t = clamp((x + .5) * 2 / PXH - .5, 0, n - 1), i0 = Math.floor(t), i1 = Math.min(n - 1, i0 + 1), f = t - i0, A = cols[i0], B = cols[i1];
-      for(let j = 0; j < CH; j++){ const cc = A[j] * (1 - f) + B[j] * f; if(cc < 5) continue; const q = (j * CW + x) * 4; d[q] = rgb[0]; d[q + 1] = rgb[1]; d[q + 2] = rgb[2]; d[q + 3] = Math.round(Math.min(1, cc / 100) * .85 * 255); } }
+    for(let x = 0; x < CW; x++){ const t = clamp((x + .5) / CW * n - .5, 0, n - 1), i0 = Math.floor(t), i1 = Math.min(n - 1, i0 + 1), f = t - i0, A = cols[i0], B = cols[i1];
+      for(let j = 0; j < CH; j++){ const cc = A[j] * (1 - f) + B[j] * f; if(cc < 5) continue; const q = (j * CW + x) * 4; d[q] = rgb[0]; d[q + 1] = rgb[1]; d[q + 2] = rgb[2]; d[q + 3] = Math.round(Math.min(1, cc / 100) * .93 * 255); } }
     oc.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, CW, CH, 0, yT, W, yB - yT); }
   /* relief */
   ctx.fillStyle = css('--ground'); ctx.fillRect(0, sc.y(P.elev), W, Y.alt + Y.altH - sc.y(P.elev));
   /* isotherme 0 °C */
-  ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); let pen = false;
+  for(const pass of [0, 1]){ ctx.strokeStyle = pass ? MGSKY.iso : 'rgba(255,255,255,.8)'; ctx.lineWidth = pass ? 2 : 4; ctx.beginPath(); let pen = false;
   for(let i = 0; i < n; i++){
     const z = P.iso[i];
     if(z == null || !isFinite(z) || z > sc.hi){ pen = false; continue; }
     const x = i*PXH + PXH/2, y = sc.y(z); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
   }
-  ctx.stroke();
+  ctx.stroke(); }
   /* vent en altitude : tous les 250 m, coloré selon sa force, valeur en km/h à droite de la flèche */
-  ctx.fillStyle = ink; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left';
-  { const z0 = Math.ceil((P.elev + 100) / 250) * 250;
-    for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % 2) continue; const a = wPts(P, i); if(a.length < 2) continue; const x = i*PXH + PXH/2;
-      for(let z = z0; z <= sc.hi - 100; z += 250){ const q = wAt(a, z); if(!q) continue; const y = sc.y(z);
+  ctx.fillStyle = MGSKY.ink; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left';
+  { const zs = mgZs(sc), z0 = Math.ceil((P.elev + 100) / zs) * zs;
+    for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % hs) continue; const a = wPts(P, i); if(a.length < 2) continue; const x = i*PXH + PXH/2;
+      for(let z = z0; z <= sc.hi - 100; z += zs){ const q = wAt(a, z); if(!q) continue; const y = sc.y(z);
         ctx.strokeStyle = VOLC(q.ws); ctx.lineWidth = 1.4 + Math.min(2.2, q.ws / 22); arrow(ctx, x - 8, y, q.wd, 13); ctx.fillText(Math.round(q.ws), x + 1, y); } } }
   /* plafond estimé des thermiques, heure par heure */
   if(th && !partP(P)){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
@@ -1627,7 +1654,7 @@ function renderMeteo(){
   ctx.lineWidth = 1.3;
   /* lignes du haut : icône, température, vent au sol */
   ctx.textAlign = 'center';
-  for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % 2) continue;
+  for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % hs) continue;
     const x = i*PXH + PXH/2;
     drawIcon(ctx, s.weather_code[i], x - 10, Y.ico + 2, 20, s.is_day[i] === 0); ctx.fillStyle = ink;
     ctx.font = '11px system-ui,sans-serif'; ctx.fillText(r0(s.temperature_2m[i]) + '°', x, Y.t + 9);
@@ -1653,8 +1680,8 @@ function renderMeteo(){
     if(k){ ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H_TOTAL); ctx.stroke(); ctx.lineWidth = 1; }
     for(let i = d.i0; i <= d.i1; i++){
       const hh = +P.time[i].slice(11,13), xc = i*PXH + PXH/2;
-      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, Y_HR2); ctx.lineTo(xc, Y_HR2 + (hh % 2 === 0 ? 4 : 2)); ctx.stroke();
-      if(hh % 2 === 0) ctx.fillText(hh + ' h', xc, Y_HR2 + 11);
+      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, Y_HR2); ctx.lineTo(xc, Y_HR2 + (hh % hs === 0 ? 4 : 2)); ctx.stroke();
+      if(hh % hs === 0) ctx.fillText(hh + ' h', xc, Y_HR2 + 11);
       if(hh % 6 === 0 && hh){ ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(i*PXH + .5, 0); ctx.lineTo(i*PXH + .5, Y_HR2); ctx.stroke(); }
     }
   });
@@ -3458,7 +3485,7 @@ function renderLegend(){
   if(LAY.wx && mapParam === 'temp') out.push('<b>Température au sol, °C</b>' + [['< −10', -12], ['−10 à −5', -8], ['−5 à 0', -3], ['0 à 5', 2], ['5 à 10', 7], ['10 à 15', 12], ['15 à 20', 17], ['20 à 25', 22], ['≥ 25', 27]].map(a => sw(TEMPP.filter(p => p[0] <= a[1]).pop()[2], a[0])).join('') + '<br>à 2 m du sol, à l\'heure choisie, ramenée à l\'altitude du terrain');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
-  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(112,122,142,.58)', 'terrain dans les nuages ou dessous') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
+  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + '<span><i style="background:#fff;box-shadow:inset 0 0 0 1px rgba(90,104,124,.7)"></i>terrain dans les nuages ou dessous</span>' + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join('') + '<br>carte de l\'IGN ; au-delà, calcul plus grossier,<br>qui sous-estime les pentes');
   if(LAY.trace) out.push('<b>Itinéraires hivernaux</b>' + sw('#003dc4', 'à ski ou à raquettes (IGN)') + '<br>en pointillé : passage délicat<br>indicatifs : ne disent rien des conditions');
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
@@ -4738,8 +4765,9 @@ function paintSea(cv, el, c){
       const va = ((tab[q0] * sb + tab[q0 + 1] * tb) * w00 + (tab[q1] * sb + tab[q1 + 1] * tb) * w10 + (tab[q2] * sb + tab[q2 + 1] * tb) * w01 + (tab[q3] * sb + tab[q3 + 1] * tb) * w11) / 255;
       /* v43 (demande du 30/12/2026) : figurés inversés et plus transparents. Gris : le terrain est dans le nuage ; blanc : il est sous les nuages */
       /* v44 (demande du 31/12/2026 : « ne mets finalement qu'un seul figuré ») : un seul voile gris, que le terrain soit dans le nuage ou dessous ; plus il est marqué, plus le ciel est couvert */
-      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va, sI) * .58;
-      d[o] = 112; d[o + 1] = 122; d[o + 2] = 142; d[o + 3] = al * 255;
+      /* v45 (demande du 31/12/2026 : « on ne les distingue pas assez, remets-les blancs avec une très légère transparence ») */
+      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va, sI) * .85;
+      d[o] = 255; d[o + 1] = 255; d[o + 2] = 255; d[o + 3] = al * 255;
     }
   }
   ctx.putImageData(seaImg, 0, 0);
@@ -5091,7 +5119,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v44 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v45 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5871,6 +5899,15 @@ const cvTap = e => { selectAt(e); if(!S.P || !mapTimes) return;
   const k = mapTimes.findIndex(t => t.slice(0,13) === S.P.time[S.sel].slice(0,13)); if(k >= 0 && k !== mapT) setMapT(k); };
 $('#cv').addEventListener('click', cvTap); $('#mhIn').addEventListener('click', cvTap);
 $('#scroll').addEventListener('scroll', mhSync, {passive: true});
+/* pincement à deux doigts sur le météogramme (et Ctrl + molette, ou pincement du pavé tactile, sur ordinateur) : zoom, redessiné au plus une fois par image */
+{ const el = $('#scroll'); let pz = null, raf = 0;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+  const step = () => { raf = 0; if(pz && pz.to && Math.abs(pz.to.k / MGZ.k - 1) > .02) mgApply(pz.to.k, pz.to.x, pz.to.y); };
+  el.addEventListener('touchstart', e => { pz = e.touches.length === 2 ? {d: dist(e.touches), k: MGZ.k} : null; }, {passive: true});
+  el.addEventListener('touchmove', e => { if(!pz || e.touches.length !== 2) return; e.preventDefault(); const t = e.touches;
+    pz.to = {k: pz.k * dist(t) / pz.d, x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2}; if(!raf) raf = requestAnimationFrame(step); }, {passive: false});
+  const end = e => { if(e.touches.length < 2) pz = null; }; el.addEventListener('touchend', end, {passive: true}); el.addEventListener('touchcancel', end, {passive: true});
+  el.addEventListener('wheel', e => { if(!e.ctrlKey) return; e.preventDefault(); mgApply(MGZ.k * Math.exp(-e.deltaY * .01), e.clientX, e.clientY); }, {passive: false}); }
 if(window.ResizeObserver) new ResizeObserver(mhTop).observe($('#sheet .sheethead')); window.addEventListener('resize', mhTop);
 $('#mgTh').addEventListener('change', e => { MGTH = e.target.checked; store.set('mm_mgth', MGTH); if(S.P){ renderGutter(); renderMeteo(); } });
 function cmpAt(e){ const cv = $('#cc'); if(!cv._x) return; S.cmpSel = cv._x(e.clientX - cv.getBoundingClientRect().left); renderCompare(); }
