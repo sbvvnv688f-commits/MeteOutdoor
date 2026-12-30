@@ -603,7 +603,7 @@ header{border-width:0 0 1px}
       <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Chaque heure de jour reçoit une note sur 100 pour le sport choisi : favorable à partir de 75, moyenne de 50 à 74, médiocre de 25 à 49, défavorable en dessous. Le créneau écrit à droite est la plus longue suite d'heures favorables de la journée (au moins 2 h, sinon « aucun ») ; pour aujourd'hui, seules les heures à venir comptent. Touchez une case pour voir cette heure en détail.</p>
         <p class="muted">La note part du vent, des rafales, des précipitations, de la température, du ciel et du risque d'orage. Une heure de pluie n'est jamais favorable ni moyenne ; la neige plafonne la note à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Trail et ski : le grand bleu est le mieux noté, un ciel couvert coûte jusqu'à 12 points, un plafond bas ou le brouillard de 18 à 35. Trail : la note baisse dès 35 km/h de rafales ou 25 km/h de vent moyen, et quand la température ressentie sort de la plage 0 à 20 °C, par le froid comme par le chaud.</p>
         <p class="muted">Ski de rando : la météo seule donne au mieux 82. La neige fraîche des trois derniers jours ajoute jusqu'à 18 points (environ 9 pour 10 cm, 18 à partir de 30 cm), surtout si elle est tombée depuis moins de 24 h et que le ciel est dégagé. Un redoux depuis la chute (à partir de 0 °C, tout est perdu à +4 °C) ou du vent fort (rafales de plus de 40 km/h) retire ce bonus. Attention : une grosse chute récente améliore le ski et augmente le risque d'avalanche ; la note n'en tient pas compte, lisez le BERA.</p>
-        <p class="muted">Liste « 7 jours » : la pastille des jours les plus lointains est une estimation, calculée sur moins de grandeurs (ni plafond nuageux, ni vent en altitude). Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
+        <p class="muted">Liste « 7 jours » : la pastille d'un jour n'est verte que s'il compte au moins 5 heures de jour favorables (pour aujourd'hui, parmi les heures qui restent) ; sinon elle est au mieux jaune. La pastille des jours les plus lointains est une estimation, calculée sur moins de grandeurs (ni plafond nuageux, ni vent en altitude). Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
         <p class="muted">Parapente : note pensée pour le vol thermique. Elle baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis elle est modulée par le potentiel thermique (formule publiée par Soaringmeteo ; flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne ». Le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, borné par la base des cumulus.</p>
         <p class="muted">Notes indicatives. Elles n'intègrent pas le risque d'avalanche : consultez le BERA.</p></details>
     </div>
@@ -862,7 +862,7 @@ header{border-width:0 0 1px}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v39</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v40</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1248,6 +1248,7 @@ function layerOf(P, i, top){
    24 h puis de moins en moins (30 % à 72 h), et rabotée par ce qu'elle a subi depuis : redoux (température maximale depuis la chute, de 0 °C : intacte,
    à +4 °C : perdue) et vent (rafale maximale depuis la chute, de 40 km/h : intacte, à 80 km/h : il n'en reste que 20 %). sn en cm, t en °C au lieu,
    g en km/h, tableaux d'heures consécutives. Les seuils sont des choix de l'appli (lectures : guides et comptes rendus de sorties, pas des mesures). */
+const GREEN_H = 5;   /* heures de jour favorables qu'il faut à une journée pour que sa pastille soit verte */
 function freshAt(sn, t, g, i){
   let f = 0, tm = t[i] === t[i] && t[i] != null ? t[i] : -99, gm = g[i] > 0 ? g[i] : 0;
   for(let j = i - 1, n = 0; j >= 0 && n < 72; j--, n++){
@@ -1289,14 +1290,14 @@ function freshUse(){
 /* pastille d'un jour au-delà du profil (jours 5 à 7) : même règle que les jours du profil (meilleur niveau tenu deux heures de jour d'affilée), calculée
    sur les heures du résumé de la semaine (D.hr, voir tsDaily). Moins de grandeurs qu'un profil : ni plafond nuageux, ni vent en altitude. −1 : inconnu. */
 function weekBest(D, n, k){
-  const H = D && D.hr; if(!H) return -1; let best = -1, prev = -1;
+  const H = D && D.hr; if(!H) return -1; let best = -1, prev = -1, ng = 0;
   for(let i = n * 24; i < n * 24 + 24; i++){
     let s = -1;
     if(H.day[i] && H.t[i] === H.t[i]){ const g = H.g[i] || 0, w = g / 1.6, t = H.t[i];
       s = scoreH(k, {p: H.p[i] || 0, sn: H.sn[i] || 0, w, g, t, ta: t - (t < 10 ? w / 8 : 0), cape: H.cape[i] || 0, wc: 0, day: true, wa: g, cb: null, cct: H.cc[i] === H.cc[i] ? H.cc[i] : null, fr: k === 'ski' ? freshAt(H.sn, H.t, H.g, i) : 0}); }
-    if(s >= 0 && prev >= 0) best = Math.max(best, Math.min(s, prev)); prev = s;
+    if(s >= 75) ng++; if(s >= 0 && prev >= 0) best = Math.max(best, Math.min(s, prev)); prev = s;
   }
-  return best;
+  return best >= 75 && ng < GREEN_H ? 74 : best;
 }
 function thermal(o){
   const lcl = o.spread != null ? Math.max(0, o.spread) * 125 : null, tc = o.tdry != null ? (lcl == null ? o.tdry : Math.min(o.tdry, lcl)) : lcl, top = tc == null ? o.cb : o.cb == null ? tc : Math.min(tc, o.cb);
@@ -4970,7 +4971,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v39 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v40 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5086,8 +5087,10 @@ function renderJour(){
     $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
     /* pastille du jour : le meilleur niveau tenu deux heures de jour d'affilée, heures à venir seulement pour le jour en cours. Même règle que le créneau
        favorable (bestWindow) : une pastille verte veut dire qu'un créneau existe dans l'onglet Créneaux, une heure isolée ne suffit pas. */
-    $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, sn = 0, gm = 0, best = -1; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13))), w0 = P.now > q.i0 && P.now <= q.i1 ? P.now : q.i0, sc = P.score[S.sport];
-      for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; sn += s.snowfall[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(x >= w0 && x < q.i1 && s.is_day[x] !== 0 && s.is_day[x + 1] !== 0) best = Math.max(best, Math.min(sc[x], sc[x + 1])); }
+    $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, sn = 0, gm = 0, best = -1, ng = 0; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13))), w0 = P.now > q.i0 && P.now <= q.i1 ? P.now : q.i0, sc = P.score[S.sport];
+      for(let x = q.i0; x <= q.i1; x++){ const t = s.temperature_2m[x]; if(t == null) continue; mn = Math.min(mn, t); mx = Math.max(mx, t); pr += s.precipitation[x] || 0; sn += s.snowfall[x] || 0; gm = Math.max(gm, s.wind_gusts_10m[x] || 0); if(x >= w0 && s.is_day[x] !== 0 && sc[x] >= 75) ng++; if(x >= w0 && x < q.i1 && s.is_day[x] !== 0 && s.is_day[x + 1] !== 0) best = Math.max(best, Math.min(sc[x], sc[x + 1])); }
+      /* v40 (demande du 30/12/2026) : « pour qu'une journée soit considérée comme verte, il faut au moins 5 h dans le vert » (heures de jour, à venir pour le jour en cours) */
+      if(best >= 75 && ng < GREEN_H) best = 74;
       if(mx < -1e8) return ''; if(partP(P)) best = -1; let wc = s.weather_code[mid];
       /* dernier jour du profil encore incomplet (AROME seul, avant la suite ARPEGE) : le résumé du jour entier vient des séries, s'il est déjà lu */
       if(D && q.i1 === P.n - 1 && +P.time[q.i1].slice(11, 13) < 23){ const m = D.time.indexOf(q.d); if(m >= 0 && D.temperature_2m_max[m] != null){ mx = D.temperature_2m_max[m]; mn = D.temperature_2m_min[m]; pr = D.precipitation_sum[m] || 0; if(D.snowfall_sum) sn = D.snowfall_sum[m] || 0; gm = D.wind_gusts_10m_max[m] || 0; wc = D.weather_code[m]; } }

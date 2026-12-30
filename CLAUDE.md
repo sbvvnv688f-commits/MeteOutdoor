@@ -10,7 +10,7 @@ Réponds en français, de façon directe. Exécute toi-même les commandes possi
 - **En ligne** : https://sbvvnv688f-commits.github.io/MeteOutdoor/ (GitHub Pages, branche `main`, dossier racine)
 - **Nom** : OÙKIFÉBO (ancien nom : Météo Montagne). Sans accents quand le support l'exige (nom de dépôt, fichiers) : `OUKIFEBO`. Les clés `localStorage` gardent le préfixe `mm_`.
 - **Logo** : manche à air et soleil (piste 29), dans `logo.svg` (icône d'onglet, mât et contour clairs en thème sombre) et en SVG dans l'en-tête (`currentColor`). Couleurs : encre, bleu #257de0, jaune #f6b400. Icône d'écran d'accueil : `apple-touch-icon.png` (180 px, fond blanc opaque, rendu depuis le même dessin).
-- **Version** : v39 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
+- **Version** : v40 (affichée en bas des paramètres, `#verTxt`, et en tête du diagnostic `seaDiag`). Augmenter les deux occurrences à chaque mise en ligne.
 - **Essai local** : `python -m http.server 8000 --bind 127.0.0.1` à la racine, puis http://127.0.0.1:8000/. Jamais `file://`.
 
 ## 2. État technique
@@ -139,6 +139,7 @@ Un appui simple sur la carte : détail de la couverture nuageuse si la couche es
   - Trail : « du vent fort, des températures trop extrêmes ne sont pas optimaux, trop chaud comme trop froid ». Rafales dès 35 km/h (40 avant), vent moyen dès 25 km/h ; température ressentie sans pénalité de 0 à 20 °C, puis −1,5 point par degré sous 0 (−2,5 sous −10) et −2,5 par degré au-dessus de 20 (−5 au-dessus de 28).
   - Les seuils sont des choix de l'appli, inspirés de lectures (optimum de 10 à 17,5 °C d'air pour les courses d'endurance d'après une étude sur 1 258 courses ; poudreuse dégradée par le vent et le redoux, meilleure après une nuit claire, d'après des guides et des comptes rendus de sorties) : rien d'étalonné.
   - Neige et unités (demandes du même jour) : toute quantité de neige écrite par `prTxt` est en cm, en rose, précédée d'un petit flocon dessiné (`FLK`, classe `snq`) ; `prTxt` rend donc du HTML. Étiquettes de la carte : « mm/h » ou « cm/h » (troisième argument de `prTxt`), « 0 mm/h », « 0 cm ».
+  - Pastille verte (v40, demande du 30/12/2026 : « pour qu'une journée soit considérée comme verte, il faut au moins 5 h dans le vert ») : `GREEN_H` = 5 heures de jour favorables (pas forcément d'affilée ; pour aujourd'hui, parmi les heures qui restent), sinon la pastille est ramenée au jaune. Vaut pour les jours du profil (`renderJour`) et pour l'estimation (`weekBest`). Le créneau écrit dans l'onglet Créneaux reste à deux heures d'affilée. Vérifié en réel : Val-d'Isère, 2 h vertes, pastille jaune ; Annecy, 5 h vertes, pastille verte.
   - Testé : `essais/sc_cren39.mjs` (règles rejouées sur des heures fabriquées ; lecture réelle des heures passées ; Val-d'Isère le 30/12/2026 : 7 pastilles, lundi ensoleillé après 50 cm prévus noté favorable), clair et sombre, 0 erreur JavaScript ; non-régression en clair : 0 erreur, 0 échec réseau.
 - Thème (v30) : clair par défaut tant que rien n'est choisi (`mm_theme` absent) ; « auto » reste proposé dans les paramètres
 - Volet du point (v28) : onglets `jour` (Prévisions : bande horaire `#hrs` et 7 jours `#wk`, `renderJour`, `pickHour`, `loadWeek`), `prev` (Météogramme), `sport` (Créneaux : score, tuiles, créneaux), `neige`, `mod`
