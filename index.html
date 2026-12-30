@@ -579,7 +579,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
         <div class="opts tl" id="optWx">
           <label title="Temps : pictogramme et température"><input type="radio" name="wx" value="wx"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7.5" r="2.8"/><path d="M8 1.8v1.4M2.3 7.5h1.4M4 3.5l1 1M12 3.5l-1 1M9 20h8a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.3 1.2A3 3 0 0 0 9 20z"/></svg><span>Temps</span></label>
           <label title="Vent moyen et rafales"><input type="radio" name="wx" value="wind"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h10a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/></svg><span>Vent</span></label>
-          <label title="Pluie et neige de l'heure, en mm"><input type="radio" name="wx" value="rain"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.3 1.2A3 3 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg><span>Pluie</span></label>
+          <label title="Pluie de l'heure en mm, neige en cm"><input type="radio" name="wx" value="rain"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.3 1.2A3 3 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg><span>Pluie</span></label>
           <label title="Vent en altitude"><input type="radio" name="wx" value="alt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h8a2.5 2.5 0 1 0-2.5-2.5M3 15h7M3 19h5M18 20V5M14.5 8.5 18 5l3.5 3.5"/></svg><span>Vent altitude</span></label>
           <label title="Neige fraîche sur 72 h et isotherme 0 °C"><input type="radio" name="wx" value="snow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Neige 72 h</span></label>
           <label title="Plafond estimé des thermiques, le plus haut de la journée" class="volonly"><input type="radio" name="wx" value="plaf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M12 20V10M8 13.5 12 10l4 3.5"/></svg><span>Plafond</span></label>
@@ -1146,7 +1146,7 @@ function renderNow(){
     temps: [ico(s.weather_code[i], 22, s.is_day[i] === 0) + ' ' + r0(s.temperature_2m[i]) + ' °C', wmo(s.weather_code[i])[1] + ' · ressenti ' + r0(s.apparent_temperature[i]) + ' °C'],
     vent: [r0(s.wind_speed_10m[i]) + ' km/h ' + cardinal(s.wind_direction_10m[i]), 'Vent au sol · rafales ' + r0(s.wind_gusts_10m[i]) + ' km/h' + (k === 'vol' && num(s.wind_speed_80m, i) != null ? ' · ' + r0(s.wind_speed_80m[i]) + ' à 80 m' : '')],
     alti: near.wind ? [r0(near.wind.ws) + ' km/h ' + cardinal(near.wind.wd), 'Vent en altitude, vers ' + r0(near.wind.z / 100) * 100 + ' m'] : ['—', 'Vent en altitude'],
-    pluie: [r1(s.precipitation[i]) + ' mm', 'Précipitations sur l\'heure' + (s.snowfall[i] > 0 ? ' · neige ' + r1(s.snowfall[i]) + ' cm' : '')],
+    pluie: (q => q.sn >= .1 && q.rn < .1 ? [r1(q.sn) + ' cm', 'Neige sur l\'heure'] : [r1(q.p) + ' mm', 'Précipitations sur l\'heure' + (q.sn >= .1 ? ' · dont neige ' + r1(q.sn) + ' cm' : '')])(prOf(s, i)),
     iso: [fmtIso(P.iso[i], P.elev), 'Isotherme 0 °C' + (isFinite(P.iso[i]) && (s.precipitation[i] || 0) > 0 ? ' · pluie sous ' + r0((P.iso[i] - 300) / 50) * 50 + ' m' : '')],
     visi: [cb == null ? 'Aucun' : cb < 100 ? 'Dans les nuages' : r0((P.elev + cb) / 50) * 50 + ' m', cb == null ? 'Plafond nuageux · pas de couche ≥ 50 %' : cb < 100 ? 'Plafond nuageux · visibilité réduite au point' : 'Plafond nuageux · ' + r0(cb / 50) * 50 + ' m au-dessus du point'],
     plaf: [th.top == null ? '—' : r0((P.elev + th.top) / 50) * 50 + ' m', 'Plafond estimé · ' + (th.byCloud ? 'base des cumulus' : 'thermiques secs, ciel bleu') + (th.top != null ? ' · ' + r0(th.top / 50) * 50 + ' m au-dessus' : '')],
@@ -2092,9 +2092,9 @@ function renderDays(){
   const cur = DAYS.last, D = cur && cur.d;
   $('#days').innerHTML = Array.from({length: nd}, (_, d) => {
     const i = Math.min(d * 24 + 13, mapTimes.length - 1), ds = mapTimes[d * 24].slice(0, 10), dt = new Date(ds + 'T12:00'), k = D ? D.time.indexOf(ds) : -1;
-    const wc = k >= 0 && D.weather_code[k] != null ? D.weather_code[k] : ref && ref.h.weather_code[i], mm = k >= 0 ? D.precipitation_sum[k] || 0 : 0;
-    return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}${mm >= .5 ? '<br><small>' + (mm < 10 ? r1(mm) : r0(mm)) + ' mm</small>' : ''}</button>`; }).join('');
-  $('#days').title = 'Temps dominant et cumul de précipitations du jour ' + (cur && cur.n ? 'à ' + cur.n : name ? 'à ' + name : 'au centre de la carte');
+    const wc = k >= 0 && D.weather_code[k] != null ? D.weather_code[k] : ref && ref.h.weather_code[i], mm = k >= 0 ? D.precipitation_sum[k] || 0 : 0, cm = k >= 0 && D.snowfall_sum ? D.snowfall_sum[k] || 0 : 0;
+    return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}${mm >= .5 ? '<br><small>' + prTxt(mm, cm) + '</small>' : ''}</button>`; }).join('');
+  $('#days').title = 'Temps dominant et cumul du jour (pluie en mm, neige en cm) ' + (cur && cur.n ? 'à ' + cur.n : name ? 'à ' + name : 'au centre de la carte');
   DAYS.key = key; clearTimeout(DAYS.tm);
   /* les pictogrammes de la carte passent d'abord : la frise n'est lue qu'après leur premier affichage */
   if(LAY.wx && !WXF.done) return;
@@ -2302,27 +2302,34 @@ const LIVE = {radar: null, sat: null, flash: null}; let radarAt = 0;
 const EUM = 'https://view.eumetsat.int/geoserver/wms';
 /* pluie à venir en un lieu : prévision au quart d'heure d'Open-Meteo sur 3 h (un appel léger, gardé 10 min) */
 const rainCache = new Map();
-async function rainIn(lat, lon){
-  const k = (+lat).toFixed(2) + ',' + (+lon).toFixed(2), c = rainCache.get(k); if(c && Date.now() - c.t < 6e5) return c.txt;
-  let m;
-  try{ m = (await getJSON(`${API}?latitude=${(+lat).toFixed(3)}&longitude=${(+lon).toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=13&timeformat=unixtime`)).minutely_15; }
-  catch(e){ /* secours sans quota : série AROME au quart d'heure */
-    const q0 = Math.floor(Date.now() / 9e5), s = await tsSeries(OM_PI, ['precipitation'], +lat, +lon, q0, q0 + 13); m = {time: [], precipitation: []};
-    s.precipitation.forEach((v, i) => { if(v === v){ m.time.push((q0 + i) * 900); m.precipitation.push(v); } }); if(m.time.length < 4) throw e; }
-  const now = Date.now() / 1000; let a = -1, b = -1;
+/* snow : les précipitations attendues tombent en neige (d'après le profil du lieu) ; la quantité se dit alors en cm de neige (0,7 cm par mm d'eau).
+   La série du quart d'heure est gardée 10 min, le texte est refait à chaque appel. */
+async function rainIn(lat, lon, snow){
+  const k = (+lat).toFixed(2) + ',' + (+lon).toFixed(2); let c = rainCache.get(k);
+  if(!(c && Date.now() - c.t < 6e5)){
+    let m;
+    try{ m = (await getJSON(`${API}?latitude=${(+lat).toFixed(3)}&longitude=${(+lon).toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=13&timeformat=unixtime`)).minutely_15; }
+    catch(e){ /* secours sans quota : série AROME au quart d'heure */
+      const q0 = Math.floor(Date.now() / 9e5), s = await tsSeries(OM_PI, ['precipitation'], +lat, +lon, q0, q0 + 13); m = {time: [], precipitation: []};
+      s.precipitation.forEach((v, i) => { if(v === v){ m.time.push((q0 + i) * 900); m.precipitation.push(v); } }); if(m.time.length < 4) throw e; }
+    c = {t: Date.now(), m}; rainCache.set(k, c); if(rainCache.size > 60) rainCache.delete(rainCache.keys().next().value);
+  }
+  const m = c.m, now = Date.now() / 1000, W = snow ? 'chutes de neige' : 'précipitations'; let a = -1, b = -1;
   /* chaque valeur est le cumul du quart d'heure qui se termine à l'heure indiquée */
   for(let i = 0; i < m.time.length; i++){ if(m.time[i] <= now) continue; const wet = (m.precipitation[i] || 0) >= .1; if(wet && a < 0) a = i; if(a >= 0 && !wet){ b = i; break; } }
   let txt = 'pas de précipitation prévue dans les 3 h', tot = 0, peak = 0;
   for(let i = 0; i < m.time.length; i++) if(m.time[i] > now){ const v = m.precipitation[i] || 0; tot += v; if(v > peak) peak = v; }
-  const mm = ' · ' + r1(tot) + ' mm en 3 h, jusqu\'à ' + r1(peak * 4) + ' mm/h';
+  const mm = snow ? ' · ' + r1(tot * .7) + ' cm de neige en 3 h, jusqu\'à ' + r1(peak * 4 * .7) + ' cm/h' : ' · ' + r1(tot) + ' mm en 3 h, jusqu\'à ' + r1(peak * 4) + ' mm/h';
   if(a >= 0){ const start = m.time[a] - 900, mn = Math.round((start - now) / 300) * 5;
-    txt = mn <= 0 ? 'précipitations en cours' + (b >= 0 ? ', jusque vers ' + hm((m.time[b] - 900) * 1000) : ', pendant au moins 3 h')
-      : 'précipitations dans environ ' + (mn >= 60 ? Math.floor(mn / 60) + ' h' + (mn % 60 ? ' ' + String(mn % 60).padStart(2, '0') : '') : mn + ' min') + ' (vers ' + hm(start * 1000) + ')'; txt += mm; }
-  rainCache.set(k, {t: Date.now(), txt}); return txt;
+    txt = mn <= 0 ? W + ' en cours' + (b >= 0 ? ', jusque vers ' + hm((m.time[b] - 900) * 1000) : ', pendant au moins 3 h')
+      : W + ' dans environ ' + (mn >= 60 ? Math.floor(mn / 60) + ' h' + (mn % 60 ? ' ' + String(mn % 60).padStart(2, '0') : '') : mn + ' min') + ' (vers ' + hm(start * 1000) + ')'; txt += mm; }
+  return txt;
 }
-async function rainNote(){
-  const p = S.place, el = $('#rainIn'); el.textContent = '';
-  try{ const txt = await rainIn(p.lat, p.lon); if(S.place === p || (S.place.lat === p.lat && S.place.lon === p.lon)) el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.textContent = ''; }
+/* P : profil du lieu, s'il vient d'être lu ; il dit si les trois prochaines heures sont de la neige */
+async function rainNote(P){
+  const p = S.place, el = $('#rainIn'); if(!P) el.textContent = '';
+  let snow = false; if(P){ let w = 0, sn = 0; for(let i = P.now; i <= Math.min(P.n - 1, P.now + 3); i++){ w += P.s.precipitation[i] || 0; sn += P.s.snowfall[i] || 0; } snow = sn >= .1 && sn / .7 >= w * .5; }
+  try{ const txt = await rainIn(p.lat, p.lon, snow); if(S.place === p || (S.place.lat === p.lat && S.place.lon === p.lon)) el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ if(!P) el.textContent = ''; }
 }
 /* ---------- vigilance météorologique de Météo-France, pour le département du point ouvert ----------
    Jeu « Vigilance météorologique » de data.gouv.fr (Licence Ouverte 2.0, ni clé ni quota ; vérifié en réel le 29/12/2026) :
@@ -2516,7 +2523,7 @@ function renderLegend(){
   else if(LAY.wx && (mapParam === 'wind' || mapParam === 'alt') && SF.up) out.push('<b>Vent ' + (mapParam === 'alt' ? ALTN[altLv] : 'à 10 m') + ', km/h</b>' + [['< 20', 10], ['20 à 30', 25], ['30 à 40', 35], ['40 à 50', 45], ['≥ 50', 55]].map(a => sw(VOLC(a[1]), a[0])).join('') + (mapParam === 'alt' ? '<br>en montagne, ce niveau peut passer sous le relief' : ''));
   else if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
   else if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + ALTN[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
-  if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure, mm</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige'));
+  if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') + '<br>chiffres : pluie en mm, neige en cm');
   if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Neige prévue, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>cumul entre maintenant et l\'heure choisie' : '<b>Neige fraîche prévue, cm</b>cumul des 72 h avant l\'heure choisie ; dessous, isotherme 0 °C');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
@@ -2538,7 +2545,7 @@ let aimT = 0, aimSeq = 0, aimCur = null;
 function aimShow(quiet){
   const p = aimCur, h = p && gridCache.get(p.lat + ',' + p.lon), b = $('#aimTxt'); if(!h){ b.textContent = ''; return; }
   if(h.temperature_2m[mapT] == null){ if(!h._t[mapT] && quiet !== true){ b.textContent = '…'; aimLoad(); } else b.textContent = h._t[mapT] ? '' : 'indisponible'; return; }
-  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? r1(h.precipitation[mapT]) + ' mm · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + (h._z != null && h._z === h._z ? ' · ' + r0(h._z) + ' m' : '');
+  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? prTxt(h.precipitation[mapT], (h.snowfall && h.snowfall[mapT]) || 0) + ' · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + (h._z != null && h._z === h._z ? ' · ' + r0(h._z) + ' m' : '');
 }
 function aimLoad(){
   $('#aim').classList.toggle('hide', !LAY.aim); clearTimeout(aimT); if(!LAY.aim || !map || !mapTimes) return;
@@ -2705,10 +2712,10 @@ function wxHtml(h, par){
     /* dégel : première heure, de 6 h à 18 h le jour choisi, où la température repasse au-dessus de 0 °C */
     let dg = ''; if(tmin <= 0){ let k = -1; for(let i = d0 + 6; i <= Math.min(h.time.length - 1, d0 + 18); i++) if(h.temperature_2m[i] > 0){ k = i - d0; break; } dg = `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">${k < 0 ? 'reste gelé' : 'dégel ' + k + ' h'}</span></div>`; }
     return `<div class="bz" style="border-color:${q[0]};margin:0 auto;padding-left:5px">${q[1]} ${r0(tmin)}°</div>` + dg; }
-  if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${r1(pr)} mm</div>` : '<div class="t" style="opacity:.6">0</div>'; }
+  if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${prTxt(pr, h.snowfall[mapT] || 0)}</div>` : '<div class="t" style="opacity:.6">0</div>'; }
   if(par === 'snow'){ let cm = 0; for(let i = Math.max(0, mapT - 71); i <= mapT; i++) cm += h.snowfall[i] || 0; const z = h.freezing_level_height && h.freezing_level_height[mapT];
     return (cm >= .5 ? `<div class="e">${ico(73, 22)}</div>` : '') + `<div class="t"${cm >= .5 ? '' : ' style="opacity:.6"'}>${cm >= .5 ? r0(cm) + ' cm' : '0'}</div>` + (z != null ? `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">0° ${r0(z / 50) * 50} m</span></div>` : ''); }
-  { const pr = h.precipitation[mapT] || 0; return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°${pr >= .1 ? ' · ' + r1(pr) + ' mm' : ''}</div>`; }
+  { const pr = h.precipitation[mapT] || 0; return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°${pr >= .1 ? ' · ' + prTxt(pr, (h.snowfall && h.snowfall[mapT]) || 0) : ''}</div>`; }
 }
 /* ---------- champs complets : fichiers .om d'Open-Meteo sur stockage public (AWS, CC BY 4.0), lus par morceaux depuis le navigateur.
    Ni clé ni quota par point : c'est la source des surfaces, des flèches de vent, des zones « Où ki fé bo ? » et de la pluie prévue du radar.
@@ -3087,7 +3094,7 @@ async function tsSeries(model, names, lat, lon, s0, s1, tick, elev, who){
 /* Résumé jour par jour d'un lieu, lu dans les séries : ni API ni quota. Pour chaque jour, le modèle le plus fin qui le couvre en entier
    (AROME 2,5 km, puis ARPEGE, puis ECMWF 9 km). Temps du jour : le plus marqué des heures de jour s'il tombe au moins 0,3 mm entre le lever et
    le coucher du soleil, sinon la nébulosité moyenne de jour ; cumul, températures et rafale sur les 24 heures. Même forme que le résumé quotidien de l'API. */
-const DLV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover', 'wind_gusts_10m', 'cape'], DLM = [OM_25, OM_ARP, OM_EC], DLK = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'wind_gusts_10m_max', 'src'], DLC = new Map();
+const DLV = ['temperature_2m', 'precipitation', 'snowfall_water_equivalent', 'cloud_cover', 'wind_gusts_10m', 'cape'], DLM = [OM_25, OM_ARP, OM_EC], DLK = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_sum', 'snowfall_sum', 'wind_gusts_10m_max', 'src'], DLC = new Map();
 function tsDaily(lat, lon, elev, who){
   const ze = elev != null && elev !== '' && +elev === +elev ? +elev : null, key = lat.toFixed(2) + ',' + lon.toFixed(2) + ',' + (ze == null ? '' : Math.round(ze)), c = DLC.get(key); if(c && Date.now() - c.t < 72e5) return c.p;
   const o = {t: Date.now()};
@@ -3102,15 +3109,15 @@ function tsDaily(lat, lon, elev, who){
       const k = A.findIndex(x => { if(!x) return false; let n = 0; for(let i = i0; i < i0 + 24; i++) if(ok(x.temperature_2m[i]) && ok(x.precipitation[i])) n++; return n >= 23; }), s = A[k];
       if(!s){ DLK.forEach(q => D[q].push(null)); continue; }
       const dz = zt != null && ok(s.zm) ? clamp(s.zm - zt, -1500, 1500) * .0065 : 0, day = []; for(let i = i0; i < i0 + 24; i++) day.push(sunPos((h0 + i) * 36e5 - 18e5, lat, lon).alt > 0); if(!day.some(Boolean)) day.fill(true);
-      let mn = 1e9, mx = -1e9, sum = 0, gm = null, pd = 0, wm = 0, cs = 0, cn = 0;
+      let mn = 1e9, mx = -1e9, sum = 0, snw = 0, gm = null, pd = 0, wm = 0, cs = 0, cn = 0;
       for(let i = i0; i < i0 + 24; i++){
         const t = s.temperature_2m[i]; if(!ok(t)) continue;
         const pr = Math.max(0, s.precipitation[i] || 0), sw = Math.max(0, s.snowfall_water_equivalent[i] || 0), cc = s.cloud_cover[i], g = s.wind_gusts_10m[i];
-        mn = Math.min(mn, t + dz); mx = Math.max(mx, t + dz); sum += pr; if(ok(g)) gm = Math.max(gm || 0, g * 3.6);
+        mn = Math.min(mn, t + dz); mx = Math.max(mx, t + dz); sum += pr; snw += sw * .7; if(ok(g)) gm = Math.max(gm || 0, g * 3.6);
         if(day[i - i0]){ pd += pr; if(pr >= .1) wm = Math.max(wm, wmoOf(pr, sw, 100, s.cape[i] || 0)); if(ok(cc)){ cs += cc; cn++; } }
       }
       D.weather_code.push(pd < .3 || !wm ? wmoOf(0, 0, cn ? cs / cn : 0, 0) : pd < 1 && wm < 95 ? (wm >= 80 ? 80 : wm >= 71 ? 71 : 61) : wm);
-      D.temperature_2m_max.push(Math.round(mx * 10) / 10); D.temperature_2m_min.push(Math.round(mn * 10) / 10); D.precipitation_sum.push(Math.round(sum * 10) / 10); D.wind_gusts_10m_max.push(gm == null ? null : Math.round(gm)); D.src.push(DLM[k]);
+      D.temperature_2m_max.push(Math.round(mx * 10) / 10); D.temperature_2m_min.push(Math.round(mn * 10) / 10); D.precipitation_sum.push(Math.round(sum * 10) / 10); D.snowfall_sum.push(Math.round(snw * 10) / 10); D.wind_gusts_10m_max.push(gm == null ? null : Math.round(gm)); D.src.push(DLM[k]);
     }
     return D;
   })();
@@ -3287,7 +3294,7 @@ function sfDraw(){
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, sz.x, sz.y); cv.style.opacity = 1; if(!k) return;
   const put = r => { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(r.o, 0, 0, r.W, r.H, 0, 0, r.W * r.s, r.H * r.s); }, f = e.f;
   if(k === 'rain'){ const pr = f.precipitation, tt = f.temperature_2m; put(sfRaster(sz, 3, (la, lo) => { const p = omAt(pr, la, lo); return p >= .1 ? stepCol(omAt(tt, la, lo) < .8 ? SNOWP : RAINP, p) : 0; }));
-    sfGrid(sz, 64, (x, y, la, lo) => { const p = omAt(pr, la, lo); if(p >= .1) sfText(c, r1(p), x, y); }); }
+    sfGrid(sz, 64, (x, y, la, lo) => { const p = omAt(pr, la, lo); if(p >= .1) sfText(c, r1(omAt(tt, la, lo) < .8 ? p * .7 : p), x, y); }); }
   else if(k === 'nowc'){ const pr = f.precipitation, sn = f.snowfall_water_equivalent; put(sfRaster(sz, 3, (la, lo) => { const p = omAt(pr, la, lo) * 4; return p >= .1 ? stepCol(omAt(sn, la, lo) * 4 >= p * .5 ? SNOWP : RAINP, p) : 0; })); }
   else if(k === 'wind' || k === 'alt'){ const n = sfVars(k), fu = f[n[0]], fv = f[n[1]]; put(sfRaster(sz, 4, (la, lo) => { const u = omAt(fu, la, lo); return u === u ? stepCol(WINDP, Math.hypot(u, omAt(fv, la, lo)) * 3.6) : 0; })); sfArrows(c, sz, fu, fv); }
   else if(k === 'snow'){ if(!e.zero){ const w = e.w; put(sfRaster(sz, 3, (la, lo) => { const v = omAt(w, la, lo); return v >= 1 ? stepCol(CUMP, v) : 0; }));
@@ -3383,7 +3390,8 @@ function sfPopup(lat, lon){
   else if(k === 'regel'){ const e = sfRegelAt(), r = e && regelAt(e, lat, lon); if(r) t = '<b>Regel ' + REGN[r[0]] + '</b> · minimum de la nuit vers ' + Math.round(r[1]) + ' °C'; }
   else if(k === 'plaf'){ const e = SF.rdy.get('plaf|' + mapMs()), f = e && e.f, v = f ? omAt(f.agl, lat, lon) : NaN; if(v === v) t = f.night ? 'De nuit : pas de thermiques' : '<b>Plafond vers ' + Math.round(omAt(f.alt, lat, lon) / 50) * 50 + ' m</b> · ' + Math.round(v / 50) * 50 + ' m au-dessus du sol'; }
   else { const e = SF.rdy.get(sfKey(k) + '|' + (k === 'nowc' ? RAD.fms : mapMs())), f = e && e.f;
-    if(f && (k === 'rain' || k === 'nowc')){ const p = omAt(f.precipitation, lat, lon) * (k === 'nowc' ? 4 : 1); if(p === p) t = '<b>' + (p < .1 ? 'Pas de précipitation' : r1(p) + ' mm/h') + '</b>' + (k === 'nowc' ? ' prévu à ' + hm(RAD.fms) : ''); }
+    if(f && (k === 'rain' || k === 'nowc')){ const p = omAt(f.precipitation, lat, lon) * (k === 'nowc' ? 4 : 1), snw = k === 'nowc' ? omAt(f.snowfall_water_equivalent, lat, lon) * 4 >= p * .5 : omAt(f.temperature_2m, lat, lon) < .8;
+      if(p === p) t = '<b>' + (p < .1 ? 'Pas de précipitation' : snw ? 'Neige : ' + r1(p * .7) + ' cm/h' : 'Pluie : ' + r1(p) + ' mm/h') + '</b>' + (k === 'nowc' ? ' prévu à ' + hm(RAD.fms) : ''); }
     else if(f){ const n = sfVars(k), u = omAt(f[n[0]], lat, lon), v = omAt(f[n[1]], lat, lon); if(u === u){ const g = k === 'wind' ? omAt(f.wind_gusts_10m, lat, lon) * 3.6 : NaN, dir = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(((Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360) / 45) % 8];
       t = '<b>Vent ' + dir + ' ' + Math.round(Math.hypot(u, v) * 3.6) + ' km/h</b>' + (g === g ? ', rafales ' + Math.round(g) : ''); } } }
   el.innerHTML = (t || 'Pas de valeur ici') + '<br>'; el.appendChild(pick(lat, lon)); L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
@@ -3937,7 +3945,7 @@ function renderJour(){
     /* « pluie dans les 3 h » parle de maintenant : sous les heures d'un autre jour, la ligne se lirait comme une contradiction */
     $('#rainIn').classList.toggle('hide', !(P.now >= d.i0 && P.now <= d.i1));
     for(let x = d.i0; x <= d.i1; x++){ const p = s.precipitation[x] || 0, w = s.wind_speed_10m[x], g = s.wind_gusts_10m[x];
-      h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? r1(p) + ' mm' : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
+      h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? prTxt(p, s.snowfall[x] || 0) : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
     $('#hrs').innerHTML = h;
     const wkc = JR.wk.get(S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2)), D = wkc && wkc.d;
     $('#wk').innerHTML = P.days.map((q, k) => { let mn = 1e9, mx = -1e9, pr = 0, gm = 0, best = -1; const mid = Math.min(q.i1, q.i0 + Math.max(0, 13 - +P.time[q.i0].slice(11, 13)));
@@ -3988,7 +3996,7 @@ async function refresh(){
     refreshBera().catch(e => { S.bera = null; S.beraMsg = 'Bulletin illisible (' + e.message + ').'; try{ renderBera(); }catch(e2){} });
     const P = await loadProfile(); if(seq !== refSeq) return;
     S.P = P; S.sel = S.P.now; syncSel(); selLate = !!P.more && !selSame();
-    renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote();
+    renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote(); rainNote(P);
     if(S.bera) renderBera();   /* le bulletin, lu en parallèle, est souvent arrivé avant : il lui manquait l'altitude du point */
     /* profil lu par étapes : chaque version plus complète remplace la précédente, sans changer l'heure choisie ; une étape en échec fait retirer les mentions d'attente */
     const follow = P0 => { if(P0.more) P0.more.then(P2 => { if(S.P !== P0) return;
