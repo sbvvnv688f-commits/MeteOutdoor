@@ -203,10 +203,6 @@ button.bd{font:inherit;text-align:left;border:0;cursor:pointer;-webkit-appearanc
 .bkey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .bkey input{flex:1 1 200px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--page)}
 details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
-#busy{position:absolute;left:0;right:0;bottom:-3px;height:3px;overflow:hidden;opacity:0;transition:opacity .2s}
-#busy.on{opacity:1}
-#busyTxt{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);color:var(--ink2);border-radius:999px;padding:3px 12px;font-size:11.5px;box-shadow:0 1px 4px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s}
-#busyTxt.on{opacity:1}
 .mapleg{position:absolute;top:10px;right:10px;z-index:500;max-width:62%;background:var(--card);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.35;color:var(--ink2);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .mapleg{cursor:pointer}
 .mapleg:empty{display:none}
@@ -219,8 +215,6 @@ details summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:8px}
 .srcst div{margin-top:3px}
 .srcst i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--axis)}
 .srcst i.ok{background:#0aac23}.srcst i.ko{background:#dc3c3d}
-#busy::after{content:"";position:absolute;inset:0;width:40%;background:var(--accent);border-radius:2px;animation:slide 1s ease-in-out infinite}
-@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 button,.chips button,.ptabs button{transition:background-color .15s,color .15s,border-color .15s,opacity .15s}
 button:active{transform:scale(.97)}
 .leaflet-marker-icon{animation:pop .18s ease-out}
@@ -402,8 +396,6 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <button class="favbtn" id="btnFavs" aria-label="Favoris" title="Favoris" aria-expanded="false" aria-controls="favList"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   </div>
   <div id="favList" class="results hide" role="menu"></div>
-  <div id="busy"></div>
-  <div id="busyTxt" role="status" aria-live="polite"></div>
 </header>
 <main>
   <div id="err" class="err hide" role="alert"></div>
@@ -454,7 +446,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <div class="card">
       <h2 id="hrTitle">Aujourd'hui</h2>
       <p id="vigLine" class="hide" role="status"></p>
-      <p id="synTxt" class="muted" style="margin:0 0 8px">Chargement des prévisions…</p>
+      <p id="synTxt" class="muted" style="margin:0 0 8px"></p>
       <div class="hrs" id="hrs"></div>
       <p id="rainIn" class="muted" style="margin:8px 0 0"></p>
       <p id="srcNote" class="muted hide" style="margin:8px 0 0;font-size:12px"></p>
@@ -820,15 +812,12 @@ const SRC = {}, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: 'numeri
 /* barre de chargement : un trait fin dès qu'une lecture attendue commence ; le libellé n'apparaît que si l'attente dépasse 2,5 s (à 1,5 s, relevé du
    29/12/2026, il clignotait 0,2 s à la fin des lectures un peu longues). Ni compteur, ni annonce des
    compléments lus en tâche de fond (heures voisines, vent en altitude, jours suivants) : ceux-là s'annoncent dans la page, à l'endroit où ils manquent. */
-let busyAct = [], busyT = 0;
-function busyShow(){
-  const on = busyAct.length > 0, t = $('#busyTxt'), txt = () => { t.textContent = 'Chargement · ' + [...new Set(busyAct)].slice(0, 2).join(', '); };
-  $('#busy').classList.toggle('on', on);
-  if(!on){ clearTimeout(busyT); busyT = 0; t.classList.remove('on'); return; }
-  if(t.classList.contains('on')) txt(); else if(!busyT) busyT = setTimeout(() => { if(busyAct.length){ txt(); t.classList.add('on'); } }, 2500);
-}
-function busyOn(n){ busyAct.push(n); busyShow(); }
-function busyOff(n){ const k = busyAct.indexOf(n); if(k >= 0) busyAct.splice(k, 1); busyShow(); }
+/* Lectures en cours, par libellé. Plus rien n'en est affiché (demande du 30/12/2026 : « enlève la barre de chargement et les messages de chargement ») :
+   ni trait, ni libellé, ni texte d'attente dans les pages. Une valeur pas encore lue s'écrit « … » ou reste sur l'ancienne ; seules les pannes se disent.
+   Ce compte ne sert plus qu'aux bancs d'essai. */
+const busyAct = [];
+function busyOn(n){ busyAct.push(n); }
+function busyOff(n){ const k = busyAct.indexOf(n); if(k >= 0) busyAct.splice(k, 1); }
 function srcMark(n, err){ const o = SRC[n] || (SRC[n] = {}); o.t = Date.now(); o.err = err || ''; if(!err) o.ok = o.t; if(!$('#settings').classList.contains('hide')) renderSources(); }
 function renderSources(){
   $('#srcState').innerHTML = '<b>État des sources</b>' + SRCN.map(a => { const o = SRC[a[1]];
@@ -1172,7 +1161,7 @@ function renderSnd(){
   const e = envPts(P.cols[i], P.elev, t2).filter(c => c.z <= hi + 300), td2 = num(P.s.dew_point_2m, i);
   const d = [{z: P.elev, t: td2}].concat(P.cols[i].filter(c => c.z > P.elev + 30 && c.z <= hi + 300).map(c => ({z: c.z, t: dewPt(c.t, c.rh)}))).filter(c => c.t != null);
   $('#sndTitle').textContent = 'Sondage · ' + dayLabel(P.time[i].slice(0, 10)) + ' · ' + (+P.time[i].slice(11, 13)) + ' h';
-  ctx.clearRect(0, 0, Wd, Hh); if(e.length < 2 || t2 == null){ $('#sndNote').textContent = partP(P) ? 'Lecture du profil en altitude en cours…' : P.st === 0 ? 'Profil en altitude indisponible pour l\'instant.' : 'Profil indisponible à cette heure.'; return; }
+  ctx.clearRect(0, 0, Wd, Hh); if(e.length < 2 || t2 == null){ $('#sndNote').textContent = partP(P) ? '' : P.st === 0 ? 'Profil en altitude indisponible pour l\'instant.' : 'Profil indisponible à cette heure.'; return; }
   const all = e.concat(d).map(c => c.t), t0 = Math.floor((Math.min(...all) - 1) / 5) * 5, t1 = Math.ceil((Math.max(...all, t2 + 1.5) + 1) / 5) * 5;
   const X = t => L + (t - t0) / (t1 - t0) * (Wd - L - R), Yz = z => Hh - B - (clamp(z, lo, hi) - lo) / (hi - lo) * (Hh - T - B);
   /* couches instables */
@@ -1214,13 +1203,13 @@ function renderNow(){
     iso: [fmtIso(P.iso[i], P.elev), 'Isotherme 0 °C' + (isFinite(P.iso[i]) && (s.precipitation[i] || 0) > 0 ? ' · pluie sous ' + r0((P.iso[i] - 300) / 50) * 50 + ' m' : '')],
     visi: [cb == null ? 'Aucun' : cb < 100 ? 'Dans les nuages' : r0((P.elev + cb) / 50) * 50 + ' m', cb == null ? 'Plafond nuageux · pas de couche ≥ 50 %' : cb < 100 ? 'Plafond nuageux · visibilité réduite au point' : 'Plafond nuageux · ' + r0(cb / 50) * 50 + ' m au-dessus du point'],
     plaf: [th.top == null ? '—' : r0((P.elev + th.top) / 50) * 50 + ' m', 'Plafond estimé · ' + (th.byCloud ? 'base des cumulus' : 'thermiques secs, ciel bleu') + (th.top != null ? ' · ' + r0(th.top / 50) * 50 + ' m au-dessus' : '')],
-    therm: s.is_day[i] === 0 ? ['—', 'Thermiques · de nuit'] : th.w == null ? ['…', 'Thermiques · ' + (P.x ? 'flux de chaleur indisponible à cette échéance' : 'calcul en cours')] : [r1(th.w) + ' m/s', 'Thermiques ' + thWord(th.w) + ' · potentiel ' + th.pot + '/100'],
+    therm: s.is_day[i] === 0 ? ['—', 'Thermiques · de nuit'] : th.w == null ? ['…', 'Thermiques' + (P.x ? ' · flux de chaleur indisponible à cette échéance' : '')] : [r1(th.w) + ' m/s', 'Thermiques ' + thWord(th.w) + ' · potentiel ' + th.pot + '/100'],
     couche: Lv ? [r0(Lv.ws) + ' km/h ' + cardinal(Lv.wd), 'Vent moyen sous le plafond' + (Lv.shear != null ? ' · cisaillement ' + r1(Lv.shear) + ' km/h par 100 m' : '')] : near.wind ? [r0(near.wind.ws) + ' km/h ' + cardinal(near.wind.wd), 'Vent en altitude, vers ' + r0(near.wind.z / 100) * 100 + ' m'] : ['—', 'Vent en altitude'],
     base: [L ? r0(L.base / 50) * 50 + ' m' : 'Aucune', L ? 'Base des nuages · épaisseur ' + r0((L.top - L.base) / 50) * 50 + ' m' : 'Couche nuageuse ≥ 50 %'],
     orage: [(s.weather_code[i] >= 95 || s.cape[i] > 1200) ? 'Fort' : s.cape[i] > 500 ? 'Modéré' : 'Faible', 'Risque d\'orage · CAPE ' + r0(s.cape[i] || 0) + ' J/kg'],
     neige: [r0(sum(s.snowfall, 24)) + ' cm', 'Neige fraîche en 24 h · ' + r0(sum(s.snowfall, 72)) + ' cm en 72 h']
   };
-  if(P.st === 0){ const w = partP(P); [['alti', 'Vent en altitude'], ['iso', 'Isotherme 0 °C'], ['visi', 'Plafond nuageux'], ['plaf', 'Plafond estimé'], ['couche', 'Vent moyen sous le plafond'], ['base', 'Base des nuages']].forEach(a => { T[a[0]] = [w ? '…' : '—', a[1] + (w ? ' · lecture en cours' : ' · indisponible pour l\'instant')]; }); }
+  if(P.st === 0){ const w = partP(P); [['alti', 'Vent en altitude'], ['iso', 'Isotherme 0 °C'], ['visi', 'Plafond nuageux'], ['plaf', 'Plafond estimé'], ['couche', 'Vent moyen sous le plafond'], ['base', 'Base des nuages']].forEach(a => { T[a[0]] = [w ? '…' : '—', a[1] + (w ? '' : ' · indisponible pour l\'instant')]; }); }
   const B = S.bera, r = B && (P.time[i].slice(0, 10) === B.day ? B.max : P.time[i].slice(0, 10) === B.dayJ2 ? B.maxJ2 : null);
   T.bera = r && RISK[r] ? [`<span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}`, (B.x ? 'Avalanche · ' : 'BERA ') + esc(B.massif) + ' (risque maximal)'] : ['—', 'BERA : voir l\'onglet Neige & BERA'];
   const pickT = {trail: ['temps', 'vent', 'pluie', 'visi'], alpi: ['temps', 'alti', 'iso', 'visi'], ski: ['neige', 'bera', 'iso', 'visi'], vol: ['vent', 'couche', 'therm', 'plaf']}[k];
@@ -1376,7 +1365,7 @@ function renderDetail(){
   renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
   { const e = $('#selH'); e.style.left = clamp(i*PXH + PXH/2, 16, P.n * PXH - 16) + 'px'; e.textContent = (+P.time[i].slice(11, 13)) + ' h'; }
-  const pt = partP(P), na = P.st === 0, wtx = pt ? 'lecture en cours…' : 'indisponible pour l\'instant';
+  const pt = partP(P), na = P.st === 0, wtx = pt ? '…' : 'indisponible pour l\'instant';
   const layers = na ? wtx : P.layers[i].map(l => `${r0(l.base/50)*50} → ${r0(l.top/50)*50} m (épaisseur ${r0((l.top-l.base)/50)*50} m, ${r0(l.cc)} %)`).join('<br>') || 'aucune couche ≥ 50 %';
   const sea = seaLayer(P.cols[i].filter(c => c.z > P.elev - 100));
   const seaTxt = !sea ? '' : '<br><b>Mer de nuages</b> : sommet vers ' + r0(sea.top/50)*50 + ' m, ' + (P.elev > sea.top ? 'point au-dessus de la couche' : P.elev >= sea.base ? 'point dans la couche' : 'point sous la couche');
@@ -1822,7 +1811,7 @@ function renderBera(){
   const full = $('#beraFull'); if(full) full.addEventListener('toggle', () => { S.beraOpen = full.open; });
 }
 async function refreshBera(){
-  S.bera = null; S.beraMsg = 'Lecture du bulletin…'; S.beraEst = false; S.beraX = null; S.beraId = S.massif === 'auto' ? null : +S.massif; renderBera();
+  S.bera = null; S.beraMsg = '…'; S.beraEst = false; S.beraX = null; S.beraId = S.massif === 'auto' ? null : +S.massif; renderBera();
   if(!await loadBera()) return; renderBera(); if(S.P){ renderWindows(); renderNow(); }
 }
 
@@ -2490,7 +2479,7 @@ async function camNear(){
   box.classList.remove('hide');
 }
 async function rainPopup(lat, lon){
-  const el = document.createElement('div'); el.innerHTML = '<b>Ici, dans les 3 h</b><br><span>calcul…</span><br>'; el.appendChild(pick(lat, lon));
+  const el = document.createElement('div'); el.innerHTML = '<b>Ici, dans les 3 h</b><br><span>…</span><br>'; el.appendChild(pick(lat, lon));
   L.popup().setLatLng([lat, lon]).setContent(el).openOn(map);
   try{ const txt = await rainIn(lat, lon); el.querySelector('span').textContent = txt.charAt(0).toUpperCase() + txt.slice(1) + '.'; }catch(e){ el.querySelector('span').textContent = 'Prévision indisponible : ' + e.message; }
 }
@@ -3519,7 +3508,7 @@ async function zoneFld(seq){
   if(!(c && c.date === date && sfIn(c.box) && c.slots.join() === slots.join())){
     busyOn('Champs AROME');
     try{ const model = await omPick(box, slots[slots.length - 1], true, true); if(!model) return false;
-      zoneBar('Calcul des zones…');
+      zoneBar(dayLabel(date));
       const fs = await Promise.all(slots.map(ms => Promise.all(SFV.zone.map(n => omWin(model, ms, n, box)))));
       c = {date, box, slots, model, ras: null, fs: fs.map(a => { const o = {}; SFV.zone.forEach((n, i) => o[n] = a[i]); return o; })};
     }catch(e){ ZN.err = e.message; return false; }finally{ busyOff('Champs AROME'); }
@@ -3617,7 +3606,6 @@ async function loadSea(){
   if(!map.hasLayer(seaTiles)) seaTiles.addTo(map);
   const seq = ++CLD.seq, ms = clMs(); busyOn('Champs AROME');
   try{
-    if(!(CLD.rdy.get(ms) && sfIn(CLD.rdy.get(ms).box))) $('#seaInfo').textContent = 'Couverture nuageuse : lecture des champs…';
     const e = await clFetch(ms); if(seq !== CLD.seq) return;
     CLD.note = e ? '' : 'Couverture nuageuse : au-delà de l\u2019échéance des champs (4 jours).'; CLD.fail = e ? null : ms; setInfo('sea', ''); drawSea();
     /* heures voisines en tâche de fond, pour un curseur fluide */
@@ -3852,7 +3840,7 @@ let obsSeq = 0;
 async function snowNear(){
   const pl = S.place, box = $('#obsSnow'); if(!pl) return;
   const seq = ++obsSeq, key = pl.lat + ',' + pl.lon;
-  if(box.dataset.k !== key){ box.className = 'muted'; box.textContent = 'Lecture des mesures…'; }
+  if(box.dataset.k !== key){ box.className = 'muted'; box.textContent = '…'; }
   const d = await snowObs(); if(seq !== obsSeq || S.place !== pl) return;
   box.dataset.k = key;
   const near = d.list.map(p => ({p, km: kmTo(p, pl)})).filter(a => a.km <= 30).sort((a, b) => a.km - b.km).slice(0, 3);
@@ -3945,14 +3933,13 @@ async function loadSites(){
   const seq = ++siteSeq, cur = () => seq === siteSeq && LAY.sites;
   if(map.getZoom() < 7.5){ G.sites.clearLayers(); setInfo('sites', 'Sites parapente : zoomez pour les afficher.'); return; }
   if(!ffvlSites && !ffvlP && Date.now() - ffvlAt > 12e4) ffvlP = ffvlLoad().then(l => { ffvlSites = l; }, () => { ffvlAt = Date.now(); }).then(() => { ffvlP = null; });
-  if(ffvlP){ setInfo('sites', 'Sites parapente : chargement…'); await ffvlP; if(!cur()) return; }
+  if(ffvlP){ await ffvlP; if(!cur()) return; }
   let list, src = 'FFVL';
   if(ffvlSites && ffvlSites.length) list = ffvlSites;
   else {
     src = 'OpenStreetMap';
     const b = map.getBounds(), q = .25, bb = [Math.floor(b.getSouth()/q)*q, Math.floor(b.getWest()/q)*q, Math.ceil(b.getNorth()/q)*q, Math.ceil(b.getEast()/q)*q], key = bb.join();
     if(!osmSites.has(key)){
-      setInfo('sites', 'Sites parapente : chargement…');
       try{
         const j = await getJSON('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(`[out:json][timeout:25];nwr["sport"="free_flying"](${bb.join(',')});out center tags 600;`));
         osmSites.set(key, (j.elements || []).map(e => {
@@ -4035,9 +4022,9 @@ function renderSynth(){
   document.body.classList.toggle('vol', S.sport === 'vol');
   const P = S.P, p = S.place; $('#synName').textContent = p.name + (P ? ' · ' + r0(P.elev) + ' m' : '');
   $('#ptSport').innerHTML = SPORTS.map(([k, name]) => `<button data-k="${k}" aria-pressed="${k === S.sport}" aria-label="${name}">${{trail: 'Trail', alpi: 'Alpinisme', ski: 'Ski', vol: 'Parapente'}[k]}</button>`).join('');
-  if(!P){ $('#synTxt').textContent = 'Chargement des prévisions…'; $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
+  if(!P){ $('#synTxt').textContent = ''; $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
   const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], v = P.score[S.sport][i], w = bestWindow(P, S.sport, d), hr = x => +P.time[x].slice(11, 13);
-  $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b><span class="hr">score en cours de calcul : lecture du vent et des nuages en altitude</span>'
+  $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b>'
     : `<b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
     `<span class="hr">${w ? 'créneau favorable : ' + hr(w.a) + ' h – ' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`);
   $('#synTxt').textContent = synthDay(P, d);
@@ -4174,7 +4161,7 @@ async function loadXs(mode){
     let k = 0; for(let n = 0; n < N; n++){ const d = cum[cum.length - 1] * n / (N - 1); while(k < tr.length - 2 && cum[k + 1] < d) k++; const f = cum[k + 1] > cum[k] ? (d - cum[k]) / (cum[k + 1] - cum[k]) : 0; pts.push({lat: tr[k].lat + (tr[k + 1].lat - tr[k].lat) * f, lon: tr[k].lon + (tr[k + 1].lon - tr[k].lon) * f}); }
   } else { const half = 12, dLat = half / 111.32, dLon = half / (111.32 * Math.cos(p.lat * Math.PI / 180));
     for(let n = 0; n < N; n++){ const f = n / (N - 1) * 2 - 1; pts.push(mode === 'we' ? {lat: p.lat, lon: p.lon + f * dLon} : {lat: p.lat + f * dLat, lon: p.lon}); } }
-  note.textContent = 'Chargement de la coupe : relief et 5 profils du modèle…'; $('#xs').classList.add('hide');
+  note.textContent = ''; $('#xs').classList.add('hide');
   try{
     const elev = await Promise.all(pts.map(q => elevAt(q.lat, q.lon))); if(elev.some(v => v == null)) throw new Error('relief inaccessible');
     const st = [8, 24, 40, 56, 72], Ps = await loadProfiles(st.map(k => ({lat: +pts[k].lat.toFixed(3), lon: +pts[k].lon.toFixed(3)}))); if(seq !== XS.seq) return;
@@ -4276,7 +4263,7 @@ async function openBoard(){
   const places = BD.src === 'favs' ? S.favs.slice(0, 15) : wxPoints().slice(0, 12), seq = ++BD.seq;
   BD.places = places; BD.Ps = [];
   if(!places.length){ $('#boardT').innerHTML = ''; $('#boardTop').textContent = BD.src === 'favs' ? 'Aucun favori : ouvrez un point puis touchez le bouton ☆ à côté de son nom.' : 'Aucun lieu affiché sur la carte : déplacez-la ou zoomez.'; return; }
-  $('#boardTop').textContent = 'Chargement des prévisions de ' + places.length + ' lieu' + (places.length > 1 ? 'x' : '') + '…'; $('#boardT').innerHTML = '';
+  $('#boardTop').textContent = '…'; $('#boardT').innerHTML = '';
   try{ const Ps = await loadProfiles(places, true); if(seq !== BD.seq) return; BD.Ps = Ps; renderBoard(); }
   catch(e){ if(seq === BD.seq) $('#boardTop').textContent = 'Prévisions indisponibles : ' + e.message; }
 }
@@ -4346,7 +4333,7 @@ async function loadZones(){
   ZN.g = g; ZN.day = date;
   if(need.length && quotaLow()){ G.zone.clearLayers(); if(ZN.on) zoneBar('Zones suspendues : le quota gratuit du jour est presque atteint. Réessayez demain.'); return; }
   if(need.length){
-    if(ZN.on) zoneBar('Calcul des zones (' + need.length + ' points)…');
+    if(ZN.on) zoneBar(dayLabel(date));
     try{ const j = await getJSON(`${API}?latitude=${need.map(q => q.lat).join(',')}&longitude=${need.map(q => q.lon).join(',')}&hourly=${ZV.join(',')}&models=${S.pmodel}&timezone=auto&start_date=${date}&end_date=${date}`);
       (Array.isArray(j) ? j : [j]).forEach((r, n) => zoneCache.set(zoneKey(need[n], date), {t: Date.now(), r})); }
     catch(e){ if(seq === ZN.seq){ G.zone.clearLayers(); if(ZN.on) zoneBar('Zones indisponibles : ' + e.message); else setInfo('wx', 'Plafond : ' + e.message); } return; }
