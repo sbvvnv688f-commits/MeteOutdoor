@@ -467,12 +467,13 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 #pvFoot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 #pvFoot .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;font-size:15px;background:var(--card);color:var(--ink);text-decoration:none}
 .hide{display:none!important}
+.snq{color:var(--snow);white-space:nowrap}.snq svg{vertical-align:-1px;margin-right:2px}.wx .snq,.aim .snq{color:#b93a80}
 /* ---------- v38 : verre dépoli et ciel du moment (demande du 30/12/2026 : « cette transparence de verre poli pour un peu toutes les fenêtres »,
    « un fond dépendant de la météo et du moment de la journée », puis « applique également le verre transparent pour la barre en bas de la carte ») ----------
    La carte passe sous l'en-tête (fixe) pour qu'il y ait quelque chose à voir à travers ; --hdr garde sa valeur (hauteur de l'en-tête). */
-:root{--gl:rgba(255,255,255,.5);--glb:rgba(255,255,255,.7);--glc:rgba(255,255,255,.72);--glh:rgba(255,255,255,.8);--gls:rgba(244,243,239,.42);--soft:rgba(25,25,25,.06);--blur:blur(16px) saturate(1.6)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.8);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}}
-:root[data-theme=dark]{--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.8);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}
+:root{--gl:rgba(255,255,255,.5);--glb:rgba(255,255,255,.7);--glc:rgba(255,255,255,.72);--glh:rgba(255,255,255,.92);--gls:rgba(244,243,239,.42);--soft:rgba(25,25,25,.06);--blur:blur(16px) saturate(1.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.92);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}}
+:root[data-theme=dark]{--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.92);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}
 body.carte header{position:fixed;left:0;right:0}
 body.carte #map{height:100vh;height:100dvh}
 body.carte .tpanel{top:calc(100vh - var(--tb, 110px));top:calc(100dvh - var(--tb, 110px))}
@@ -600,7 +601,9 @@ header{border-width:0 0 1px}
       <p class="crk"><span><i style="background:var(--good)"></i>favorable</span><span><i style="background:var(--warn)"></i>moyen</span><span><i style="background:var(--serious)"></i>médiocre</span><span><i style="background:var(--crit)"></i>défavorable</span><span><i style="background:var(--grid)"></i>nuit ou heure passée</span></p>
       <p class="muted" id="winNote" style="margin:8px 0 0"></p>
       <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Chaque heure de jour reçoit une note sur 100 pour le sport choisi : favorable à partir de 75, moyenne de 50 à 74, médiocre de 25 à 49, défavorable en dessous. Le créneau écrit à droite est la plus longue suite d'heures favorables de la journée (au moins 2 h, sinon « aucun ») ; pour aujourd'hui, seules les heures à venir comptent. Touchez une case pour voir cette heure en détail.</p>
-        <p class="muted">La note part du vent, des rafales, des précipitations, de la température, du ciel et du risque d'orage. Une heure de pluie n'est jamais favorable ni moyenne ; la neige plafonne la note à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Trail et ski : le grand bleu est le mieux noté, un ciel couvert coûte jusqu'à 12 points, un plafond bas ou le brouillard de 18 à 35. Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
+        <p class="muted">La note part du vent, des rafales, des précipitations, de la température, du ciel et du risque d'orage. Une heure de pluie n'est jamais favorable ni moyenne ; la neige plafonne la note à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Trail et ski : le grand bleu est le mieux noté, un ciel couvert coûte jusqu'à 12 points, un plafond bas ou le brouillard de 18 à 35. Trail : la note baisse dès 35 km/h de rafales ou 25 km/h de vent moyen, et quand la température ressentie sort de la plage 0 à 20 °C, par le froid comme par le chaud.</p>
+        <p class="muted">Ski de rando : la météo seule donne au mieux 82. La neige fraîche des trois derniers jours ajoute jusqu'à 18 points (environ 9 pour 10 cm, 18 à partir de 30 cm), surtout si elle est tombée depuis moins de 24 h et que le ciel est dégagé. Un redoux depuis la chute (à partir de 0 °C, tout est perdu à +4 °C) ou du vent fort (rafales de plus de 40 km/h) retire ce bonus. Attention : une grosse chute récente améliore le ski et augmente le risque d'avalanche ; la note n'en tient pas compte, lisez le BERA.</p>
+        <p class="muted">Liste « 7 jours » : la pastille des jours les plus lointains est une estimation, calculée sur moins de grandeurs (ni plafond nuageux, ni vent en altitude). Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
         <p class="muted">Parapente : note pensée pour le vol thermique. Elle baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis elle est modulée par le potentiel thermique (formule publiée par Soaringmeteo ; flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne ». Le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, borné par la base des cumulus.</p>
         <p class="muted">Notes indicatives. Elles n'intègrent pas le risque d'avalanche : consultez le BERA.</p></details>
     </div>
@@ -859,7 +862,7 @@ header{border-width:0 0 1px}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v38</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v39</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1179,6 +1182,7 @@ function buildProfile(j){
   }
   P.x = null; P.wl = null; P.lay = Array.from({length: n}, (_, i) => { const th = thermal(hourOf(P, i)); return P.s.is_day[i] === 0 || th.top == null ? null : layerOf(P, i, th.top); });
   P.wl = P.lay.map(l => l ? l.ws : null);
+  freshP(P, null);
   P.score = {}; SPORTS.forEach(([k]) => P.score[k] = Array.from({length: n}, (_, i) => score(P, k, i)));
   P.days = []; const idx = {};
   for(let i = 0; i < n; i++){ const d = P.time[i].slice(0,10); if(!(d in idx)){ idx[d] = P.days.length; P.days.push({d, i0: i, i1: i}); } P.days[idx[d]].i1 = i; }
@@ -1237,6 +1241,63 @@ function layerOf(P, i, top){
   return {ws: Math.hypot(u, v), wd: (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360, shear: pts.length > 1 && top >= 250 ? Math.hypot(b[0] - a[0], b[1] - a[1]) / dz * 100 : null,
     lclMean: sps.length ? Math.max(0, sps.reduce((x, y) => x + y, 0) / sps.length) * 125 : null};
 }
+/* ---------- neige fraîche pour la note de ski (v39) ----------
+   Demande du 30/12/2026 : « des grosses chutes de neige les jours précédents constituent un bon point, ensuite plus il fait beau peu de temps après les
+   chutes, mieux le créneau est ; ce qui peut faire rebaisser la note, c'est un éventuel redoux, ou du vent fort ».
+   freshAt rend la « neige fraîche utile » à l'heure i, en cm : la neige tombée dans les 72 h précédentes, chaque heure de chute comptée en entier pendant
+   24 h puis de moins en moins (30 % à 72 h), et rabotée par ce qu'elle a subi depuis : redoux (température maximale depuis la chute, de 0 °C : intacte,
+   à +4 °C : perdue) et vent (rafale maximale depuis la chute, de 40 km/h : intacte, à 80 km/h : il n'en reste que 20 %). sn en cm, t en °C au lieu,
+   g en km/h, tableaux d'heures consécutives. Les seuils sont des choix de l'appli (lectures : guides et comptes rendus de sorties, pas des mesures). */
+function freshAt(sn, t, g, i){
+  let f = 0, tm = t[i] === t[i] && t[i] != null ? t[i] : -99, gm = g[i] > 0 ? g[i] : 0;
+  for(let j = i - 1, n = 0; j >= 0 && n < 72; j--, n++){
+    if(t[j] === t[j] && t[j] != null) tm = Math.max(tm, t[j]); if(g[j] > gm) gm = g[j];
+    const s = sn[j]; if(!(s > 0)) continue;
+    f += s * (n < 24 ? 1 : 1 - .7 * (n - 24) / 48) * (1 - clamp(tm / 4, 0, 1)) * (1 - clamp((gm - 40) / 40, 0, .8));
+  }
+  return f;
+}
+/* neige fraîche utile de chaque heure d'un profil ; past : les 72 h d'avant le profil (tsPast), sinon seules comptent les chutes du profil lui-même */
+function freshP(P, past){
+  const n = P.time.length, hp = Math.round((Date.parse(P.time[0] + ':00Z') - (P.off || 0) * 1000) / 36e5), a0 = past ? Math.min(past.h0, hp) : hp, m = hp - a0 + n,
+    sn = new Float32Array(m), t = new Float32Array(m).fill(NaN), g = new Float32Array(m);
+  if(past) for(let k = 0; k < past.sn.length; k++){ const q = past.h0 + k - a0; if(q >= 0 && q < hp - a0){ sn[q] = past.sn[k] || 0; t[q] = past.t[k]; g[q] = past.g[k] || 0; } }
+  for(let i = 0; i < n; i++){ const q = hp - a0 + i, v = P.s.temperature_2m[i]; sn[q] = (P.s.snowfall && P.s.snowfall[i]) || 0; t[q] = v == null ? NaN : v; g[q] = (P.s.wind_gusts_10m && P.s.wind_gusts_10m[i]) || 0; }
+  P.fresh = Array.from({length: n}, (_, i) => freshAt(sn, t, g, hp - a0 + i)); P.past = !!past;
+}
+/* les 72 h précédant aujourd'hui en un lieu (température ramenée à son altitude, neige en cm, rafales en km/h), lues sans quota dans les séries */
+const PSC = new Map();
+function tsPast(lat, lon, elev){
+  const ze = elev != null && elev !== '' && +elev === +elev ? +elev : null, key = lat.toFixed(2) + ',' + lon.toFixed(2) + ',' + (ze == null ? '' : Math.round(ze)), c = PSC.get(key); if(c && Date.now() - c.t < 72e5) return c.p;
+  const o = {t: Date.now()};
+  o.p = (async () => {
+    const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5), s0 = h0 - 72, ok = x => x === x;
+    const zp = ze != null ? Promise.resolve(ze) : elevAt(lat, lon).then(z => z != null && z === z ? z : null, () => null);
+    let s = null;
+    for(const m of [OM_25, OM_ARP]){ try{ const x = await tsSeries(m, ['temperature_2m', 'snowfall_water_equivalent', 'wind_gusts_10m'], lat, lon, s0, h0 - 1, null, zp, 'bg'); let n = 0; for(let i = 0; i < 72; i++) if(ok(x.temperature_2m[i])) n++; if(n >= 48){ s = x; break; } }catch(e){} }
+    if(!s) throw new Error('heures passées introuvables');
+    const zt = await zp, dz = zt != null && ok(s.zm) ? clamp(s.zm - zt, -1500, 1500) * .0065 : 0;
+    return {h0: s0, t: Array.from(s.temperature_2m, v => v + dz), sn: Array.from(s.snowfall_water_equivalent, v => ok(v) ? Math.max(0, v) * .7 : 0), g: Array.from(s.wind_gusts_10m, v => ok(v) ? v * 3.6 : 0)};
+  })();
+  PSC.set(key, o); o.p.catch(() => { if(PSC.get(key) === o) PSC.delete(key); }); if(PSC.size > 40) PSC.delete(PSC.keys().next().value); return o.p;
+}
+/* applique au profil affiché les heures passées déjà lues pour son lieu ; rend vrai si la note de ski a été recalculée */
+function freshUse(){
+  const P = S.P, p = S.place; if(!P || P.past || !p || !P.score) return false; const ps = JR.past.get(p.lat.toFixed(2) + ',' + p.lon.toFixed(2)); if(!ps) return false;
+  freshP(P, ps); P.score.ski = Array.from({length: P.n}, (_, i) => score(P, 'ski', i)); return true;
+}
+/* pastille d'un jour au-delà du profil (jours 5 à 7) : même règle que les jours du profil (meilleur niveau tenu deux heures de jour d'affilée), calculée
+   sur les heures du résumé de la semaine (D.hr, voir tsDaily). Moins de grandeurs qu'un profil : ni plafond nuageux, ni vent en altitude. −1 : inconnu. */
+function weekBest(D, n, k){
+  const H = D && D.hr; if(!H) return -1; let best = -1, prev = -1;
+  for(let i = n * 24; i < n * 24 + 24; i++){
+    let s = -1;
+    if(H.day[i] && H.t[i] === H.t[i]){ const g = H.g[i] || 0, w = g / 1.6, t = H.t[i];
+      s = scoreH(k, {p: H.p[i] || 0, sn: H.sn[i] || 0, w, g, t, ta: t - (t < 10 ? w / 8 : 0), cape: H.cape[i] || 0, wc: 0, day: true, wa: g, cb: null, cct: H.cc[i] === H.cc[i] ? H.cc[i] : null, fr: k === 'ski' ? freshAt(H.sn, H.t, H.g, i) : 0}); }
+    if(s >= 0 && prev >= 0) best = Math.max(best, Math.min(s, prev)); prev = s;
+  }
+  return best;
+}
 function thermal(o){
   const lcl = o.spread != null ? Math.max(0, o.spread) * 125 : null, tc = o.tdry != null ? (lcl == null ? o.tdry : Math.min(o.tdry, lcl)) : lcl, top = tc == null ? o.cb : o.cb == null ? tc : Math.min(tc, o.cb);
   let pen = 0; if(top != null){ if(top < 500) pen += 15; else if(top < 1000) pen += 8; }
@@ -1254,14 +1315,21 @@ function scoreH(sport, o){
   const sky = day && o.cct != null ? clamp((o.cct - 25) / 75, 0, 1) * 12 : 0;
   let v = 100;
   if(sport === 'trail'){
-    v -= Math.min(60, 25*p); if(g > 40) v -= (g-40)*1.5; if(ta < -10) v -= (-10-ta)*3; if(ta > 28) v -= (ta-28)*4;
+    /* v39 (demande du 30/12/2026 : « du vent fort, des températures trop extrêmes ne sont pas optimaux, trop chaud comme trop froid ») : rafales dès
+       35 km/h, vent moyen dès 25 ; température ressentie : rien entre 0 et 20 °C, puis de plus en plus (−15 points à −10 °C ou à 26 °C, −40 à −20 °C
+       ou à 32 °C). Les courses d'endurance sont les plus rapides entre 10 et 17 °C d'air ; en montagne la plage sans pénalité est plus large. */
+    v -= Math.min(60, 25*p); if(g > 35) v -= (g-35)*1.5; if(w > 25) v -= (w-25);
+    if(ta < 0) v -= -ta*1.5 + Math.max(0, -10-ta); if(ta > 20) v -= (ta-20)*2.5 + Math.max(0, ta-28)*2.5;
     if(storm) v -= 60; if(!day) v -= 30; v -= Math.max(sky, low(100) ? 30 : low(300) ? 18 : 0);
   } else if(sport === 'alpi'){
     const ww = Math.max(g, wa);
     v -= Math.min(70, 35*p); if(ww > 30) v -= (ww-30)*1.5; if(storm) v -= 80; if(ta < -15) v -= (-15-ta)*2; if(!day) v -= 15;
     if(low(100)) v -= 30; else if(low(300)) v -= 20; else if(low(600)) v -= 10;
   } else if(sport === 'ski'){
+    /* v39 : la météo seule plafonne à 82 ; la neige fraîche utile (o.fr, voir freshAt) ajoute jusqu'à 18 points (9 pour 10 cm, 14 pour 20 cm, 18 à partir
+       de 30 cm), d'autant plus que le ciel est dégagé. Le redoux et le vent, passés ou du moment, ont déjà raboté o.fr. */
     const rain = Math.max(0, p - sn/0.7);
+    v = 82 + 18 * Math.pow(clamp((o.fr || 0) / 30, 0, 1), .6) * (o.cct != null ? 1 - .4 * clamp((o.cct - 25) / 75, 0, 1) : 1);
     v -= Math.min(70, 40*rain); v -= Math.min(40, 10*sn); if(g > 35) v -= (g-35)*1.5;
     v -= Math.max(sky, low(100) ? 35 : low(300) ? 20 : low(600) ? 12 : 0);
     if(storm) v -= 80; if(!day) v -= 40; if(t > 5) v -= (t-5)*3;
@@ -1286,7 +1354,7 @@ const num = (a, i) => a && a[i] != null ? a[i] : null;
 function hourOf(P, i){
   const s = P.s, w = s.wind_speed_10m[i] || 0, g = Math.max(s.wind_gusts_10m[i] || 0, w), t = s.temperature_2m[i], td = num(s.dew_point_2m, i), near = P.near[i];
   return {p: s.precipitation[i] || 0, sn: s.snowfall[i] || 0, w, g, t, ta: num(s.apparent_temperature, i) != null ? s.apparent_temperature[i] : t, cape: (s.cape && s.cape[i]) || 0, wc: s.weather_code[i], day: s.is_day[i] !== 0,
-    wa: near.wind ? near.wind.ws : g, cb: P.ceil[i], cct: s.cloud_cover[i] || 0, spread: t != null && td != null ? t - td : null, rad: num(s.shortwave_radiation, i), tdry: P.tdry[i], H: P.x ? P.x.H[i] : null, wl: P.wl ? P.wl[i] : null};
+    wa: near.wind ? near.wind.ws : g, cb: P.ceil[i], fr: P.fresh ? P.fresh[i] : 0, cct: s.cloud_cover[i] || 0, spread: t != null && td != null ? t - td : null, rad: num(s.shortwave_radiation, i), tdry: P.tdry[i], H: P.x ? P.x.H[i] : null, wl: P.wl ? P.wl[i] : null};
 }
 function score(P, sport, i){ return scoreH(sport, hourOf(P, i)); }
 /* compléments du mode parapente, chargés seulement quand ce sport est choisi : flux de chaleur du sol (ICON, compté positif vers le haut),
@@ -1432,7 +1500,10 @@ function renderNow(){
    La neige vaut 0,7 cm par mm d'eau : ce qui reste du cumul est de la pluie. */
 const prOf = (s, i) => { const p = Math.max(0, s.precipitation[i] || 0), sn = Math.max(0, (s.snowfall && s.snowfall[i]) || 0); let rn = Math.max(0, p - sn / .7); if(sn > 0 && rn < .1) rn = 0; return {p, rn, sn}; };
 /* la même chose en texte court, pour une heure ou un cumul : la neige en cm dès qu'elle fait au moins la moitié de l'eau tombée, sinon le cumul en mm */
-const prTxt = (p, sn) => sn >= .1 && sn / .7 >= p * .5 ? (sn < 10 ? r1(sn) : r0(sn)) + ' cm' : (p < 10 ? r1(p) : r0(p)) + ' mm';
+/* v39 (demande du 30/12/2026) : une quantité de neige s'écrit en cm, précédée d'un petit flocon dessiné, en rose ; per = '/h' pour une quantité par heure
+   (étiquettes de la carte : « si cela concerne des mm ou cm censés tomber dans l'heure, indique mm/h ou cm/h »). Le résultat est du HTML. */
+const FLK = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 1v10M1.7 3.5l8.6 5M1.7 8.5l8.6-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const prTxt = (p, sn, per) => sn >= .1 && sn / .7 >= p * .5 ? '<span class="snq">' + FLK + (sn < 10 ? r1(sn) : r0(sn)) + ' cm' + (per || '') + '</span>' : (p < 10 ? r1(p) : r0(p)) + ' mm' + (per || '');
 /* vent en altitude du météogramme : une flèche tous les 250 m (demande du 30/12/2026 : échelle verticale plus fine), interpolée en composantes
    entre le vent à 10 m et les niveaux du modèle situés au-dessus du lieu (espacés de 250 à 550 m) ; rien au-dessus du dernier niveau */
 const wPts = (P, i) => { const s = P.s, R = Math.PI / 180, a = [], pt = (z, ws, wd) => a.push({z, u: -ws * Math.sin(wd * R), v: -ws * Math.cos(wd * R)});
@@ -1617,7 +1688,7 @@ function dayTrack(){
   $('#mapHour').style.setProperty('--dn', 'linear-gradient(90deg,' + st.join(',') + ')');
 }
 function renderDetail(){
-  skyDraw();
+  skyDraw(); if(freshUse()){ JR.key = ''; if(S.sport === 'ski'){ renderGutter(); renderMeteo(); renderWindows(); } }
   const P = S.P, i = S.sel, s = P.s;
   renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
@@ -2439,7 +2510,7 @@ function renderDays(){
     let d = null, net = false; try{ d = await (DAYS.rp = tsDaily(ll.lat, ll.lng, undefined, 'lo')); }catch(e){ net = /injoignable/.test(e.message); }
     if(DAYS.rd === key) DAYS.rd = '';
     DAYS.c.set(key, {t: Date.now(), d, net}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value);
-    if(d) store.set('mm_days', {k: key, t: Date.now(), n: name, la: ll.lat, lo: ll.lng, d});
+    if(d) store.set('mm_days', {k: key, t: Date.now(), n: name, la: ll.lat, lo: ll.lng, d: Object.assign({}, d, {hr: undefined})});
     if((d || net) && DAYS.key === key) renderDays(); };
   /* une lecture réussie vaut 2 h ; un échec est réessayé au bout de 10 min, ou de 30 s si c'est le réseau qui manquait : la frise se relance alors seule,
      tant que l'appli est à l'écran et que le navigateur ne se dit pas hors ligne (le retour du réseau la relance, voir netBack) */
@@ -3354,7 +3425,7 @@ let aimT = 0, aimSeq = 0, aimCur = null;
 function aimShow(quiet){
   const p = aimCur, h = p && gridCache.get(p.lat + ',' + p.lon), b = $('#aimTxt'); if(!h){ b.textContent = ''; return; }
   if(h.temperature_2m[mapT] == null){ if(!h._t[mapT] && quiet !== true){ b.textContent = '…'; aimLoad(); } else b.textContent = h._t[mapT] ? '' : 'indisponible'; return; }
-  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? prTxt(h.precipitation[mapT], (h.snowfall && h.snowfall[mapT]) || 0) + ' · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + (h._z != null && h._z === h._z ? ' · ' + r0(h._z) + ' m' : '');
+  b.innerHTML = ico(h.weather_code[mapT], 16, h.is_day[mapT] === 0) + ' ' + r0(h.temperature_2m[mapT]) + '° · ' + ((h.precipitation && h.precipitation[mapT]) >= .1 ? prTxt(h.precipitation[mapT], (h.snowfall && h.snowfall[mapT]) || 0, '/h') + ' · ' : '') + r0(h.wind_speed_10m[mapT]) + '/' + r0(h.wind_gusts_10m[mapT]) + ' km/h ' + cardinal(h.wind_direction_10m[mapT]) + (h._z != null && h._z === h._z ? ' · ' + r0(h._z) + ' m' : '');
 }
 function aimLoad(){
   $('#aim').classList.toggle('hide', !LAY.aim); clearTimeout(aimT); if(!LAY.aim || !map || !mapTimes) return;
@@ -3541,10 +3612,10 @@ function wxHtml(h, par){
     /* dégel : première heure, de 6 h à 18 h le jour choisi, où la température repasse au-dessus de 0 °C */
     let dg = ''; if(tmin <= 0){ let k = -1; for(let i = d0 + 6; i <= Math.min(h.time.length - 1, d0 + 18); i++) if(h.temperature_2m[i] > 0){ k = i - d0; break; } dg = `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">${k < 0 ? 'reste gelé' : 'dégel ' + k + ' h'}</span></div>`; }
     return `<div class="bz" style="border-color:${q[0]};margin:0 auto;padding-left:5px">${q[1]} ${r0(tmin)}°</div>` + dg; }
-  if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${prTxt(pr, h.snowfall[mapT] || 0)}</div>` : '<div class="t" style="opacity:.6">0</div>'; }
+  if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${prTxt(pr, h.snowfall[mapT] || 0, '/h')}</div>` : '<div class="t" style="opacity:.6">0 mm/h</div>'; }
   if(par === 'snow'){ let cm = 0; { const s = new Date(Date.now() + mapOff * 1000).toISOString().slice(0, 13), i0 = mapTimes ? mapTimes.findIndex(t => t.slice(0, 13) === s) : -1; for(let i = Math.max(0, i0 + 1); i <= mapT; i++) cm += h.snowfall[i] || 0; } const z = h.freezing_level_height && h.freezing_level_height[mapT];
-    return (cm >= .5 ? `<div class="e">${ico(73, 22)}</div>` : '') + `<div class="t"${cm >= .5 ? '' : ' style="opacity:.6"'}>${cm >= .5 ? r0(cm) + ' cm' : '0'}</div>` + (z != null ? `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">0° ${r0(z / 50) * 50} m</span></div>` : ''); }
-  { const pr = h.precipitation[mapT] || 0; return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°${pr >= .1 ? ' · ' + prTxt(pr, (h.snowfall && h.snowfall[mapT]) || 0) : ''}</div>`; }
+    return (cm >= .5 ? `<div class="e">${ico(73, 22)}</div>` : '') + `<div class="t"${cm >= .5 ? '' : ' style="opacity:.6"'}>${cm >= .5 ? '<span class="snq">' + FLK + r0(cm) + ' cm</span>' : '0 cm'}</div>` + (z != null ? `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">0° ${r0(z / 50) * 50} m</span></div>` : ''); }
+  { const pr = h.precipitation[mapT] || 0; return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°${pr >= .1 ? ' · ' + prTxt(pr, (h.snowfall && h.snowfall[mapT]) || 0, '/h') : ''}</div>`; }
 }
 /* ---------- champs complets : fichiers .om d'Open-Meteo sur stockage public (AWS, CC BY 4.0), lus par morceaux depuis le navigateur.
    Ni clé ni quota par point : c'est la source des surfaces, des flèches de vent, des zones « Où ki fé bo ? » et de la pluie prévue du radar.
@@ -4059,6 +4130,8 @@ function tsDaily(lat, lon, elev, who){
     const A = await Promise.all(DLM.map(m => tsSeries(m, DLV, lat, lon, h0, h0 + ND * 24 - 1, null, zp, who).catch(() => null))), zt = await zp;
     if(A.every(x => !x)) throw new Error('fichiers de prévision injoignables');
     const D = {time: []}; DLK.forEach(k => D[k] = []);
+    /* v39 : les heures elles-mêmes, pour la pastille de créneau des jours que le profil ne couvre pas (weekBest) */
+    const HR = D.hr = {h0, t: new Float32Array(ND * 24).fill(NaN), p: new Float32Array(ND * 24), sn: new Float32Array(ND * 24), cc: new Float32Array(ND * 24).fill(NaN), g: new Float32Array(ND * 24), cape: new Float32Array(ND * 24), day: new Uint8Array(ND * 24)};
     for(let d = 0; d < ND; d++){
       const i0 = d * 24, ok = x => x === x; D.time.push(new Date((h0 + i0) * 36e5 + off * 1000).toISOString().slice(0, 10));
       const k = A.findIndex(x => { if(!x) return false; let n = 0; for(let i = i0; i < i0 + 24; i++) if(ok(x.temperature_2m[i]) && ok(x.precipitation[i])) n++; return n >= 23; }), s = A[k];
@@ -4069,6 +4142,7 @@ function tsDaily(lat, lon, elev, who){
         const t = s.temperature_2m[i]; if(!ok(t)) continue;
         const pr = Math.max(0, s.precipitation[i] || 0), sw = Math.max(0, s.snowfall_water_equivalent[i] || 0), cc = s.cloud_cover[i], g = s.wind_gusts_10m[i];
         mn = Math.min(mn, t + dz); mx = Math.max(mx, t + dz); sum += pr; snw += sw * .7; if(ok(g)) gm = Math.max(gm || 0, g * 3.6);
+        HR.t[i] = t + dz; HR.p[i] = pr; HR.sn[i] = sw * .7; HR.cc[i] = cc; HR.g[i] = ok(g) ? g * 3.6 : 0; HR.cape[i] = s.cape[i] || 0; HR.day[i] = day[i - i0] ? 1 : 0;
         if(day[i - i0]){ pd += pr; if(pr >= .1) wm = Math.max(wm, wmoOf(pr, sw, 100, s.cape[i] || 0)); if(ok(cc)){ cs += cc; cn++; } }
       }
       D.weather_code.push(pd < .3 || !wm ? wmoOf(0, 0, cn ? cs / cn : 0, 0) : pd < 1 && wm < 95 ? (wm >= 80 ? 80 : wm >= 71 ? 71 : 61) : wm);
@@ -4896,7 +4970,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v38 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v39 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -4975,17 +5049,20 @@ function renderSynth(){
   const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], v = P.score[S.sport][i], w = bestWindow(P, S.sport, d), hr = x => +P.time[x].slice(11, 13);
   $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b>'
     : `<b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
-    `<span class="hr">${w ? 'créneau favorable : ' + hr(w.a) + ' h – ' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`);
+    `<span class="hr">${w ? 'créneau favorable : ' + hr(w.a) + ' h – ' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>` +
+    (S.sport === 'ski' && P.fresh && P.fresh[i] >= 1 ? `<span class="hr">neige fraîche utile : environ ${r0(P.fresh[i])} cm</span>` : ''));
   $('#synTxt').textContent = synthDay(P, d);
 }
 /* premier volet : la journée choisie heure par heure (bande horizontale), puis les sept jours (liste) */
-const JR = {key: '', wk: new Map(), rel: new Map()};
+const JR = {key: '', wk: new Map(), rel: new Map(), past: new Map()};
 /* jours au-delà du profil détaillé (4 jours) : résumé quotidien lu dans les séries (ECMWF 9 km au-delà d'ARPEGE), sans API, gardé 2 h */
 async function loadWeek(){
   const p = S.place, P = S.P, k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2), c = JR.wk.get(k); if(c && Date.now() - c.t < (c.d ? 72e5 : 6e4)) return;
   JR.wk.set(k, {t: Date.now(), d: null});
   const ze = P && P.elev != null ? P.elev : p.elev;
   try{ const d = await tsDaily(p.lat, p.lon, ze, p); JR.wk.set(k, {t: Date.now(), d}); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){ return; }
+  /* v39 : chutes de neige des trois jours passés, pour la note de ski (lues en tâche de fond ; sans elles seules comptent les chutes à venir) */
+  tsPast(p.lat, p.lon, ze).then(ps => { JR.past.set(k, ps); if(JR.past.size > 40) JR.past.delete(JR.past.keys().next().value); if(S.place === p && S.P && sheetOpen()) renderDetail(); }, () => {});
   /* indice de fiabilité : lu ensuite, en tâche de fond, sans rien annoncer ; il s'affiche quand il est prêt */
   try{ const r = await relDaily(p.lat, p.lon, ze); JR.rel.set(k, r); if(JR.rel.size > 40) JR.rel.delete(JR.rel.keys().next().value); if(S.place === p){ JR.key = ''; renderJour(); } }catch(e){}
 }
@@ -5016,7 +5093,7 @@ function renderJour(){
       if(D && q.i1 === P.n - 1 && +P.time[q.i1].slice(11, 13) < 23){ const m = D.time.indexOf(q.d); if(m >= 0 && D.temperature_2m_max[m] != null){ mx = D.temperature_2m_max[m]; mn = D.temperature_2m_min[m]; pr = D.precipitation_sum[m] || 0; if(D.snowfall_sum) sn = D.snowfall_sum[m] || 0; gm = D.wind_gusts_10m_max[m] || 0; wc = D.weather_code[m]; } }
       return `<button data-k="${k}"><span>${dayLabel(q.d)}</span>${ico(wc, 26)}<span class="tt"><b>${r0(mx)}°</b> <span>${r0(mn)}°</span></span><span class="pp">${pr >= .1 ? prTxt(pr, sn) : ''}</span><span class="ww">raf. ${r0(gm)}</span><i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${best < 0 ? '—' : 'meilleur créneau ' + clsName(best)}" style="background:${best < 0 ? 'transparent' : 'var(' + cls(best) + ')'}"></i>${relBars(RL, q.d)}</button>`; }).join('') +
       (() => { const last = P.days[P.days.length - 1].d; if(!D) return '';
-        return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? prTxt(D.precipitation_sum[n], D.snowfall_sum ? D.snowfall_sum[n] || 0 : 0) : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span><i></i>${relBars(RL, t)}</button>`).join(''); })();
+        return D.time.map((t, n) => t <= last || D.temperature_2m_max[n] == null ? '' : `<button disabled><span>${dayLabel(t)}</span>${ico(D.weather_code[n], 26)}<span class="tt"><b>${r0(D.temperature_2m_max[n])}°</b> <span>${r0(D.temperature_2m_min[n])}°</span></span><span class="pp">${D.precipitation_sum[n] >= .1 ? prTxt(D.precipitation_sum[n], D.snowfall_sum ? D.snowfall_sum[n] || 0 : 0) : ''}</span><span class="ww">raf. ${r0(D.wind_gusts_10m_max[n])}</span>${(b => `<i title="${SPORTS.find(a => a[0] === S.sport)[1]} : ${b < 0 ? '—' : 'meilleur créneau ' + clsName(b) + ' (estimation)'}" style="background:${b < 0 ? 'transparent' : 'var(' + cls(b) + ')'}"></i>`)(weekBest(D, n, S.sport))}${relBars(RL, t)}</button>`).join(''); })();
     loadWeek();
   }
   let cur = null; $('#hrs').querySelectorAll('button').forEach(b => { const on = +b.dataset.i === i; b.setAttribute('aria-pressed', on); if(on) cur = b; });
