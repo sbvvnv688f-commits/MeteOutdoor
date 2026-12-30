@@ -467,6 +467,49 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 #pvFoot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 #pvFoot .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;font-size:15px;background:var(--card);color:var(--ink);text-decoration:none}
 .hide{display:none!important}
+/* ---------- v38 : verre dépoli et ciel du moment (demande du 30/12/2026 : « cette transparence de verre poli pour un peu toutes les fenêtres »,
+   « un fond dépendant de la météo et du moment de la journée », puis « applique également le verre transparent pour la barre en bas de la carte ») ----------
+   La carte passe sous l'en-tête (fixe) pour qu'il y ait quelque chose à voir à travers ; --hdr garde sa valeur (hauteur de l'en-tête). */
+:root{--gl:rgba(255,255,255,.5);--glb:rgba(255,255,255,.7);--glc:rgba(255,255,255,.72);--glh:rgba(255,255,255,.8);--gls:rgba(244,243,239,.42);--soft:rgba(25,25,25,.06);--blur:blur(16px) saturate(1.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.8);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}}
+:root[data-theme=dark]{--gl:rgba(16,16,16,.72);--glb:rgba(255,255,255,.13);--glh:rgba(24,24,24,.8);--glc:rgba(28,28,28,.62);--gls:rgba(11,11,11,.46);--soft:rgba(255,255,255,.08)}
+body.carte header{position:fixed;left:0;right:0}
+body.carte #map{height:100vh;height:100dvh}
+body.carte .tpanel{top:calc(100vh - var(--tb, 110px));top:calc(100dvh - var(--tb, 110px))}
+body.carte .mapleg{top:calc(var(--hdr, 57px) + 10px)}
+body.carte #map .leaflet-top{top:var(--hdr, 57px)}
+header,.tpanel,.mapbtns button,.mapleg,.zbar,.aim button{background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glb)}
+header{border-width:0 0 1px}
+.tpanel{border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.mapbtns button{border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.search input,.favbtn{background:var(--glc);border-color:var(--glb)}
+.days button{border-color:var(--glb);background:var(--soft)}
+.nav{border-color:var(--glb);background:var(--soft)}
+.sheet{background:var(--gls);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+.sheet .card{background:var(--glc);border-color:var(--glb);border-radius:16px}
+.sheet .tile,.sheet .hrs button,.sheet .opts label,.sheet .cfg,.sheet .mleg button,.sheet .wk button[aria-pressed=true]{background:var(--soft)}
+.sheethead{background:var(--glh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glb);border-radius:14px;padding:5px 6px 5px 10px;margin:6px 0 8px}
+#sheet .sheethead{padding:0 6px}
+.x{background:var(--glc);border-color:var(--glb)}
+.synhead .btn{background:var(--glc);border-color:var(--glb)}
+/* téléphone : la barre d'onglets se colle tout en haut, la poignée posée sur son bord (rien ne défile à découvert au-dessus d'elle) */
+@media (max-width:899px){#sheet .grab{background:none} #sheet .sheethead{top:4px;padding-top:10px}}
+/* curseur des heures : la piste montre la nuit, l'aube, le jour et le crépuscule du jour affiché (--dn, posé par dayTrack) */
+#mapHour{-webkit-appearance:none;appearance:none;height:28px;margin:4px 0 0;background:none;cursor:pointer}
+#mapHour::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--dn, var(--axis))}
+#mapHour::-moz-range-track{height:8px;border-radius:4px;background:var(--dn, var(--axis))}
+#mapHour::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid #191919;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#mapHour::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #191919;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* ciel du moment : en tête de la page d'un point, sous le contenu ; il défile avec la page et se fond dans le verre */
+#sky{position:absolute;left:0;right:0;top:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .3s;-webkit-mask-image:linear-gradient(#000 38%,transparent);mask-image:linear-gradient(#000 38%,transparent)}
+#sky svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#sheet.sky #sky{opacity:1}
+#sheet.sky .synhead h1{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* navigateur sans flou d'arrière-plan : fonds opaques, comme avant la v38 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header,.tpanel,.mapbtns button,.mapleg,.zbar,.aim button,.sheethead{background:var(--card)}
+  .sheet{background:var(--page)} .sheet .card{background:var(--card)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -516,6 +559,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
   </section>
 
   <div id="sheet" class="sheet hide" role="dialog" aria-label="Prévisions du point">
+    <div id="sky" aria-hidden="true"></div>
     <button class="grab" id="sheetGrab" aria-label="Agrandir ou réduire le panneau"><i></i></button>
     <div class="synhead" id="synth"><h1 id="synName">—</h1><button class="btn" id="fav" aria-pressed="false" aria-label="Ajouter aux favoris ou retirer">☆</button><button class="x" id="sheetClose" aria-label="Fermer et revenir à la carte">×</button></div>
     <div class="sheethead">
@@ -815,7 +859,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v37</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v38</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -1524,7 +1568,56 @@ function renderMeteo(){
   $('#ccNote').textContent = P.ccEst ? 'Nébulosité par niveau estimée d\'après l\'humidité relative pour ce modèle.' : '';
   renderMHead();
 }
+/* ---------- ciel du moment (v38) ----------
+   En tête de la page d'un point : un ciel dessiné d'après le temps prévu à l'heure choisie (code de temps du profil) et la hauteur du soleil au même
+   instant (sunPos : jour au-dessus de 4°, crépuscule ou aube jusqu'à −6°, nuit en dessous). Rien n'est lu en plus. Pendant la lecture d'un autre lieu
+   le ciel s'efface (skySet('')) : celui du lieu précédent ne doit pas passer pour celui du nouveau. */
+const CIEL = {k: ''};
+const CIELG = {
+  dc: ['#1f69c4', '#4a93dd', '#9cc6ee'], do: ['#5f6f84', '#8794a6', '#b4bdc9'], dr: ['#465465', '#6a7989', '#95a2ae'], ds: ['#333d4b', '#525f70', '#7f8b98'], dn: ['#66768c', '#8e9bb0', '#c6cfdb'],
+  tc: ['#27306b', '#5a3d86', '#f0a060'], to: ['#2e3350', '#55506e', '#8a7482'], nc: ['#070c1a', '#14213d', '#24365c'], no: ['#0b0f18', '#1b222e', '#303a48']
+};
+function skyKey(P, i){
+  const c = P && P.s.weather_code && P.s.weather_code[i]; if(c == null || !S.place) return '';
+  const alt = sunPos(Date.parse(P.time[i] + ':00Z') - (P.off || 0) * 1000, S.place.lat, S.place.lon).alt * 180 / Math.PI, k = wmo(c)[0];
+  return (alt > 4 ? 'd' : alt > -6 ? 't' : 'n') + (k === 'sun' ? 'c' : k === 'part' || k === 'partn' ? 'p' : k === 'snow' ? 'n' : k === 'storm' ? 's' : k === 'rain' || k === 'rain1' ? 'r' : 'o');
+}
+function skySvg(key){
+  const ph = key[0], w = key[1], clear = w === 'c' || w === 'p', g = CIELG[ph + (clear ? 'c' : ph === 'd' ? w : 'o')];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cl = (x, y, s, o) => `<path transform="translate(${x} ${y}) scale(${s})" d="${CL}" fill="#fff" opacity="${o}"/>`;
+  const stars = n => { let h = ''; for(let k = 0; k < n; k++) h += `<circle cx="${r0(rnd() * 390)}" cy="${r0(rnd() * 230)}" r="${rnd() < .3 ? 1.3 : .8}" fill="#fff" opacity="${(.4 + rnd() * .5).toFixed(2)}"/>`; return h; };
+  let h = `<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient></defs><rect width="390" height="340" fill="url(#skyG)"/>`;
+  if(clear){
+    if(ph === 'd') h += '<circle cx="322" cy="140" r="54" fill="#f6b400" opacity=".22"/><circle cx="322" cy="140" r="34" fill="#f6b400"/>';
+    else if(ph === 't') h += stars(12) + '<circle cx="322" cy="248" r="70" fill="#ffdc96" opacity=".25"/><circle cx="322" cy="248" r="34" fill="#ffd98a"/>';
+    else h += stars(60) + '<circle cx="322" cy="130" r="46" fill="#f3e7b0" opacity=".12"/><circle cx="322" cy="130" r="24" fill="#f3e7b0"/><circle cx="311" cy="123" r="21" fill="#0e1830"/>';
+    h += w === 'p' ? cl(226, 120, 6.5, .6) + cl(-40, 150, 9, .32) + cl(110, -30, 6, .28) : ph === 'd' ? cl(-50, 170, 8, .16) : '';
+  } else {
+    const o = ph === 'd' ? 1 : .45;
+    h += cl(-50, -40, 12, .34 * o) + cl(150, -20, 11, .3 * o) + cl(50, 70, 8, .22 * o) + cl(230, 110, 7, .2 * o);
+    if(w === 'r' || w === 's'){ let d = ''; for(let k = 0; k < 44; k++) d += `M${r0(rnd() * 390)} ${r0(100 + rnd() * 230)}l-5 16`; h += `<path d="${d}" fill="none" stroke="#d6e6fa" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`; }
+    if(w === 's') h += '<path d="M300 96l-26 46h20l-12 44 40-58h-22l16-32z" fill="#f6b400" opacity=".85"/>';
+    if(w === 'n') for(let k = 0; k < 54; k++) h += `<circle cx="${r0(rnd() * 390)}" cy="${r0(70 + rnd() * 260)}" r="${rnd() < .3 ? 3 : 1.8}" fill="#fff" opacity="${(.5 + rnd() * .4).toFixed(2)}"/>`;
+  }
+  return `<svg viewBox="0 0 390 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${h}</svg>`;
+}
+function skySet(key){
+  if(key === CIEL.k) return; CIEL.k = key; const el = $('#sky'); if(!el) return;
+  $('#sheet').classList.toggle('sky', !!key); if(key) el.innerHTML = skySvg(key);
+}
+const skyDraw = () => skySet(S.P ? skyKey(S.P, S.sel) : '');
+/* piste du curseur des heures : nuit, aube, jour, crépuscule du jour affiché, au centre de la carte (hauteur du soleil heure par heure) */
+let dnKey = '';
+function dayTrack(){
+  if(!mapTimes || !map) return; const dk = mapTimes[mapT].slice(0, 10), c = map.getCenter(), mx = +$('#mapHour').max || 23, key = dk + '|' + Math.round(c.lat) + '|' + Math.round(c.lng) + '|' + mx;
+  if(key === dnKey) return; dnKey = key; const st = [];
+  for(let hh = 0; hh <= mx; hh++){ const a = sunPos(Date.parse(dk + 'T' + String(hh).padStart(2, '0') + ':00:00Z') - mapOff * 1000, c.lat, c.lng).alt * 180 / Math.PI;
+    st.push((a > 4 ? '#6fb1ee' : a > -6 ? '#f0a35c' : '#1b2440') + ' ' + (mx ? hh / mx * 100 : 0).toFixed(1) + '%'); }
+  $('#mapHour').style.setProperty('--dn', 'linear-gradient(90deg,' + st.join(',') + ')');
+}
 function renderDetail(){
+  skyDraw();
   const P = S.P, i = S.sel, s = P.s;
   renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
@@ -2310,7 +2403,7 @@ function renderTime(){
   $('#mapHour').max = Math.min(23, mapTimes.length - 1 - d * 24); $('#mapHour').value = mapT % 24;
   const dk = mapTimes[mapT].slice(0, 10); if(!dayTxt[dk]) dayTxt[dk] = new Date(dk + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'});
   $('#mapTime').textContent = dayTxt[dk] + ' · ' + (mapT % 24) + ' h';
-  $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1;
+  $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1; dayTrack();
   const ch = $('#days').children; if(ch.length !== nd) renderDays(); else for(let k = 0; k < nd; k++) ch[k].setAttribute('aria-pressed', k === d);
 }
 /* frise des jours : un bouton par jour, avec le temps dominant et le cumul de pluie au lieu de référence (la ville affichée la plus proche du centre), lus dans les
@@ -4803,7 +4896,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v37 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v38 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5005,7 +5098,7 @@ function setPlace(p){ S.massif = massifOf(p); $('#massif').value = S.massif;
    vides ; le profil complet remplace le tout à son arrivée, cases à la même place. Ces valeurs sont estompées (classe pre) : ce sont celles du pictogramme,
    lues dans un autre fichier que le profil du point (maille et nœud de grille différents), et elles peuvent s'en écarter d'un degré ou de quelques km/h. */
 function prePlace(){
-  const p = S.place, box = $('#hrs'); $('#sheet').classList.add('nop'); JR.key = ''; JR.scr = '';
+  const p = S.place, box = $('#hrs'); $('#sheet').classList.add('nop'); JR.key = ''; JR.scr = ''; skySet('');
   if(!mapTimes){ box.innerHTML = ''; return; }
   const d = mapTimes[mapT].slice(0, 10), i0 = mapTimes.findIndex(t => t.slice(0, 10) === d);
   const o = wxM.find(o => { const q = o.m.getLatLng(); return Math.abs(q.lat - p.lat) < 6e-5 && Math.abs(q.lng - p.lon) < 6e-5; }), h = (o && o.h) || gridCache.get(p.lat + ',' + p.lon);
