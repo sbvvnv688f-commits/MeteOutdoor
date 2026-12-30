@@ -299,6 +299,8 @@ section{animation:pop .2s ease-out}
 #radarPlay{flex:0 0 auto;width:30px;height:26px;border:1px solid var(--axis);border-radius:8px;background:none;color:var(--ink);font-size:11px;cursor:pointer;padding:0}
 .sfc{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .12s}
 .rdc{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .12s}
+/* v42 (demande du 30/12/2026) : radar affiché, il est seul sur la carte avec le fond ; tout revient quand on le quitte */
+.radonly .leaflet-marker-pane,.radonly .leaflet-shadow-pane,.radonly .leaflet-overlay-pane,.radonly .leaflet-zone-pane,.radonly .leaflet-tile-pane .leaflet-layer:not(.basel),.radonly #aim,.radonly #zbar{display:none!important}
 .mapleg i.lsn{width:30px;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.4px),linear-gradient(90deg,#f09abf,#d04f95,#7f1f7a);background-size:5px 5px,100% 100%}
 .wf{text-align:center;line-height:1;cursor:pointer}
 .wf svg{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
@@ -389,6 +391,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 .opts.tl input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .opts.tl svg{width:23px;height:23px;flex:0 0 auto}
 .opts.tl label.volonly{display:none}
+.nopws .opts.tl label.pwsonly{display:none}
 .vol .opts.tl label.volonly{display:flex}
 .opts.tl label:has(input:checked){border-color:var(--accent);color:var(--ink);font-weight:600}
 .opts.tl label:has(input:checked) svg{color:var(--accent)}
@@ -784,6 +787,7 @@ header{border-width:0 0 1px}
           <label title="Ombres du relief à l'heure choisie"><input type="checkbox" name="lay" value="shade"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Ombres</span></label>
           <label title="Pentes au soleil à l'heure choisie (départs de thermiques)"><input type="checkbox" name="lay" value="sunny"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 9l4.5 7 2-3 6.5 7z"/><circle cx="18" cy="6" r="2.5"/></svg><span>Pentes au soleil</span></label>
           <label title="Balises de vent"><input type="checkbox" name="lay" value="bal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5l13 2.5L6 12"/></svg><span>Balises</span></label>
+          <label class="pwsonly" title="Mes stations météo personnelles"><input type="checkbox" name="lay" value="pws"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8.5M8 21h8M12 8.5L6.6 6M12 8.5L17.4 6M12 8.5V4.6M9.3 12.5h5.4M9.3 15h5.4M9.3 17.5h5.4"/></svg><span>Ma balise</span></label>
           <label title="Radar de pluie"><input type="checkbox" name="lay" value="radar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.4 5.6"/></svg><span>Radar</span></label>
           <label title="En direct : image satellite"><input type="checkbox" name="lay" value="sat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l6 6 3-3-6-6zM4 14l6 6M14 4l6 6M3 21a5 5 0 0 1 5-5"/></svg><span>Satellite</span></label>
           <label title="En direct : foudre (expérimental)"><input type="checkbox" name="lay" value="flash"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Foudre</span></label>
@@ -875,7 +879,7 @@ header{border-width:0 0 1px}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v41</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v42</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -2384,7 +2388,7 @@ const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa',
 let map, sat, mapTimer, wxMoveT, mapT = 0, mapTimes = null, seaTiles = null;
 /* heure du dernier appui sur un jour ou une flèche du bandeau : la lecture part alors sans le délai qui protège le curseur qu'on fait glisser */
 let tapT = 0; const tapNow = () => Date.now() - tapT < 500;
-const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, trace: false, nivo: false, shade: false, radar: false, sat: false, flash: false}, store.get('mm_layers', {}));
+const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, trace: false, nivo: false, shade: false, radar: false, sat: false, flash: false, pws: true}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const ZN = {on: false, g: null, Ps: null, seq: 0, fr: null};
 const G = {}, gridCache = new Map();
@@ -2400,7 +2404,7 @@ function windNear(lat, lon){
 function axisOf(ori, w){ const a = oriDeg(ori); if(!a.length || !w || w.wd == null) return 0; if(w.ws < 5) return 1; const d = Math.min(...a.map(x => Math.abs(((w.wd - x + 540) % 360) - 180))); return d <= 35 ? 1 : d <= 80 ? 2 : 3; }
 /* repères réduits quand la carte en porte beaucoup (sites, balises, webcams) */
 function dense(){ if(!map) return; const n = ['sites', 'bal', 'cam', 'nivo'].reduce((t, k) => t + (G[k] ? G[k].getLayers().length : 0), 0), c = map.getContainer().classList; c.toggle('d1', n > 45 && n <= 110); c.toggle('d2', n > 110); }
-function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x]).map(x => info[x]).join(' · '); if(map) netWatch(); }
+function setInfo(k, msg){ info[k] = msg; $('#layInfo').textContent = Object.keys(info).filter(x => info[x] && LAY[x] && (!LAY.radar || x === 'radar')).map(x => info[x]).join(' · '); if(map) netWatch(); }
 function initMap(){
   if(map){ map.invalidateSize(); return; }
   if(typeof L === 'undefined'){ showErr('La bibliothèque cartographique n\'a pas pu être chargée.'); return; }
@@ -2412,9 +2416,9 @@ function initMap(){
   map = L.map('map', {zoomSnap: .5, doubleClickZoom: false});
   v && v.c ? map.setView(v.c, v.z) : map.fitBounds(REGIONS['Alpes du Nord']);
   setTimes(axisLocal(), parisOff()); try{ wxSnapLoad(); }catch(e){}
-  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: '© OpenStreetMap'});
-  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
-  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {className: 'basel', keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: '© OpenStreetMap'});
+  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {className: 'basel', keepBuffer: 3, updateWhenIdle: false, maxZoom: 16, attribution: '© OpenStreetMap, SRTM · © OpenTopoMap (CC-BY-SA)'});
+  sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {className: 'basel', keepBuffer: 3, updateWhenIdle: false, maxZoom: 17, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics'});
   BASES = {'Plan': osm, 'Topographique': topo, 'Satellite': sat};
   if(!store.get('mm_basev', 0)){ store.set('mm_base', 'Plan'); store.set('mm_basev', 2); }
   setBase(store.get('mm_base', 'Plan'));
@@ -2867,7 +2871,7 @@ async function loadLive(){
     if(LAY[k]){ if(!LIVE[k]) LIVE[k] = L.tileLayer.wms(EUM, {layers: k === 'sat' ? 'mtg_fd:rgb_geocolour' : 'mtg_fd:li_afa', format: 'image/png', transparent: true, version: '1.3.0', opacity: k === 'sat' ? .8 : .9, zIndex: k === 'sat' ? 320 : 360, maxNativeZoom: 9, attribution: 'Satellite et foudre : EUMETSAT (MTG)'});
       if(!map.hasLayer(LIVE[k])) LIVE[k].addTo(map); setInfo(k, k === 'sat' ? 'Satellite : dernière image EUMETSAT (toutes les 10 min).' : 'Foudre : détections brutes du satellite (EUMETSAT), dernières minutes ; fausses alertes possibles.'); }
     else if(LIVE[k] && map.hasLayer(LIVE[k])) map.removeLayer(LIVE[k]); });
-  const bar = on => { if($('#radarBar').classList.contains('hide') === on){ $('#radarBar').classList.toggle('hide', !on); $('#tpanel').classList.toggle('rad', on); radarNow(on); layout(); } };
+  const bar = on => { if($('#radarBar').classList.contains('hide') === on){ $('#radarBar').classList.toggle('hide', !on); $('#tpanel').classList.toggle('rad', on); document.body.classList.toggle('radonly', on); radarNow(on); layout(); } };
   if(!LAY.radar){ bar(false); rdOff(); return; }
   if(RAD.fr.length && RDV.g && Date.now() - radarAt < 3e5){ bar(true); rdOn(); return; }
   try{
@@ -3429,11 +3433,12 @@ function renderLegend(){
   if(LAY.radar) out.push('<b>Radar, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + '<br><span><i class="lsn"></i>neige,</span>estimée d\u2019après la température prévue au sol'
     + (RDV.out === 'o' ? '<br>pas de pluie prévue ici : le modèle AROME ne couvre que la France et ses abords' : RDV.out === 'f' ? '<br>à droite du trait du curseur : pluie prévue (modèle AROME)' : '')
     + '<br>touchez la carte pour l\u2019intensité en un lieu');
-  if(LAY.sat || LAY.flash) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
+  if(!LAY.radar && (LAY.sat || LAY.flash)) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
   if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
   if(LAY.nivo) out.push('<b>Neige mesurée</b>' + sw('#111', 'hauteur de neige au sol, en cm') + '<br>France : relevés publiés le lendemain · Suisse : mesure de 7 h');
   const el = $('#legend'), min = store.get('mm_legend', true) === false; el.classList.toggle('min', min && out.length > 0);
   el.title = 'Toucher pour ' + (min ? 'déplier' : 'replier') + ' la légende'; el.setAttribute('aria-expanded', !min);
+  if(LAY.radar){ const r = out.filter(t => t.startsWith('<b>Radar')); out.length = 0; out.push(...r); }   /* radar affiché : seule sa légende reste */
   el.innerHTML = !out.length ? '' : min ? 'Légende ▾' : out.map(t => '<div>' + t + '</div>').join('');
 }
 $('#legend').addEventListener('click', () => { store.set('mm_legend', store.get('mm_legend', true) === false); renderLegend(); });
@@ -3469,6 +3474,8 @@ function refreshLayers(){
   LAY.cam ? loadCam() : G.cam.clearLayers();
   LAY.sites ? loadSites() : G.sites.clearLayers();
   loadRelief(); loadLive();
+  /* v42 : mes stations météo s'affichent et se masquent comme une couche (elles restent lues : leur page s'ouvre toujours depuis les paramètres) */
+  if(G.pws){ if(LAY.pws === false){ if(map.hasLayer(G.pws)) map.removeLayer(G.pws); } else if(!map.hasLayer(G.pws)) G.pws.addTo(map); }
   setInfo('', '');
 }
 
@@ -4265,7 +4272,9 @@ const pal = P => P.map(a => [a[0], pk(a[1], a[2]), a[1]]);
 /* pluie en mm/h : bleus, puis jaune, orange, rouge, bordeaux (comme les radars des applis actuelles, sauf le dernier niveau : le violet est réservé à la neige).
    Opacité (troisième valeur, sur 255) : plus faible pour les teintes foncées et vives, qui cachaient le fond de carte à partir du bleu foncé (demande du 30/12/2026 ;
    jusqu'à la v34 elle montait de 205 à 242) */
-const RAINP = pal([[.1, '#a9d8ff', 195], [.3, '#78bdf8', 190], [.6, '#4a9eee', 182], [1.3, '#2478de', 168], [2.7, '#1a52b8', 160], [5.6, '#ffe100', 172], [11.5, '#ff9900', 172], [24, '#ff3a00', 172], [49, '#c40024', 172], [100, '#5c0011', 178]]);
+/* v42 (demande du 30/12/2026 : « pour la pluie fine, rends encore plus clair et transparent ; étends un peu plus la zone bleue avant le jaune ») : les trois premiers
+   bleus sont plus pâles et plus transparents (opacité 115 à 160, contre 195 à 182), un bleu nuit s'ajoute à 5,6 mm/h et le jaune ne commence qu'à 8 mm/h (5,6 avant) */
+const RAINP = pal([[.1, '#cfe9ff', 115], [.3, '#a6d4fb', 138], [.6, '#74b6f3', 160], [1.3, '#3f8fe6', 166], [2.7, '#2466cc', 162], [5.6, '#173f9e', 160], [8, '#ffe100', 172], [16, '#ff9900', 172], [32, '#ff3a00', 172], [64, '#c40024', 172], [100, '#5c0011', 178]]);
 /* Neige : du rose au prune, assez soutenue pour se lire sur le fond clair (jusqu'à la v33 les premiers niveaux étaient presque blancs). Teintes choisies le 30/12/2026 au validateur de palette pour rester distinctes de chaque couleur de la pluie, y compris pour les
    daltoniens (écart d'au moins 8 avec les bleus ; l'ancienne rampe orchidée descendait à 2,6 : un protanope la voyait bleue). Le violet lui est réservé :
    la pluie extrême (100 mm/h) est en bordeaux. */
@@ -4987,7 +4996,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v41 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v42 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5585,7 +5594,7 @@ const CW = {k: -1, c: null, del: false};
 function cwBuild(){
   if($('#cwLay').firstChild) return;
   const copy = (src, dst, name) => { $(dst).innerHTML = $(src).innerHTML; $(dst).querySelectorAll('input').forEach(i => { i.name = name; }); };
-  copy('#optBase', '#cwBase', 'cwbase'); copy('#optWx', '#cwWx', 'cwwx'); copy('#optLay', '#cwLay', 'cwlay');
+  copy('#optBase', '#cwBase', 'cwbase'); copy('#optWx', '#cwWx', 'cwwx'); copy('#optLay', '#cwLay', 'cwlay'); { const pw = $('#cwLay').querySelector('label.pwsonly'); if(pw) pw.remove(); }   /* ma balise ne fait pas partie des configurations */
   $('#cwBase').insertAdjacentHTML('beforeend', '<label title="Garder le fond de carte en place"><input type="radio" name="cwbase" value=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg><span>Inchangé</span></label>');
   /* « Plafond » ne vaut que pour le parapente : ici c'est le sport choisi dans la fenêtre qui compte, pas celui en cours */
   const pl = $('#cwWx').querySelector('label.volonly'); if(pl){ pl.classList.remove('volonly'); pl.id = 'cwPlaf'; }
@@ -5642,7 +5651,7 @@ function syncMenu(){
   renderCfg();
   document.querySelectorAll('#optBase input').forEach(i => i.checked = BASES && BASES[i.value] === baseLayer);
   document.querySelectorAll('#optWx input').forEach(i => i.checked = i.value === (LAY.wx ? mapParam : 'off'));
-  document.querySelectorAll('#optLay input').forEach(i => i.checked = !!LAY[i.value]);
+  document.querySelectorAll('#optLay input').forEach(i => i.checked = !!LAY[i.value]); document.body.classList.toggle('nopws', !PWS.length);
   $('#altLv').value = altLv; $('#altRow').classList.toggle('hide', !(LAY.wx && mapParam === 'alt'));
 }
 document.querySelector('.ptabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ sheetMode('full'); setPane(b.dataset.pane); } });
@@ -5949,7 +5958,7 @@ function pwsTick(force){
   if(open) pvState();
 }
 function pwsStart(){
-  if(!map || G.pws) return; G.pws = L.layerGroup().addTo(map);
+  if(!map || G.pws) return; G.pws = L.layerGroup(); if(LAY.pws !== false) G.pws.addTo(map);
   PWS.forEach(pwsMark); if(PWS.length) setTimeout(() => pwsTick(), 1200);
   setInterval(pwsTick, 3e4);
 }
@@ -5993,7 +6002,7 @@ async function pwSave(){
   pwsDrop(id); s.name = (name || (cur && cur.nb) || PW_DEF).slice(0, 40);
   const st = pwsSt(s), now = Date.now();
   if(cur){ st.cur = cur; st.c.at = now; pwsPos(s, cur); } else{ st.off = true; st.c.at = now; st.d.v = rows; st.d.at = now; pwsPos(s, rows[rows.length - 1]); }
-  if(old) PWS[e.k] = s; else PWS.push(s);
+  if(old) PWS[e.k] = s; else { PWS.push(s); if(LAY.pws === false){ LAY.pws = true; store.set('mm_layers', LAY); if(G.pws && map && !map.hasLayer(G.pws)) G.pws.addTo(map); } }   /* une station ajoutée se voit, même si la couche était masquée */
   pwsKeep(); pwsMark(s);
   PW.ed = null; $('#pwsWin').classList.add('hide');
   if(map && s.lat != null) map.setView([s.lat, s.lon], Math.max(map.getZoom(), 11), {animate: false});
