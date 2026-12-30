@@ -465,7 +465,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
 .pvc h3 i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .pvc canvas{display:block;touch-action:pan-y}
 #pvFoot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
-#pvFoot .btn{min-height:44px;padding:8px 14px;font-size:15px;background:var(--card)}
+#pvFoot .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;font-size:15px;background:var(--card);color:var(--ink);text-decoration:none}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -754,12 +754,15 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <h2 class="cwsub"><label for="pwId">Identifiant de la station</label></h2>
       <input type="text" id="pwId" maxlength="24" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Station ID">
       <h2 class="cwsub"><label for="pwKey">Clé d'API</label></h2>
-      <input type="password" id="pwKey" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="API Key">
+      <input type="password" id="pwKey" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="API Key">
+      <h2 class="cwsub"><label for="pwUrl">Page des mesures intérieures (facultatif)</label></h2>
+      <input type="url" id="pwUrl" maxlength="300" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="https://… votre page Weathercloud">
       <p class="cwerr hide" id="pwErr" role="alert"></p></div>
     <div class="card mc"><h2>Où les trouver</h2>
       <p class="muted" style="margin:0 0 7px">La station doit envoyer ses mesures à Weather Underground (réglage « Wunderground » de la console). Les codes de Weathercloud ne conviennent pas.</p>
       <p class="muted" style="margin:0 0 7px"><b>Identifiant</b> : le « Station ID » de la ligne « Wunderground » de la console, affiché aussi dans votre compte Weather Underground (« My Devices »).</p>
       <p class="muted" style="margin:0 0 7px"><b>Clé d'API</b> : à créer une fois dans le compte Weather Underground de la station, page <a href="https://www.wunderground.com/member/api-keys" target="_blank" rel="noopener" style="color:inherit">API Keys</a>. Ce n'est pas le « Station Key » de la console, qui ne sert qu'à l'envoi.</p>
+      <p class="muted" style="margin:0 0 7px"><b>Mesures intérieures</b> : Weather Underground ne les fournit pas. Collez l'adresse de votre page Weathercloud, qui les affiche : un bouton l'ouvrira depuis la page de la balise.</p>
       <p class="muted" style="margin:0">La clé reste enregistrée sur cet appareil et n'est transmise qu'à Weather Underground.</p></div>
     <div class="cwfoot" id="pwFoot"></div>
   </div>
@@ -772,7 +775,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <p id="pvRead" class="muted" aria-live="polite"></p>
       <div id="pvCharts"></div>
     </div>
-    <div id="pvFoot"><button class="btn" id="pvFc">Voir les prévisions ici</button><button class="btn" id="pvMap">Voir sur la carte</button></div>
+    <div id="pvFoot"><button class="btn" id="pvFc">Voir les prévisions ici</button><button class="btn" id="pvMap">Voir sur la carte</button><a class="btn hide" id="pvExt" target="_blank" rel="noopener"></a></div>
     <p class="muted src">Mesures : votre station, relayées par Weather Underground (The Weather Company). Une mesure vaut pour l'emplacement de la station ; heures de cet appareil.</p>
   </div>
   <div id="settings" class="sheet hide" role="dialog" aria-label="Paramètres">
@@ -5615,8 +5618,10 @@ const PWS_U = 'https://api.weather.com/v2/pws/observations/', PWS_MAX = 4, PW_DE
 const PWS_IC = '<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8.5M8 21h8M12 8.5L6.6 6M12 8.5L17.4 6M12 8.5V4.6M9.3 12.5h5.4M9.3 15h5.4M9.3 17.5h5.4"/><circle cx="5.2" cy="5.4" r="1.7"/><circle cx="18.8" cy="5.4" r="1.7"/><circle cx="12" cy="3" r="1.5"/></svg>';
 const pwN = v => typeof v === 'number' && isFinite(v) ? v : null;
 const pwIdOk = id => /^[A-Za-z0-9]{3,24}$/.test(id);
+/* adresse facultative d'une autre page de la station (les mesures intérieures ne sont visibles que chez Weathercloud) : https seulement */
+const pwUrl = u => { u = web(String(u || '').trim()); if(!u) return ''; try{ return new URL(u).href.slice(0, 300); }catch(e){ return ''; } };
 let PWS = (v => Array.isArray(v) ? v.filter(o => o && typeof o.id === 'string' && pwIdOk(o.id) && typeof o.key === 'string' && o.key).slice(0, PWS_MAX)
-  .map(o => ({id: o.id, key: o.key, name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 40) : PW_DEF, lat: pwN(o.lat), lon: pwN(o.lon)})) : [])(store.get('mm_pws', null));
+  .map(o => ({id: o.id, key: o.key, name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 40) : PW_DEF, lat: pwN(o.lat), lon: pwN(o.lon), url: pwUrl(o.url)})) : [])(store.get('mm_pws', null));
 const PW = {st: new Map(), k: -1, ed: null, rng: 'd', wait: 0, hov: null, g: null};
 const pwsKeep = () => store.set('mm_pws', PWS);
 const pwSlot = () => ({at: 0, err: null, p: null, v: null});
@@ -5716,7 +5721,7 @@ function pwOpen(k, back){
   closeBoard(); closeSheet(); closeMenu();
   PW.ed = {k, back: back || 'set', del: false, busy: false};
   $('#pwTitle').textContent = s ? 'Modifier la balise' : 'Ajouter une balise';
-  $('#pwName').value = s ? s.name : ''; $('#pwId').value = s ? s.id : ''; $('#pwKey').value = s ? s.key : '';
+  $('#pwName').value = s ? s.name : ''; $('#pwId').value = s ? s.id : ''; $('#pwKey').value = s ? s.key : ''; $('#pwUrl').value = s ? s.url || '' : '';
   pwErr(''); pwFoot(); $('#pwsWin').classList.remove('hide'); $('#pwsWin').scrollTop = 0;
 }
 function pwClose(){
@@ -5731,9 +5736,10 @@ async function pwSave(){
   if(/^[0-9a-f]{16}$/i.test(id)) return pwErr('Cet identifiant est celui de Weathercloud, que l\u2019appli ne peut pas lire. Il faut le « Station ID » de la ligne « Wunderground » de la console, et une clé d\u2019API créée sur wunderground.com.');
   if(key.length < 8) return pwErr('Saisissez la clé d\u2019API du compte Weather Underground.');
   if(PWS.some((s, i) => i !== e.k && s.id.toLowerCase() === id.toLowerCase())) return pwErr('Cette station est déjà enregistrée.');
-  if(old && old.id === id && old.key === key){ old.name = name || PW_DEF; pwsKeep(); const st = pwsSt(old); if(st.m){ G.pws.removeLayer(st.m); st.m = null; } pwsMark(old); return pwClose(); }
+  const raw = $('#pwUrl').value.trim(), url = pwUrl(raw); if(raw && !url) return pwErr('L\u2019adresse de la page doit être complète et commencer par https://');
+  if(old && old.id === id && old.key === key){ old.name = name || PW_DEF; old.url = url; pwsKeep(); const st = pwsSt(old); if(st.m){ G.pws.removeLayer(st.m); st.m = null; } pwsMark(old); return pwClose(); }
   e.busy = true; pwErr(''); pwFoot();
-  const s = {id, key, name, lat: null, lon: null}; let cur = null, rows = null, err = null;
+  const s = {id, key, name, lat: null, lon: null, url}; let cur = null, rows = null, err = null;
   try{ const o = await pwsGet(s, 'current'); if(o) cur = pwsCur(o[0]); else rows = pwRows(await pwsGet(s, 'all/1day')); }catch(x){ err = x && x.k ? x : pwsE('fmt', 'Weather Underground : réponse illisible.'); }
   if(PW.ed !== e) return;
   e.busy = false; pwFoot();
@@ -5788,7 +5794,9 @@ const pvUv = v => v < 3 ? 'faible' : v < 6 ? 'modéré' : v < 8 ? 'fort' : v < 1
 function pvRender(){
   const s = PWS[PW.k]; if(!s) return; const st = pwsSt(s), c = st.cur, N = $('#pvNow');
   $('#pvTitle').textContent = s.name; pvState(); N.classList.toggle('hide', !c);
-  $('#pvFoot').classList.toggle('hide', s.lat == null);
+  $('#pvFc').classList.toggle('hide', s.lat == null); $('#pvMap').classList.toggle('hide', s.lat == null);
+  const X = $('#pvExt'); X.classList.toggle('hide', !s.url);
+  if(s.url){ X.href = s.url; X.textContent = (/(^|\.)weathercloud\.net$/i.test(new URL(s.url).hostname) ? 'Mesures intérieures (Weathercloud)' : 'Autre page de la station') + ' \u2197'; } else{ X.removeAttribute('href'); X.textContent = ''; }
   if(!c) return;
   const T = [], u = (v, unit) => `${v}<small> ${unit}</small>`, tile = (n, v, sub) => T.push(`<div class="tile"><span>${n}</span><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`);
   const feel = c.temp == null ? null : c.wc != null && c.wc <= c.temp - 1 ? c.wc : c.hi != null && c.hi >= c.temp + 1 ? c.hi : null, day = pvDay(st, c), L1 = [];
@@ -5899,7 +5907,7 @@ $('#pwsList').addEventListener('click', e => { const b = e.target.closest('butto
 $('#pwClose').addEventListener('click', pwClose);
 $('#pwFoot').addEventListener('click', e => { const b = e.target.closest('button'), a = b && b.dataset.a, ed = PW.ed; if(!a || !ed) return;
   if(a === 'cancel') pwClose(); else if(a === 'save') pwSave(); else if(a === 'del'){ ed.del = true; pwFoot(); } else if(a === 'nodel'){ ed.del = false; pwFoot(); } else if(a === 'okdel') pwDel(); });
-['#pwName', '#pwId', '#pwKey'].forEach((q, i, A) => { $(q).addEventListener('input', () => pwErr(''));
+['#pwName', '#pwId', '#pwKey', '#pwUrl'].forEach((q, i, A) => { $(q).addEventListener('input', () => pwErr(''));
   $(q).addEventListener('keydown', e => { if(e.key !== 'Enter') return; if(A[i + 1]) $(A[i + 1]).focus(); else{ e.target.blur(); pwSave(); } }); });
 $('#pvClose').addEventListener('click', closeMenu);
 $('#pvEdit').addEventListener('click', () => pwOpen(PW.k, 'view'));
