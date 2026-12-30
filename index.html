@@ -3973,12 +3973,14 @@ async function tsProfile(place, st){
 /* ---------- surfaces et flèches dessinées sur un canevas posé sur la carte ---------- */
 const pk = (c, a) => { const n = parseInt(c.slice(1), 16); return (a << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
 const pal = P => P.map(a => [a[0], pk(a[1], a[2]), a[1]]);
-/* pluie en mm/h : bleus, puis jaune, orange, rouge, bordeaux (comme les radars des applis actuelles, sauf le dernier niveau : le violet est réservé à la neige) */
-const RAINP = pal([[.1, '#a9d8ff', 205], [.3, '#78bdf8', 215], [.6, '#4a9eee', 225], [1.3, '#2478de', 232], [2.7, '#1a52b8', 238], [5.6, '#ffe100', 242], [11.5, '#ff9900', 242], [24, '#ff3a00', 242], [49, '#c40024', 242], [100, '#5c0011', 242]]);
+/* pluie en mm/h : bleus, puis jaune, orange, rouge, bordeaux (comme les radars des applis actuelles, sauf le dernier niveau : le violet est réservé à la neige).
+   Opacité (troisième valeur, sur 255) : plus faible pour les teintes foncées et vives, qui cachaient le fond de carte à partir du bleu foncé (demande du 30/12/2026 ;
+   jusqu'à la v34 elle montait de 205 à 242) */
+const RAINP = pal([[.1, '#a9d8ff', 195], [.3, '#78bdf8', 190], [.6, '#4a9eee', 182], [1.3, '#2478de', 168], [2.7, '#1a52b8', 160], [5.6, '#ffe100', 172], [11.5, '#ff9900', 172], [24, '#ff3a00', 172], [49, '#c40024', 172], [100, '#5c0011', 178]]);
 /* Neige : du rose au prune, assez soutenue pour se lire sur le fond clair (jusqu'à la v33 les premiers niveaux étaient presque blancs). Teintes choisies le 30/12/2026 au validateur de palette pour rester distinctes de chaque couleur de la pluie, y compris pour les
    daltoniens (écart d'au moins 8 avec les bleus ; l'ancienne rampe orchidée descendait à 2,6 : un protanope la voyait bleue). Le violet lui est réservé :
    la pluie extrême (100 mm/h) est en bordeaux. */
-const SNOWP = pal([[.1, '#f09abf', 225], [.6, '#e070a8', 232], [1.3, '#d04f95', 238], [2.7, '#b03a8c', 242], [5.6, '#7f1f7a', 242]]);
+const SNOWP = pal([[.1, '#f09abf', 195], [.6, '#e070a8', 188], [1.3, '#d04f95', 178], [2.7, '#b03a8c', 168], [5.6, '#7f1f7a', 162]]);
 const WINDP = pal([[5, '#0aac23', 60], [20, '#d19a00', 105], [30, '#f1701e', 125], [40, '#dc3c3d', 140], [50, '#8e3bb0', 150]]);
 const CUMP = pal([[1, '#d6ecff', 175], [5, '#a6d2ff', 190], [10, '#6fb0f7', 200], [20, '#3f86e8', 208], [30, '#2a56c9', 214], [50, '#6a3fc0', 218], [75, '#a43fbd', 222], [100, '#d94aa0', 226]]);
 const stepCol = (P, v) => { let c = 0; for(let i = 0; i < P.length && v >= P[i][0]; i++) c = P[i][1]; return c; };
