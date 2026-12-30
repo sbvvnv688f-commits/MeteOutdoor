@@ -93,8 +93,20 @@ h2{font-size:15px;margin:0 0 8px}
 .scroll{overflow-x:auto;flex:1;position:relative;-webkit-overflow-scrolling:touch}
 .scroll canvas{display:block}
 .cross{position:absolute;top:0;width:1px;background:var(--ink);opacity:.55;pointer-events:none}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend{display:grid;gap:7px;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px}
+.legend b{color:var(--ink);font-weight:600}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.ln{height:3px;vertical-align:middle}
+.lgw{display:inline-flex;align-items:center;gap:3px}
+.lgw i{margin:0;width:18px}
+.mhead{display:flex;position:sticky;top:var(--shh, 58px);z-index:1;background:var(--card);border-bottom:1px solid var(--grid)}
+.mhs{flex:1;min-width:0;overflow:hidden;position:relative;cursor:pointer}
+#mhIn{position:relative;will-change:transform}
+#mhIn canvas{display:block}
+.selh{position:absolute;top:18px;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:10.5px;font-weight:600;line-height:17px;padding:0 5px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.mgopt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:10px 0 0;cursor:pointer}
+.mgopt input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--grid)}
 .detail b{font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -431,29 +443,21 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
   <section id="tab-prev" class="hide">
     <div class="card">
       <h2>Météogramme</h2>
+      <div class="mhead" id="mhead"><div class="gutter" style="height:38px"><div style="top:26px">Heure</div></div><div class="mhs"><div id="mhIn"><canvas id="cvH"></canvas><div class="selh" id="selH"></div></div></div></div>
       <div class="meteo">
         <div class="gutter" id="gutter"></div>
         <div class="scroll" id="scroll"><canvas id="cv"></canvas><div class="cross" id="cross"></div></div>
       </div>
+      <label class="mgopt"><input type="checkbox" id="mgTh"> Thermiques : air instable et plafond estimé</label>
       <details class="fold"><summary>Légende</summary>
       <div class="legend">
-        <span><i style="background:rgba(var(--cloud),.75)"></i>Nuages (opacité = nébulosité)</span>
-        <span><i style="background:var(--accent);height:3px;vertical-align:middle"></i>Isotherme 0 °C</span>
-        <span><i style="background:var(--ground)"></i>Relief au point</span>
-        <span><i style="background:var(--accent)"></i>Pluie</span>
-        <span><i style="background:var(--snow)"></i>Neige</span>
-        <span><i style="background:var(--good)"></i>Favorable</span>
-        <span><i style="background:var(--warn)"></i>Moyen</span>
-        <span><i style="background:var(--serious)"></i>Médiocre</span>
-        <span><i style="background:var(--crit)"></i>Défavorable</span>
-        <span class="volonly"><i style="background:rgba(246,180,0,.5)"></i>Air instable (parapente)</span>
-        <span class="volonly"><i style="background:#e0561b;height:3px;vertical-align:middle"></i>Plafond estimé des thermiques</span>
-        <span class="volonly"><i style="background:#0aac23"></i>Vent &lt; 20 km/h</span>
-        <span class="volonly"><i style="background:#d19a00"></i>20 à 30</span>
-        <span class="volonly"><i style="background:#f1701e"></i>30 à 40</span>
-        <span class="volonly"><i style="background:#dc3c3d"></i>40 à 50</span>
-        <span class="volonly"><i style="background:#8e3bb0"></i>≥ 50</span>
+        <p><b>Ciel</b><span><i style="background:rgba(var(--cloud),.75)"></i>nuages</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:var(--accent)"></i>isotherme 0 °C</span></p>
+        <p><b>Précipitations par heure</b><span><i style="background:var(--accent)"></i>pluie, en mm</span><span><i style="background:var(--snow)"></i>neige, en cm</span></p>
+        <p><b>Vent, en km/h</b><span class="lgw"><i style="background:#0aac23"></i>20<i style="background:#d19a00"></i>30<i style="background:#f1701e"></i>40<i style="background:#dc3c3d"></i>50<i style="background:#8e3bb0"></i></span><span>une flèche tous les 250 m</span></p>
+        <p><b>Score <span id="lgSport"></span></b><span><i style="background:var(--good)"></i>favorable</span><span><i style="background:var(--warn)"></i>moyen</span><span><i style="background:var(--serious)"></i>médiocre</span><span><i style="background:var(--crit)"></i>défavorable</span></p>
+        <p id="lgTh" class="hide"><b>Thermiques</b><span><i style="background:rgba(246,180,0,.5)"></i>air instable</span><span><i class="ln" style="background:#e0561b"></i>plafond estimé</span></p>
       </div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">Vent en altitude : valeurs interpolées entre le vent au sol et les niveaux du modèle, espacés de 250 à 550 m.</p>
       <div class="muted" id="ccNote"></div>
       </details>
       <div class="volonly" id="sndBox"><h2 id="sndTitle" style="margin-top:14px">Sondage</h2><canvas id="snd"></canvas>
@@ -719,7 +723,8 @@ const DEFAULT_FAVS = [
 const MF = 'https://public-api.meteofrance.fr/public/DPBRA/v1';
 const MASSIFS = {1:'Chablais',2:'Aravis',3:'Mont-Blanc',4:'Bauges',5:'Beaufortain',6:'Haute-Tarentaise',7:'Chartreuse',8:'Belledonne',9:'Maurienne',10:'Vanoise',11:'Haute-Maurienne',12:'Grandes-Rousses',13:'Thabor',14:'Vercors',15:'Oisans',16:'Pelvoux',17:'Queyras',18:'Dévoluy',19:'Champsaur',20:'Embrunais-Parpaillon',21:'Ubaye',22:'Haut-Var Haut-Verdon',23:'Mercantour',40:'Cinto-Rotondo',41:'Renoso-Incudine',64:'Pays basque',65:'Aspe-Ossau',66:'Haute-Bigorre',67:'Aure-Louron',68:'Luchonnais',69:'Couserans',70:'Haute-Ariège',72:'Orlu Saint-Barthélemy',73:'Capcir-Puymorens',74:'Cerdagne-Canigou'};
 const RISK = {1:['#ccff66','#111','Faible'],2:['#ffff00','#111','Limité'],3:['#ff9900','#111','Marqué'],4:['#ff0000','#fff','Fort'],5:['#a00000','#fff','Très fort']};
-const PXH = 20, Y = {day:0, hr:20, ico:38, t:62, w:80, alt:116, altH:440, p:566, pH:76, s:652, sH:20};
+/* météogramme : l'en-tête (jours, heures) est un canevas à part, figé en haut du volet (MH) ; le graphique commence aux pictogrammes */
+const PXH = 20, MH = 38, Y = {ico:0, t:24, w:42, alt:78, altH:440, p:528, pH:76, s:614, sH:20};
 const Y_HR2 = Y.s + Y.sH + 4, H_TOTAL = Y_HR2 + 18;
 
 const store = {
@@ -1131,7 +1136,7 @@ function renderSnd(){
     + 'Noir : température ; bleu : point de rosée (les deux courbes se touchent dans les nuages) ; tirets : particule partie du sol 1,5 °C plus chaude ; jaune : air instable. Estimation à partir de niveaux espacés de 250 à 550 m : une inversion mince peut échapper au modèle.';
 }
 function altScale(P){
-  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(S.sport === 'vol' ? 4000 : 6000, Math.ceil((P.elev + 2500) / 500) * 500);
+  const lo = Math.max(0, Math.floor((P.elev - 300) / 500) * 500), hi = Math.max(4000, Math.ceil((P.elev + 2500) / 500) * 500);
   return {lo, hi, y: z => Y.alt + Y.altH - (clamp(z, lo, hi) - lo) / (hi - lo) * Y.altH};
 }
 /* tuiles de l'heure choisie : seulement ce qui compte pour le sport sélectionné */
@@ -1157,15 +1162,57 @@ function renderNow(){
   const pickT = {trail: ['temps', 'vent', 'pluie', 'visi'], alpi: ['temps', 'alti', 'iso', 'visi'], ski: ['neige', 'bera', 'iso', 'visi'], vol: ['vent', 'couche', 'therm', 'plaf']}[k];
   $('#now').innerHTML = pickT.map(t => `<div class="tile"><b>${T[t][0]}</b><span>${T[t][1]}</span></div>`).join('');
 }
-const pMax = P => Math.max(2, ...P.s.precipitation.slice(0, P.n).map(v => v || 0));
+/* précipitations d'une heure, séparées : pluie en mm, neige en cm (demande du 30/12/2026 : la neige se lit en cm, pas en mm d'eau).
+   La neige vaut 0,7 cm par mm d'eau : ce qui reste du cumul est de la pluie. */
+const prOf = (s, i) => { const p = Math.max(0, s.precipitation[i] || 0), sn = Math.max(0, (s.snowfall && s.snowfall[i]) || 0); let rn = Math.max(0, p - sn / .7); if(sn > 0 && rn < .1) rn = 0; return {p, rn, sn}; };
+/* la même chose en texte court, pour une heure ou un cumul : la neige en cm dès qu'elle fait au moins la moitié de l'eau tombée, sinon le cumul en mm */
+const prTxt = (p, sn) => sn >= .1 && sn / .7 >= p * .5 ? (sn < 10 ? r1(sn) : r0(sn)) + ' cm' : (p < 10 ? r1(p) : r0(p)) + ' mm';
+const pMax = P => { let m = 2; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); m = Math.max(m, q.rn + q.sn); } return m; };
+/* vent en altitude du météogramme : une flèche tous les 250 m (demande du 30/12/2026 : échelle verticale plus fine), interpolée en composantes
+   entre le vent à 10 m et les niveaux du modèle situés au-dessus du lieu (espacés de 250 à 550 m) ; rien au-dessus du dernier niveau */
+const wPts = (P, i) => { const s = P.s, R = Math.PI / 180, a = [], pt = (z, ws, wd) => a.push({z, u: -ws * Math.sin(wd * R), v: -ws * Math.cos(wd * R)});
+  if(s.wind_speed_10m[i] != null && s.wind_direction_10m[i] != null) pt(P.elev + 10, s.wind_speed_10m[i], s.wind_direction_10m[i]);
+  for(const c of P.cols[i]) if(c.z > P.elev + 60 && c.ws != null && c.wd != null) pt(c.z, c.ws, c.wd);
+  return a; };
+const wAt = (a, z) => { for(let k = 1; k < a.length; k++) if(a[k].z >= z){ if(a[k - 1].z > z) return null;
+  const f = (z - a[k - 1].z) / ((a[k].z - a[k - 1].z) || 1), u = a[k - 1].u + (a[k].u - a[k - 1].u) * f, v = a[k - 1].v + (a[k].v - a[k - 1].v) * f;
+  return {ws: Math.hypot(u, v), wd: (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360}; } return null; };
+/* case « Thermiques » sous le météogramme : air instable et plafond estimé ne s'affichent que si elle est cochée (clé mm_mgth), quel que soit le sport */
+let MGTH = store.get('mm_mgth', false) === true;
 function renderGutter(){
   const P = S.P, sc = altScale(P), g = $('#gutter'); let h = '';
   const add = (y, txt) => h += `<div style="top:${y}px">${txt}</div>`;
-  add(Y.hr + 8, 'Heure'); add(Y_HR2 + 9, 'Heure'); add(Y.t + 9, 'T °C'); add(Y.w + 15, 'Vent');
+  add(Y_HR2 + 9, 'Heure'); add(Y.t + 9, 'T °C'); add(Y.w + 7, 'Vent'); add(Y.w + 23, 'rafales');
   for(let z = sc.lo; z <= sc.hi; z += 500) add(sc.y(z), z + ' m');
-  { const pm = pMax(P); add(Y.p + 6, (pm < 10 ? r1(pm) : r0(pm)) + ' mm/h'); add(Y.p + Y.pH / 2 + 2, r1(pm / 2)); add(Y.p + Y.pH, '0'); }
+  { const pm = pMax(P); let rn = false, sn = false; for(let i = 0; i < P.n; i++){ const q = prOf(P.s, i); if(q.rn >= .1) rn = true; if(q.sn >= .1) sn = true; }
+    add(Y.p + 6, (pm < 10 ? r1(pm) : r0(pm)) + (rn && sn ? '' : sn ? ' cm/h' : ' mm/h')); if(rn && sn) add(Y.p + 19, 'mm · cm'); add(Y.p + Y.pH / 2 + 2, r1(pm / 2)); add(Y.p + Y.pH, '0'); }
   add(Y.s + Y.sH/2, SPORTS.find(a => a[0] === S.sport)[2]);
   g.innerHTML = h; g.style.height = H_TOTAL + 'px';
+  $('#lgSport').textContent = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase(); $('#lgTh').classList.toggle('hide', !MGTH); $('#mgTh').checked = MGTH;
+}
+/* en-tête du météogramme (jours et heures), figé sous les onglets quand la page défile vers le bas (demande du 30/12/2026).
+   Élément frère du graphique : placé dans la zone de défilement horizontal, il ne pourrait pas rester collé. Il suit ce défilement par mhSync. */
+const mhSync = () => { $('#mhIn').style.transform = 'translateX(' + -$('#scroll').scrollLeft + 'px)'; };
+/* sur téléphone la barre d'onglets est elle-même collée 24 px sous le haut du volet (poignée) : l'en-tête se place juste dessous */
+const mhTop = () => { const h = $('#sheet .sheethead'), n = h.offsetHeight; if(n) $('#mhead').style.top = (parseFloat(getComputedStyle(h).top) || 0) + n + 'px'; };
+function renderMHead(){
+  const P = S.P, n = P.n, W = n * PXH, ctx = setupCanvas($('#cvH'), W, MH), ink = css('--ink'), ink2 = css('--ink2'), axis = css('--axis'), card = css('--card');
+  ctx.clearRect(0, 0, W, MH); ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(37,125,224,.09)'; P.days.forEach((d, k) => { if(k % 2) ctx.fillRect(d.i0 * PXH, 0, (d.i1 - d.i0 + 1) * PXH, MH); });
+  const pill = (txt, x) => { const w = ctx.measureText(txt).width + 12; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, 1, w, 17, 5) : ctx.rect(x, 1, w, 17); ctx.fill(); ctx.fillStyle = card; ctx.fillText(txt, x + 6, 10); };
+  P.days.forEach((d, k) => {
+    const x = d.i0 * PXH, lab = new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'});
+    /* trait épais à minuit, nom du jour en étiquette pleine au début du jour et rappelé à midi */
+    if(k){ ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MH); ctx.stroke(); ctx.lineWidth = 1; }
+    ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
+    if((d.i1 - d.i0 + 1) * PXH > ctx.measureText(lab).width + 20) pill(lab, x + 4);
+    const noon = d.i0 + 12 - (+P.time[d.i0].slice(11, 13)); if(noon > d.i0 + 8 && noon + 5 <= d.i1) pill(lab, noon * PXH);
+    ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'center';
+    for(let i = d.i0; i <= d.i1; i++){ const hh = +P.time[i].slice(11, 13), xc = i*PXH + PXH/2;
+      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, 33); ctx.lineTo(xc, hh % 2 === 0 ? 37 : 35); ctx.stroke();
+      if(hh % 2 === 0) ctx.fillText(hh + ' h', xc, 26); }
+  });
+  mhTop(); mhSync();
 }
 function renderMeteo(){
   const P = S.P, n = P.n, W = n * PXH, sc = altScale(P), s = P.s;
@@ -1177,13 +1224,15 @@ function renderMeteo(){
   P.days.forEach((d, k) => { if(k % 2) ctx.fillRect(d.i0 * PXH, 0, (d.i1 - d.i0 + 1) * PXH, H_TOTAL); });
   /* nuit */
   ctx.fillStyle = 'rgba(128,128,128,.10)';
-  for(let i = 0; i < n; i++) if(s.is_day[i] === 0) ctx.fillRect(i*PXH, Y.ico, PXH, H_TOTAL - Y.ico);
+  for(let i = 0; i < n; i++) if(s.is_day[i] === 0) ctx.fillRect(i*PXH, 0, PXH, H_TOTAL);
   /* grille d'altitude */
   ctx.strokeStyle = grid; ctx.lineWidth = 1;
   for(let z = sc.lo; z <= sc.hi; z += 250){ const y = Math.round(sc.y(z)) + .5; ctx.globalAlpha = z % 1000 === 0 ? 1 : z % 500 === 0 ? .65 : .3; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } ctx.globalAlpha = 1;
-  const vol = S.sport === 'vol';
-  /* mode parapente : couches instables en jaune (de jour) */
-  if(vol) for(let i = 0; i < n; i++){ if(s.is_day[i] === 0) continue; const e = envPts(P.cols[i], P.elev, s.temperature_2m[i]);
+  /* même présentation pour tous les sports, celle du mode parapente (demande du 30/12/2026) ; l'air instable et le plafond des thermiques
+     ne sont tracés que si la case « Thermiques » est cochée */
+  const th = MGTH;
+  /* couches instables en jaune (de jour) */
+  if(th) for(let i = 0; i < n; i++){ if(s.is_day[i] === 0) continue; const e = envPts(P.cols[i], P.elev, s.temperature_2m[i]);
     for(let k = 1; k < e.length; k++){ const g = lapse(e[k-1], e[k]); if(g == null || g < .65 || e[k-1].z >= sc.hi) continue;
       ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; const y1 = sc.y(e[k].z), y2 = sc.y(e[k-1].z); ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1); } }
   /* nuages */
@@ -1205,19 +1254,18 @@ function renderMeteo(){
     const x = i*PXH + PXH/2, y = sc.y(z); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
   }
   ctx.stroke();
-  /* vent en altitude */
-  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.3; ctx.font = '10px system-ui,sans-serif';
-  for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % 2) continue; let ly = 1e9; for(const c of P.cols[i]){
-    if(!(vol ? c.l >= 600 : [850,800,750,700,600,500].includes(c.l)) || c.ws == null || c.z < P.elev + 120 || c.z > sc.hi - 100) continue;
-    const x = i*PXH + PXH/2, y = sc.y(c.z); if(ly - y < 19) continue; ly = y;
-    if(vol){ ctx.strokeStyle = VOLC(c.ws); ctx.lineWidth = 1.4 + Math.min(2.2, c.ws / 22); }
-    arrow(ctx, x - 8, y, c.wd, 13); ctx.textAlign = 'left'; ctx.fillText(Math.round(c.ws), x + 1, y);
-  } }
-  /* mode parapente : plafond estimé des thermiques, heure par heure */
-  if(vol && !partP(P)){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
-    for(let i = 0; i < n; i++){ const th = s.is_day[i] === 0 ? null : thermal(hourOf(P, i)).top;
-      if(th == null || th < 30){ on = false; continue; } const x = i*PXH + PXH/2, y = sc.y(P.elev + th); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; }
-    ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1.3; }
+  /* vent en altitude : tous les 250 m, coloré selon sa force, valeur en km/h à droite de la flèche */
+  ctx.fillStyle = ink; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'left';
+  { const z0 = Math.ceil((P.elev + 100) / 250) * 250;
+    for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % 2) continue; const a = wPts(P, i); if(a.length < 2) continue; const x = i*PXH + PXH/2;
+      for(let z = z0; z <= sc.hi - 100; z += 250){ const q = wAt(a, z); if(!q) continue; const y = sc.y(z);
+        ctx.strokeStyle = VOLC(q.ws); ctx.lineWidth = 1.4 + Math.min(2.2, q.ws / 22); arrow(ctx, x - 8, y, q.wd, 13); ctx.fillText(Math.round(q.ws), x + 1, y); } } }
+  /* plafond estimé des thermiques, heure par heure */
+  if(th && !partP(P)){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
+    for(let i = 0; i < n; i++){ const t = s.is_day[i] === 0 ? null : thermal(hourOf(P, i)).top;
+      if(t == null || t < 30){ on = false; continue; } const x = i*PXH + PXH/2, y = sc.y(P.elev + t); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; }
+    ctx.stroke(); ctx.setLineDash([]); }
+  ctx.lineWidth = 1.3;
   /* lignes du haut : icône, température, vent au sol */
   ctx.textAlign = 'center';
   for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % 2) continue;
@@ -1227,53 +1275,43 @@ function renderMeteo(){
     if(s.wind_direction_10m[i] != null){ ctx.strokeStyle = ink; arrow(ctx, x, Y.w + 7, s.wind_direction_10m[i], 12); }
     ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.fillText(r0(s.wind_gusts_10m[i]), x, Y.w + 23);
   }
-  /* précipitations */
-  const pmax = pMax(P);
+  /* précipitations : pluie en mm (bleu) et neige en cm (violet) sur la même graduation ; une heure mêlée empile les deux */
+  const pmax = pMax(P), kp = (Y.pH - 4) / pmax, yb = Y.p + Y.pH;
   ctx.strokeStyle = grid; ctx.lineWidth = 1; [0, .5].forEach(f => { const y = Math.round(Y.p + 4 + f * (Y.pH - 4)) + .5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
-  ctx.strokeStyle = axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Y.p + Y.pH + .5); ctx.lineTo(W, Y.p + Y.pH + .5); ctx.stroke();
+  ctx.strokeStyle = axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, yb + .5); ctx.lineTo(W, yb + .5); ctx.stroke();
   const rain = css('--accent'), snow = css('--snow');
+  const bar = (i, y, h, col, top) => { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(i*PXH + 1, y - h, PXH - 2, h, top ? [3,3,0,0] : 0) : ctx.rect(i*PXH + 1, y - h, PXH - 2, h); ctx.fill(); };
   for(let i = 0; i < n; i++){
-    const p = s.precipitation[i] || 0; if(p <= 0) continue;
-    const hgt = Math.max(2, p / pmax * (Y.pH - 4));
-    ctx.fillStyle = (s.snowfall[i] || 0) > 0 ? snow : rain;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(i*PXH + 1, Y.p + Y.pH - hgt, PXH - 2, hgt, [3,3,0,0]) : ctx.rect(i*PXH + 1, Y.p + Y.pH - hgt, PXH - 2, hgt); ctx.fill();
-    /* valeur en mm au-dessus de la barre */
-    if(p >= .2){ ctx.fillStyle = ink; ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p < 10 ? r1(p) : r0(p), i*PXH + PXH/2, Math.max(Y.p + 5, Y.p + Y.pH - hgt - 6)); }
+    const q = prOf(s, i); if(q.rn <= 0 && q.sn <= 0) continue;
+    const hr = q.rn > 0 ? Math.max(2, q.rn * kp) : 0, hs = q.sn > 0 ? Math.max(2, q.sn * kp) : 0, gap = hr && hs ? 1.5 : 0;
+    if(hr) bar(i, yb, hr, rain, !hs); if(hs) bar(i, yb - hr - gap, hs, snow, true);
+    /* valeur au-dessus de la barre : mm de pluie ou cm de neige, selon ce qui domine */
+    const v = Math.max(q.rn, q.sn); if(v >= .2){ ctx.fillStyle = ink; ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(v < 10 ? r1(v) : r0(v), i*PXH + PXH/2, Math.max(Y.p + 5, yb - hr - gap - hs - 6)); }
   }
-  ctx.fillStyle = ink2; ctx.textAlign = 'left'; ctx.font = '10px system-ui,sans-serif';
-  /* créneaux par sport ; tant que le vent et les nuages en altitude ne sont pas lus : bande neutre et mention d'attente, répétée pour rester visible en faisant défiler */
-  if(partP(P)){ ctx.fillStyle = grid; ctx.fillRect(0, Y.s + 2, W, Y.sH - 4); ctx.fillStyle = ink2; ctx.font = '11px system-ui,sans-serif';
-    for(let x = 8; x < W; x += 340){ ctx.fillText('Vent et nuages en altitude : lecture en cours…', x, sc.y(sc.hi) + 14); ctx.fillText('score en cours de calcul…', x, Y.s + Y.sH / 2); } }
+  /* créneaux du sport choisi ; tant que le vent et les nuages en altitude ne sont pas lus : bande neutre, sans texte */
+  if(partP(P)){ ctx.fillStyle = grid; ctx.fillRect(0, Y.s + 2, W, Y.sH - 4); }
   else for(let i = 0; i < n; i++){ ctx.fillStyle = css(cls(P.score[S.sport][i])); ctx.fillRect(i*PXH + .5, Y.s + 2, PXH - 1, Y.sH - 4); }
-  /* jours */
-  ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
-  const pill = (txt, x) => { const w = ctx.measureText(txt).width + 12; ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, Y.day + 1, w, 17, 5) : ctx.rect(x, Y.day + 1, w, 17); ctx.fill(); ctx.fillStyle = css('--card'); ctx.fillText(txt, x + 6, Y.day + 10); };
+  /* jours et heures du bas (ceux du haut sont dans l'en-tête figé) */
+  ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'center';
   P.days.forEach((d, k) => {
-    const x = d.i0 * PXH, lab = new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'});
-    /* trait épais à minuit, nom du jour en étiquette pleine au début du jour et rappelé à midi */
+    const x = d.i0 * PXH;
     if(k){ ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H_TOTAL); ctx.stroke(); ctx.lineWidth = 1; }
-    ctx.font = '600 12px system-ui,sans-serif'; ctx.textAlign = 'left';
-    if((d.i1 - d.i0 + 1) * PXH > ctx.measureText(lab).width + 20) pill(lab, x + 4);
-    const noon = d.i0 + 12 - (+P.time[d.i0].slice(11, 13)); if(noon > d.i0 + 8 && noon + 5 <= d.i1) pill(lab, noon * PXH);
-    ctx.fillStyle = ink2; ctx.font = '10px system-ui,sans-serif';
-    ctx.textAlign = 'center';
     for(let i = d.i0; i <= d.i1; i++){
       const hh = +P.time[i].slice(11,13), xc = i*PXH + PXH/2;
-      ctx.strokeStyle = axis; ctx.beginPath();
-      ctx.moveTo(xc, Y.hr + 13); ctx.lineTo(xc, Y.hr + (hh % 2 === 0 ? 17 : 15)); ctx.moveTo(xc, Y_HR2); ctx.lineTo(xc, Y_HR2 + (hh % 2 === 0 ? 4 : 2)); ctx.stroke();
-      if(hh % 2 === 0){ ctx.fillText(hh + ' h', xc, Y.hr + 6); ctx.fillText(hh + ' h', xc, Y_HR2 + 11); }
-      if(hh % 6 === 0 && hh){ ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(i*PXH + .5, Y.ico); ctx.lineTo(i*PXH + .5, Y_HR2); ctx.stroke(); }
+      ctx.strokeStyle = axis; ctx.beginPath(); ctx.moveTo(xc, Y_HR2); ctx.lineTo(xc, Y_HR2 + (hh % 2 === 0 ? 4 : 2)); ctx.stroke();
+      if(hh % 2 === 0) ctx.fillText(hh + ' h', xc, Y_HR2 + 11);
+      if(hh % 6 === 0 && hh){ ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(i*PXH + .5, 0); ctx.lineTo(i*PXH + .5, Y_HR2); ctx.stroke(); }
     }
-    ctx.textAlign = 'left';
-    ctx.font = '600 12px system-ui,sans-serif';
   });
   $('#cross').style.height = H_TOTAL + 'px';
   $('#ccNote').textContent = P.ccEst ? 'Nébulosité par niveau estimée d\'après l\'humidité relative pour ce modèle.' : '';
+  renderMHead();
 }
 function renderDetail(){
   const P = S.P, i = S.sel, s = P.s;
   renderSnd();
   $('#cross').style.left = (i*PXH + PXH/2) + 'px';
+  { const e = $('#selH'); e.style.left = clamp(i*PXH + PXH/2, 16, P.n * PXH - 16) + 'px'; e.textContent = (+P.time[i].slice(11, 13)) + ' h'; }
   const pt = partP(P), na = P.st === 0, wtx = pt ? 'lecture en cours…' : 'indisponible pour l\'instant';
   const layers = na ? wtx : P.layers[i].map(l => `${r0(l.base/50)*50} → ${r0(l.top/50)*50} m (épaisseur ${r0((l.top-l.base)/50)*50} m, ${r0(l.cc)} %)`).join('<br>') || 'aucune couche ≥ 50 %';
   const sea = seaLayer(P.cols[i].filter(c => c.z > P.elev - 100));
@@ -4405,8 +4443,12 @@ function selectAt(e){
   S.sel = clamp(Math.floor((e.clientX - r.left) / PXH), 0, S.P.n - 1); selLate = false; renderDetail();
 }
 $('#cv').addEventListener('pointermove', e => { if(e.pointerType === 'mouse') selectAt(e); });
-$('#cv').addEventListener('click', e => { selectAt(e); if(!S.P || !mapTimes) return;
-  const k = mapTimes.findIndex(t => t.slice(0,13) === S.P.time[S.sel].slice(0,13)); if(k >= 0 && k !== mapT) setMapT(k); });
+const cvTap = e => { selectAt(e); if(!S.P || !mapTimes) return;
+  const k = mapTimes.findIndex(t => t.slice(0,13) === S.P.time[S.sel].slice(0,13)); if(k >= 0 && k !== mapT) setMapT(k); };
+$('#cv').addEventListener('click', cvTap); $('#mhIn').addEventListener('click', cvTap);
+$('#scroll').addEventListener('scroll', mhSync, {passive: true});
+if(window.ResizeObserver) new ResizeObserver(mhTop).observe($('#sheet .sheethead')); window.addEventListener('resize', mhTop);
+$('#mgTh').addEventListener('change', e => { MGTH = e.target.checked; store.set('mm_mgth', MGTH); if(S.P){ renderGutter(); renderMeteo(); } });
 function cmpAt(e){ const cv = $('#cc'); if(!cv._x) return; S.cmpSel = cv._x(e.clientX - cv.getBoundingClientRect().left); renderCompare(); }
 $('#cc').addEventListener('pointermove', e => { if(e.pointerType === 'mouse' || e.buttons) cmpAt(e); });
 $('#cc').addEventListener('pointerdown', cmpAt);
