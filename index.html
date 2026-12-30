@@ -336,7 +336,7 @@ section{animation:pop .2s ease-out}
 .hrs .ic0{width:28px;height:28px}
 .hrs.pre button{opacity:.55}
 /* page d'un point en cours de lecture (classe nop, posée à l'ouverture d'un autre lieu) : rien du lieu précédent ne reste lisible sous le nouveau nom */
-.sheet.nop #tr,.sheet.nop #trSum,.sheet.nop #wk,.sheet.nop #wkKey,.sheet.nop #srcNote,.sheet.nop #volLine,.sheet.nop #win,.sheet.nop #winNote,.sheet.nop #sunT,.sheet.nop #sunDirect,.sheet.nop #mhead,.sheet.nop .meteo,.sheet.nop #ccNote,.sheet.nop #sndBox,.sheet.nop #detail,.sheet.nop #snowTiles,.sheet.nop #snow,.sheet.nop #cc,.sheet.nop #mleg,.sheet.nop #mleg2,.sheet.nop #agg{visibility:hidden}
+.sheet.nop #tr,.sheet.nop #trSum,.sheet.nop #wkSport,.sheet.nop #wk,.sheet.nop #wkKey,.sheet.nop #srcNote,.sheet.nop #volLine,.sheet.nop #win,.sheet.nop #winNote,.sheet.nop #sunT,.sheet.nop #sunDirect,.sheet.nop #mhead,.sheet.nop .meteo,.sheet.nop #ccNote,.sheet.nop #sndBox,.sheet.nop #detail,.sheet.nop #snowTiles,.sheet.nop #snow,.sheet.nop #cc,.sheet.nop #mleg,.sheet.nop #mleg2,.sheet.nop #agg{visibility:hidden}
 .wk button{display:grid;grid-template-columns:58px 30px 1fr 54px 52px 12px 28px;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--grid);background:none;color:var(--ink);padding:8px 2px;font-size:13.5px;text-align:left;cursor:pointer}
 .wk button:first-child{border-top:0}
 .wk button:disabled{cursor:default;color:var(--ink);opacity:.8}
@@ -351,6 +351,11 @@ section{animation:pop .2s ease-out}
 .rel b.on{background:var(--ink);opacity:1}
 .trr{display:grid;grid-template-columns:58px 30px 1fr auto 28px;align-items:center;gap:6px;border-top:1px solid var(--grid);padding:8px 2px;font-size:13.5px}
 .trr:first-child{border-top:0}
+.wksp{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;color:var(--ink2)}
+.wksp button{width:38px;height:34px;display:grid;place-items:center;border:1.5px solid transparent;border-radius:10px;background:var(--soft);color:var(--ink2);cursor:pointer;padding:0}
+.wksp button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.snsp{display:block;margin:6px 0 2px;max-width:100%}.snsp text{font:10px system-ui,-apple-system,Segoe UI,sans-serif;fill:#666}
+.msn .snsp text{fill:var(--ink2)}
 .wkk{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--ink2);margin:8px 0 0}
 .synhead .btn{flex:0 0 auto;width:44px;height:40px;font-size:19px;padding:0;color:#f6b400;background:var(--page)}
 .synhead .btn[aria-pressed=true]{background:var(--page);border-color:#f6b400;color:#f6b400}
@@ -554,10 +559,10 @@ header{border-width:0 0 1px}
       <div class="mapleg" id="legend" role="button" tabindex="0"></div>
       <div class="tpanel" id="tpanel">
       <div class="tbar">
-        <button class="nav" id="dayPrev" aria-label="Jour précédent">‹</button>
+        <button class="nav" id="dayPrev" aria-label="Heure précédente">‹</button>
         <b id="mapTime">—</b>
         <button class="nav" id="playBtn" aria-label="Faire défiler les heures" aria-pressed="false"></button>
-        <button class="nav" id="dayNext" aria-label="Jour suivant">›</button>
+        <button class="nav" id="dayNext" aria-label="Heure suivante">›</button>
       </div>
       <div class="days" id="days"></div>
       <input id="mapHour" type="range" min="0" max="23" value="0" aria-label="Heure">
@@ -594,6 +599,7 @@ header{border-width:0 0 1px}
     <div class="card">
       <h2>7 jours</h2>
       <div class="wk" id="wk"></div>
+      <div class="wksp" id="wkSport" role="group" aria-label="Sport des créneaux"></div>
       <p class="wkk" id="wkKey"></p>
       <details class="fold"><summary>Fiabilité : comment c'est calculé</summary><p class="muted">De 1 à 5 barres. L'appli compare la prévision affichée aux autres modèles disponibles ce jour-là (jusqu'à cinq : AROME, ARPEGE, ECMWF, GFS, GEM) pour la température maximale, le cumul de précipitations et les nuages de la journée, puis y ajoute la probabilité de précipitations des 51 scénarios de l'ensemble européen (ECMWF). Cinq barres : tout concorde. Une ou deux : les modèles divergent, la prévision peut encore changer. Au-delà de quatre jours, quatre barres au plus. C'est un indice d'accord calculé par l'appli, pas une garantie.</p></details>
     </div>
@@ -868,14 +874,14 @@ header{border-width:0 0 1px}
     <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couche « Pentes » : carte des pentes de l'IGN (relief à maille de 5 m), en France et dans une bande d'une vingtaine de kilomètres au-delà des frontières ; plus loin, les pentes sont calculées sur un relief plus grossier, qui lisse les petites barres et les couloirs et sous-estime les pentes. « Itinéraires ski » : traces de randonnée hivernale relevées par l'IGN dans les Alpes et les Pyrénées, indicatives, sans égard aux conditions du jour. « Ombres du relief » : calculées sur un relief à maille d'environ 10 à 50 m. Aucune de ces couches ne remplace la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile gris : le terrain est dans le nuage. Voile blanc : le terrain est sous les nuages (plus il est marqué, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
+      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile gris : le terrain est dans le nuage ou sous les nuages (plus il est marqué, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>Neige mesurée</b> (étiquettes sombres, en cm) : hauteur de neige au sol relevée aux postes du réseau nivo-météorologique de Météo-France (stations de ski ; relevés publiés le lendemain matin, donc vieux d'un à deux jours) et, en Suisse, mesure manuelle de 7 h de MétéoSuisse. Une mesure vaut pour l'emplacement du poste ; les postes sans neige sont estompés et n'apparaissent qu'en zoomant. L'onglet Neige d'un point donne les trois postes les plus proches, à moins de 30 km.</p>
     <p class="muted"><b>Ma balise</b> (repère rond bleu, avec sa température) : votre station météo personnelle, lue chez Weather Underground, où elle envoie ses mesures. Touchez le repère pour ses mesures et ses relevés sur 24 h ou 7 jours. Repère gris : aucune mesure reçue depuis plus d'une heure.</p>
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v43</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v44</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -2498,7 +2504,7 @@ function renderTime(){
   $('#mapHour').max = Math.min(23, mapTimes.length - 1 - d * 24); $('#mapHour').value = mapT % 24;
   const dk = mapTimes[mapT].slice(0, 10); if(!dayTxt[dk]) dayTxt[dk] = new Date(dk + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'short'});
   $('#mapTime').textContent = dayTxt[dk] + ' · ' + (mapT % 24) + ' h';
-  $('#dayPrev').disabled = d === 0; $('#dayNext').disabled = d >= nd - 1; dayTrack();
+  $('#dayPrev').disabled = mapT <= 0; $('#dayNext').disabled = mapT >= mapTimes.length - 1; dayTrack();
   const ch = $('#days').children; if(ch.length !== nd) renderDays(); else for(let k = 0; k < nd; k++) ch[k].setAttribute('aria-pressed', k === d);
 }
 /* frise des jours : un bouton par jour, avec le temps dominant et le cumul de pluie au lieu de référence (la ville affichée la plus proche du centre), lus dans les
@@ -3452,7 +3458,7 @@ function renderLegend(){
   if(LAY.wx && mapParam === 'temp') out.push('<b>Température au sol, °C</b>' + [['< −10', -12], ['−10 à −5', -8], ['−5 à 0', -3], ['0 à 5', 2], ['5 à 10', 7], ['10 à 15', 12], ['15 à 20', 17], ['20 à 25', 22], ['≥ 25', 27]].map(a => sw(TEMPP.filter(p => p[0] <= a[1]).pop()[2], a[0])).join('') + '<br>à 2 m du sol, à l\'heure choisie, ramenée à l\'altitude du terrain');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
-  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(84,94,114,.62)', 'dans le nuage') + sw('rgba(252,252,254,.6)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
+  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(112,122,142,.58)', 'terrain dans les nuages ou dessous') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join('') + '<br>carte de l\'IGN ; au-delà, calcul plus grossier,<br>qui sous-estime les pentes');
   if(LAY.trace) out.push('<b>Itinéraires hivernaux</b>' + sw('#003dc4', 'à ski ou à raquettes (IGN)') + '<br>en pointillé : passage délicat<br>indicatifs : ne disent rien des conditions');
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
@@ -4683,7 +4689,7 @@ function drawSea(){
   if(!map || !LAY.sea || !seaTiles) return;
   const ms = clMs(), e = CLD.rdy.get(ms), ok = e && sfIn(e.box);
   if(!ok && CLD.fail !== ms){ clearTimeout(CLD.tm); CLD.tm = setTimeout(() => { if(LAY.sea && !(CLD.rdy.get(clMs()) && sfIn(CLD.rdy.get(clMs()).box))) loadSea(); }, 250); return; }
-  const cur = ok ? e : null; if(cur) CLD.note = ''; $('#seaInfo').textContent = CLD.note || 'Couverture nuageuse · ' + OM_NAME[cur.model] + ' · gris : dans le nuage, blanc : sous les nuages · touchez la carte pour le détail';
+  const cur = ok ? e : null; if(cur) CLD.note = ''; $('#seaInfo').textContent = CLD.note || 'Couverture nuageuse · ' + OM_NAME[cur.model] + ' · touchez la carte pour savoir si le lieu est dans le nuage ou dessous';
   if(CLD.cur === cur && CLD.drawn === liveTiles.size) return; CLD.cur = cur; CLD.drawn = liveTiles.size;
   liveTiles.forEach((cv, key) => { const el = demCache.get(key); if(el) paintSea(cv, el, cv._c); });
 }
@@ -4731,8 +4737,9 @@ function paintSea(cv, el, c){
       const vi = ((tin[q0] * sb + tin[q0 + 1] * tb) * w00 + (tin[q1] * sb + tin[q1 + 1] * tb) * w10 + (tin[q2] * sb + tin[q2 + 1] * tb) * w01 + (tin[q3] * sb + tin[q3 + 1] * tb) * w11) / 255;
       const va = ((tab[q0] * sb + tab[q0 + 1] * tb) * w00 + (tab[q1] * sb + tab[q1 + 1] * tb) * w10 + (tab[q2] * sb + tab[q2 + 1] * tb) * w01 + (tab[q3] * sb + tab[q3 + 1] * tb) * w11) / 255;
       /* v43 (demande du 30/12/2026) : figurés inversés et plus transparents. Gris : le terrain est dans le nuage ; blanc : il est sous les nuages */
-      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va * .6, sI * .62);
-      d[o] = 252 - 168 * sI; d[o + 1] = 252 - 158 * sI; d[o + 2] = 254 - 140 * sI; d[o + 3] = al * 255;
+      /* v44 (demande du 31/12/2026 : « ne mets finalement qu'un seul figuré ») : un seul voile gris, que le terrain soit dans le nuage ou dessous ; plus il est marqué, plus le ciel est couvert */
+      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va, sI) * .58;
+      d[o] = 112; d[o + 1] = 122; d[o + 2] = 142; d[o + 3] = al * 255;
     }
   }
   ctx.putImageData(seaImg, 0, 0);
@@ -4848,10 +4855,11 @@ async function nivoFile(y){
   try{ return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text(); }catch(e){ throw new Error('fichier illisible'); }
 }
 async function nivoFr(){
-  const now = new Date(), y = now.getUTCFullYear(), ys = now.getUTCMonth() === 0 && now.getUTCDate() <= 6 ? [y - 1, y] : [y];
+  /* en janvier le fichier de l'année ne porte que quelques jours : celui de l'année précédente complète la courbe (v44) */
+  const now = new Date(), y = now.getUTCFullYear(), ys = now.getUTCMonth() === 0 || (now.getUTCMonth() === 1 && now.getUTCDate() <= 14) ? [y - 1, y] : [y];
   const res = await Promise.allSettled(ys.map(nivoFile)), ok = res.filter(q => q.status === 'fulfilled' && q.value);
   if(!ok.length){ const bad = res.find(q => q.status === 'rejected'); throw new Error(bad ? bad.reason.message : 'aucun relevé publié'); }
-  const P = new Map(), t0 = Date.now() - 9 * 864e5, num = v => v === '' || v == null || isNaN(+v) ? null : +v; let read = 0;
+  const P = new Map(), t0 = Date.now() - 46 * 864e5, num = v => v === '' || v == null || isNaN(+v) ? null : +v; let read = 0;
   ok.forEach(q => { const L = q.value.split('\n'), H = L[0].trim().split(';'), ix = k => H.indexOf(k), iT = ix('validity_time'), iH = ix('ht_neige'), iF = ix('ssfrai'), iId = ix('geo_id_wmo'), iN = ix('name'), iLa = ix('lat'), iLo = ix('lon'), iA = ix('Altitude');
     if(iT < 0 || iH < 0 || iId < 0 || iN < 0 || iLa < 0 || iLo < 0) return; read++;
     for(let k = 1; k < L.length; k++){ const c = L[k].split(';'); if(c.length < H.length) continue;
@@ -4870,7 +4878,9 @@ async function nivoFr(){
     let ref = null; p.o.forEach(o => { if(o.h == null) return; const d = Math.abs(last.t - 2592e5 - o.t); if(d <= 432e5 && (!ref || d < Math.abs(last.t - 2592e5 - ref.t))) ref = o; });
     /* neige fraîche : celle du relevé du matin (avant 10 h TU) du jour de la dernière mesure */
     const fr = p.o.find(o => o.f != null && day(o.t) === day(last.t) && new Date(o.t).getUTCHours() < 10);
-    out.push({src: 'Météo-France', name: nivoName(p.name) || 'Poste', lat: p.lat, lon: p.lon, alt: p.alt, h: last.h, t: last.t, f: fr ? fr.f : null, d3: ref ? last.h - ref.h : null}); });
+    /* courbe : la dernière hauteur relevée de chaque jour */
+    const sm = new Map(); p.o.forEach(o => { if(o.h != null) sm.set(day(o.t), [o.t, o.h]); });
+    out.push({src: 'Météo-France', name: nivoName(p.name) || 'Poste', lat: p.lat, lon: p.lon, alt: p.alt, h: last.h, t: last.t, f: fr ? fr.f : null, d3: ref ? last.h - ref.h : null, s: [...sm.values()]}); });
   return out;
 }
 async function nivoCh(){
@@ -4918,15 +4928,42 @@ async function snowNear(){
   if(!near.length){ const none = 'Aucun poste de mesure à moins de 30 km de ce point.', far = !inBox(NIVB, pl.lat, pl.lon, .4) && !inBox(CHB, pl.lat, pl.lon, .4);
     box.className = 'muted'; box.textContent = far ? none : note || (d.list.length ? none : 'Aucune mesure de moins de 5 jours : les postes relèvent la neige surtout de décembre à avril.'); return; }
   box.className = '';
-  box.innerHTML = near.map(a => { const p = a.p; return `<div class="msn"><b>${p.h} cm</b><div>${esc(p.name)}${p.alt ? ' · ' + r0(p.alt) + ' m' : ''} · à ${a.km < 1 ? 'moins de 1' : r0(a.km)} km<small>${snowWhen(p.t)}${p.f != null && p.f >= 1 ? ' · neige fraîche du matin : ' + p.f + ' cm' : ''}${p.d3 != null ? ' · ' + snowD3(p.d3) : ''}<br>${snowSrc(p)}</small></div></div>`; }).join('')
+  box.innerHTML = near.map(a => { const p = a.p; return `<div class="msn"><b>${p.h} cm</b><div>${esc(p.name)}${p.alt ? ' · ' + r0(p.alt) + ' m' : ''} · à ${a.km < 1 ? 'moins de 1' : r0(a.km)} km<small>${snowWhen(p.t)}${p.f != null && p.f >= 1 ? ' · neige fraîche du matin : ' + p.f + ' cm' : ''}${p.d3 != null ? ' · ' + snowD3(p.d3) : ''}<br><span class="asp" data-la="${p.lat}" data-lo="${p.lon}"></span>${snowSpark(p.s)}${snowSrc(p)}</small></div></div>`; }).join('')
     + (note ? `<p class="muted" style="margin:8px 0 0">${esc(note)}</p>` : '')
     + '<p class="muted" style="margin:8px 0 0">Mesures au sol : en France, relevés des stations de ski publiés le lendemain matin ; en Suisse, mesure de 7 h. Une mesure vaut pour l\u2019emplacement du poste, pas pour un autre versant ni une autre altitude.</p>';
+  aspFill(box);
 }
 /* nouveau lieu : l'encart est vidé ; même lieu relu (retour sur l'appli, reprise du réseau) : l'ancien contenu reste jusqu'au nouveau */
 function obsReset(){ obsSeq++; const b = $('#obsSnow'), pl = S.place; if(!pl || b.dataset.k !== pl.lat + ',' + pl.lon){ delete b.dataset.k; b.className = 'muted'; b.textContent = '—'; } if(sheetOpen() && S.pane === 'neige') snowNear().catch(() => {}); }
 /* couche de carte : un repère sombre par poste (mesure), hauteur de neige en cm ; estompé si la mesure a plus de 3 jours */
 const SNOWI = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>';
 let nivoSeq = 0;
+/* v44 (demande du 31/12/2026 : « ajoute si tu peux le versant d'exposition de la balise et un graphique de l'évolution des mesures ») */
+/* courbe des hauteurs de neige d'un poste (une valeur par jour, 45 jours au plus) : petit dessin SVG, hauteur minimale et maximale, première et dernière date */
+function snowSpark(s){
+  if(!s || s.length < 3) return '';
+  const W = 232, H = 74, x0 = 30, x1 = W - 6, y0 = 8, y1 = H - 18, t0 = s[0][0], t1 = s[s.length - 1][0], hs = s.map(a => a[1]), mn = Math.min(...hs), mx = Math.max(...hs), lo = Math.max(0, mn - 5), hi = Math.max(mx + 5, lo + 20);
+  const X = t => x0 + (x1 - x0) * (t1 > t0 ? (t - t0) / (t1 - t0) : 0), Y = h => y1 - (y1 - y0) * (h - lo) / (hi - lo), pts = s.map(a => X(a[0]).toFixed(1) + ',' + Y(a[1]).toFixed(1)).join(' '), dl = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', timeZone: 'Europe/Paris'});
+  return `<svg class="snsp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Hauteur de neige du ${dl(t0)} au ${dl(t1)} : de ${mn} à ${mx} cm"><path d="M${x0} ${Y(hi).toFixed(1)}H${x1}M${x0} ${Y(lo).toFixed(1)}H${x1}" stroke="#bbb" stroke-width="1" stroke-dasharray="2 3" fill="none"/>`
+    + `<polygon points="${X(t0).toFixed(1)},${y1} ${pts} ${X(t1).toFixed(1)},${y1}" fill="#257de0" opacity=".14"/><polyline points="${pts}" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${s.length <= 24 ? s.map(a => `<circle cx="${X(a[0]).toFixed(1)}" cy="${Y(a[1]).toFixed(1)}" r="1.7" fill="#257de0"/>`).join('') : ''}<circle cx="${X(t1).toFixed(1)}" cy="${Y(hs[hs.length - 1]).toFixed(1)}" r="3" fill="#257de0"/>`
+    + `<text x="${x0 - 4}" y="${(Y(hi) + 3.5).toFixed(1)}" text-anchor="end">${Math.round(hi)}</text><text x="${x0 - 4}" y="${(Y(lo) + 3.5).toFixed(1)}" text-anchor="end">${Math.round(lo)}</text><text x="${x0}" y="${H - 4}">${dl(t0)}</text><text x="${x1}" y="${H - 4}" text-anchor="end">${dl(t1)}</text><text x="${x0 + 2}" y="${y0 + 9}" opacity=".7">cm</text></svg>`;
+}
+/* Versant du poste : orientation et pente du terrain autour de sa position, calculées sur le relief mondial (tuiles terrarium au zoom 12, environ 27 m par point ;
+   différence d'altitude prise à 80 m de part et d'autre). Ce n'est pas une donnée du réseau de mesure : la position publiée d'un poste est arrondie et les postes
+   sont souvent posés sur un replat ; à lire comme le versant du secteur. */
+const ASPN = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'], aspC = new Map();
+function aspectAt(lat, lon){
+  const key = lat.toFixed(4) + ',' + lon.toFixed(4); if(aspC.has(key)) return aspC.get(key);
+  const pr = (async () => { const z = 12, n = 1 << z, R = Math.PI / 180, X = (lon + 180) / 360 * n, Y = (1 - Math.log(Math.tan(lat * R) + 1 / Math.cos(lat * R)) / Math.PI) / 2 * n, tx = Math.floor(X), ty = Math.floor(Y);
+    const m = await demMosaic(z, tx, ty); if(!m) return null; const px = 256 + Math.floor((X - tx) * 256), py = 256 + Math.floor((Y - ty) * 256), k = 3, res = tileRes(z, lat), at = (i, j) => m[(py + j) * 768 + px + i];
+    const e = at(k, 0), w = at(-k, 0), nn = at(0, -k), s = at(0, k); if([e, w, nn, s].some(v => !(v > -1e3))) return null;
+    const gx = (e - w) / (2 * k * res), gy = (nn - s) / (2 * k * res), sl = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI;   /* gx vers l'est, gy vers le nord ; le versant regarde vers le bas : −gradient */
+    return {sl, dir: ASPN[Math.round(((Math.atan2(-gx, -gy) * 180 / Math.PI + 360) % 360) / 45) % 8]}; })().catch(() => null);
+  aspC.set(key, pr); if(aspC.size > 300) aspC.delete(aspC.keys().next().value); return pr;
+}
+const aspTxt = a => !a ? '' : a.sl < 4 ? 'Terrain à peu près plat autour du poste (estimé d\u2019après le relief)' : 'Versant ' + a.dir + ', pente d\u2019environ ' + Math.round(a.sl) + '° (estimé d\u2019après le relief)';
+/* remplit les emplacements .asp d'un élément (fenêtre d'un repère, encart de l'onglet Neige) */
+function aspFill(root){ root.querySelectorAll('.asp[data-la]').forEach(el => { const la = +el.dataset.la, lo = +el.dataset.lo; el.removeAttribute('data-la'); aspectAt(la, lo).then(a => { el.textContent = aspTxt(a); }); }); }
 async function loadNivo(){
   if(popIn(G.nivo)) return;
   const seq = ++nivoSeq;
@@ -4937,9 +4974,9 @@ async function loadNivo(){
   const b = map.getBounds(), now = Date.now(), z9 = map.getZoom() >= 9, vis = d.list.filter(p => (z9 || p.h > 0) && b.contains([p.lat, p.lon])).slice(0, 200);
   vis.forEach(p => { const old = now - p.t > 3 * 864e5, el = document.createElement('div');
     el.innerHTML = `<b>${esc(p.name)}</b>${p.alt ? ' · ' + r0(p.alt) + ' m' : ''}<br>Hauteur de neige : <b>${p.h} cm</b>` + (p.f != null ? `<br>Neige fraîche au relevé du matin : ${p.f} cm` : '') + (p.d3 != null ? `<br>Évolution : ${snowD3(p.d3)}` : '')
-      + `<br><span style="color:#666">${snowSrc(p)} · ${snowWhen(p.t)}${old ? ' (ancien)' : ''}</span>${p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Fiche de la station</a>` : ''}<br>`;
+      + snowSpark(p.s) + `<span class="asp" data-la="${p.lat}" data-lo="${p.lon}" style="display:block;color:#444"></span><span style="color:#666">${snowSrc(p)} · ${snowWhen(p.t)}${old ? ' (ancien)' : ''}</span>${p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Fiche de la station</a>` : ''}<br>`;
     el.appendChild(pick(p.lat, p.lon, p.name, p.alt));
-    L.marker([p.lat, p.lon], {title: p.name, icon: L.divIcon({className: '', iconSize: [58, 22], html: `<div class="bz obs hsn" style="opacity:${old ? .5 : p.h ? 1 : .62}">${p.h ? SNOWI : ''}${p.h}<small>cm</small></div>`})}).bindPopup(el).addTo(G.nivo); });
+    L.marker([p.lat, p.lon], {title: p.name, icon: L.divIcon({className: '', iconSize: [58, 22], html: `<div class="bz obs hsn" style="opacity:${old ? .5 : p.h ? 1 : .62}">${p.h ? SNOWI : ''}${p.h}<small>cm</small></div>`})}).bindPopup(el, {minWidth: p.s && p.s.length > 2 ? 236 : 50}).on('popupopen', () => aspFill(el)).addTo(G.nivo); });
   dense();
   const miss = d.miss.filter(m => m !== 'MétéoSuisse' || chView()), low = miss.filter(m => m !== 'Météo-France' || !d.old);
   const txt = [vis.length ? '' : d.list.length ? 'aucun poste ' + (z9 ? '' : 'enneigé ') + 'dans la zone affichée' : d.miss.length ? '' : 'aucune mesure récente', low.length ? 'source indisponible : ' + low.join(', ') : '', low.length < miss.length ? 'postes français illisibles sur ce navigateur (trop ancien)' : ''].filter(Boolean).join(' · ');
@@ -5054,7 +5091,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v43 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v44 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5217,6 +5254,8 @@ function renderJour(){
     $('#hrs').innerHTML = h; $('#hrs').classList.remove('pre');
     const wkk = S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2), wkc = JR.wk.get(wkk), D = wkc && wkc.d, RL = JR.rel.get(wkk), spn = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase();
     renderTrend(JR.tr.get(wkk), D);
+    /* v44 : le sport dont la pastille donne le créneau se choisit ici même */
+    $('#wkSport').innerHTML = '<span>Créneaux pour</span>' + SPORTS.map(([k, nm]) => `<button data-k="${k}" aria-pressed="${k === S.sport}" aria-label="${nm}" title="${nm}">${cfgSvg(CFG_ICD[k], 19)}</button>`).join('');
     $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><i class="dot all" style="margin-right:7px"></i>toute la journée favorable</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
     /* pastille du jour : le meilleur niveau tenu deux heures de jour d'affilée, heures à venir seulement pour le jour en cours. Même règle que le créneau
        favorable (bestWindow) : une pastille verte veut dire qu'un créneau existe dans l'onglet Créneaux, une heure isolée ne suffit pas. */
@@ -5245,6 +5284,7 @@ function pickHour(i){
 }
 $('#hrs').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.dataset.i != null) pickHour(+b.dataset.i); });
 $('#win').addEventListener('click', e => { const c = e.target.closest('i[data-i]'), r = e.target.closest('.crr'), i = c ? +c.dataset.i : r ? +r.dataset.i : -1; if(i >= 0) pickHour(i); });
+$('#wkSport').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(b && b.dataset.k !== S.sport) setSport(b.dataset.k); });
 $('#wk').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b || !S.P) return; const P = S.P, q = P.days[+b.dataset.k], hh = +P.time[S.sel].slice(11, 13); let i = q.i0; for(let x = q.i0; x <= q.i1; x++) if(+P.time[x].slice(11, 13) <= hh) i = x; pickHour(i); });
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
 function setSport(k){
@@ -5849,8 +5889,9 @@ $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
 $('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif === 'auto' ? 'auto' : {p: S.place.lat + ',' + S.place.lon, id: +S.massif}); refreshBera().catch(() => {}); });
 $('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); if(S.P) refreshBera().catch(() => {}); });
 $('#mapHour').addEventListener('input', e => { play(false); setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)); });
-$('#dayPrev').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT - 24); });
-$('#dayNext').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT + 24); });
+/* v44 (demande du 31/12/2026) : les flèches changent d'heure, plus de jour (à minuit elles passent au jour voisin) ; le jour se choisit dans la frise */
+$('#dayPrev').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT - 1); });
+$('#dayNext').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT + 1); });
 $('#playBtn').addEventListener('click', () => play(!playT)); play(false);
 $('#days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !mapTimes) return; play(false); tapT = Date.now(); setMapT(Math.min(+b.dataset.d * 24 + mapT % 24, mapTimes.length - 1)); });
 /* balayage horizontal du bandeau (titre ou frise) : jour suivant ou précédent */
