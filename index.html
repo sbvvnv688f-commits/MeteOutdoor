@@ -668,7 +668,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
           <label title="Vent moyen et rafales"><input type="radio" name="wx" value="wind"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h10a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/></svg><span>Vent</span></label>
           <label title="Pluie de l'heure en mm, neige en cm"><input type="radio" name="wx" value="rain"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14h10a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.3 1.2A3 3 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg><span>Pluie</span></label>
           <label title="Vent en altitude"><input type="radio" name="wx" value="alt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h8a2.5 2.5 0 1 0-2.5-2.5M3 15h7M3 19h5M18 20V5M14.5 8.5 18 5l3.5 3.5"/></svg><span>Vent altitude</span></label>
-          <label title="Neige fraîche sur 72 h et isotherme 0 °C"><input type="radio" name="wx" value="snow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Neige 72 h</span></label>
+          <label title="Neige fraîche cumulée entre maintenant et l'heure choisie"><input type="radio" name="wx" value="snow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Cumul neige</span></label>
           <label title="Plafond estimé des thermiques, le plus haut de la journée" class="volonly"><input type="radio" name="wx" value="plaf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M12 20V10M8 13.5 12 10l4 3.5"/></svg><span>Plafond</span></label>
           <label title="Regel de la nuit et heure de dégel du jour choisi"><input type="radio" name="wx" value="regel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/></svg><span>Regel</span></label>
           <label title="Aucune météo sur la carte"><input type="radio" name="wx" value="off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg><span>Rien</span></label>
@@ -3160,7 +3160,7 @@ function renderLegend(){
   else if(LAY.wx && mapParam === 'wind') out.push('<b>Vent moyen / rafales, km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join(''));
   else if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + ALTN[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
   if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') + '<br>chiffres : pluie en mm, neige en cm');
-  if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Neige prévue, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>cumul entre maintenant et l\'heure choisie' : '<b>Neige fraîche prévue, cm</b>cumul des 72 h avant l\'heure choisie ; dessous, isotherme 0 °C');
+  if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Cumul de neige prévu, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>neige fraîche entre maintenant et l\'heure choisie en bas' : '<b>Cumul de neige prévu, cm</b>entre maintenant et l\'heure choisie en bas ; dessous, isotherme 0 °C');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
   if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(252,252,254,.95)', 'dans le nuage') + sw('rgba(84,94,114,.7)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
@@ -3372,7 +3372,7 @@ function wxHtml(h, par){
     let dg = ''; if(tmin <= 0){ let k = -1; for(let i = d0 + 6; i <= Math.min(h.time.length - 1, d0 + 18); i++) if(h.temperature_2m[i] > 0){ k = i - d0; break; } dg = `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">${k < 0 ? 'reste gelé' : 'dégel ' + k + ' h'}</span></div>`; }
     return `<div class="bz" style="border-color:${q[0]};margin:0 auto;padding-left:5px">${q[1]} ${r0(tmin)}°</div>` + dg; }
   if(par === 'rain'){ const pr = h.precipitation[mapT] || 0, sn = (h.snowfall[mapT] || 0) > 0; return pr > 0 ? `<div class="e">${ico(sn ? 73 : 63, 28)}</div><div class="t">${prTxt(pr, h.snowfall[mapT] || 0)}</div>` : '<div class="t" style="opacity:.6">0</div>'; }
-  if(par === 'snow'){ let cm = 0; for(let i = Math.max(0, mapT - 71); i <= mapT; i++) cm += h.snowfall[i] || 0; const z = h.freezing_level_height && h.freezing_level_height[mapT];
+  if(par === 'snow'){ let cm = 0; { const s = new Date(Date.now() + mapOff * 1000).toISOString().slice(0, 13), i0 = mapTimes ? mapTimes.findIndex(t => t.slice(0, 13) === s) : -1; for(let i = Math.max(0, i0 + 1); i <= mapT; i++) cm += h.snowfall[i] || 0; } const z = h.freezing_level_height && h.freezing_level_height[mapT];
     return (cm >= .5 ? `<div class="e">${ico(73, 22)}</div>` : '') + `<div class="t"${cm >= .5 ? '' : ' style="opacity:.6"'}>${cm >= .5 ? r0(cm) + ' cm' : '0'}</div>` + (z != null ? `<div style="margin-top:1px"><span class="t" style="font-weight:400;font-size:10.5px">0° ${r0(z / 50) * 50} m</span></div>` : ''); }
   { const pr = h.precipitation[mapT] || 0; return `<div class="e">${ico(h.weather_code[mapT], 30, h.is_day && h.is_day[mapT] === 0)}</div><div class="t">${r0(h.temperature_2m[mapT])}°${pr >= .1 ? ' · ' + prTxt(pr, (h.snowfall && h.snowfall[mapT]) || 0) : ''}</div>`; }
 }
@@ -3709,8 +3709,8 @@ function ifsShown(){
   if(k){ const e = SF.rdy.get(sfKey(k) + '|' + mapMs()); return !!(e && e.f && e.f.model === OM_IFS); }
   return LAY.wx && mapParam === 'wx' && WXF.src[mapT] === OM_IFS;
 }
-function wxNote(msg){ setInfo('wx', msg || (ifsShown() ? IFS_NOTE : '')); }
-function wxNoteTick(){ const cur = info.wx || '', on = ifsShown(); if((cur === '' && on) || (cur === IFS_NOTE && !on)) wxNote(''); }
+function wxNote(msg){ setInfo('wx', msg || sfSnowNote() || (ifsShown() ? IFS_NOTE : '')); }
+function wxNoteTick(){ const cur = info.wx || '', want = sfSnowNote() || (ifsShown() ? IFS_NOTE : ''); if(cur !== want && (cur === '' || cur === IFS_NOTE || cur === IFS_SNOW || /^Cumul de neige/.test(cur))) wxNote(''); }
 /* valeur interpolée en un point (NaN hors de la fenêtre) */
 const omAt = (f, lat, lon) => { const y = (lat - f.la) / f.dy, x = (lon - f.lo) / f.dx, y0 = Math.floor(y), x0 = Math.floor(x); if(y0 < 0 || x0 < 0 || y0 >= f.h - 1 || x0 >= f.w - 1) return NaN;
   const i = y0 * f.w + x0, fy = y - y0, fx = x - x0, d = f.d; return (d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + f.w] * (1 - fx) + d[i + f.w + 1] * fx) * fy; };
@@ -4054,30 +4054,61 @@ async function sfLoad(){
   }catch(e){ if(seq === SF.seq){ SF.note = 'Surface indisponible (' + e.message + ') : valeurs aux villes seulement.'; sfUp(false); sfDraw(); } }
   finally{ quiet(); if(seq === SF.seq){ wxNote(SF.note); if(SF.note && LAY.wx) loadWx(); } }
 }
-/* neige : cumul entre maintenant et chaque heure à venir (72 h au plus) */
+/* Neige : cumul entre maintenant et l'heure choisie dans la frise, jusqu'au bout de celle-ci (demande du 30/12/2026 : « si je sélectionne jeudi 15 h, je veux voir
+   le cumul entre aujourd'hui et jeudi 15 h »). Jusqu'à la v34 le cumul s'arrêtait à la fin du premier modèle (44 h pour AROME, relevé du 30/12/2026) et restait
+   figé au-delà, sans rien dire. Les modèles s'enchaînent heure par heure comme pour le reste de la carte (omPick : AROME, puis ARPEGE jusqu'à 4 jours, puis ECMWF),
+   chacun ramené à la grille du premier. Gardé : un cumul par heure pendant 48 h, puis un toutes les 3 h (interpolé entre les deux), par pas de 0,02 cm sur
+   16 bits, pour ne pas tenir plus de mémoire qu'avant. SF.sn : e (cumuls, lisibles par omAt), ifs (première heure venue d'ECMWF), done, p (lecture en cours). */
+const SN_K = .02, IFS_SNOW = 'Au-delà de 4 jours : cumul prolongé avec le modèle ECMWF (maille de 28 km), moins précis en montagne.';
 async function sfSnow(seq){
   const box = sfBox(), now = Math.floor(Date.now() / 36e5) * 36e5; let c = SF.sn;
   /* un cumul complet (done) ou en cours de lecture (p) est repris ; un cumul interrompu par une panne ou un changement de mode est refait (les heures déjà lues
      restent en mémoire) : avant le 29/12/2026 il passait pour complet, et la couche restait estompée jusqu'à l'heure suivante */
   if(!(c && c.t0 === now && sfIn(c.box) && (c.done || c.p))){
-    const model = await omPick(box, now + 36e5, false); if(!model) throw new Error('hors échéance');
-    const ix = await omIndex(model), ts = []; for(let t = now + 36e5; t <= Math.min(ix.t1, now + 72 * 36e5); t += 36e5) ts.push(t);
-    const q = c = SF.sn = {box, t0: now, cum: [], n: ts.length, done: false, p: null};
+    if(!await omPick(box, now + 36e5, false, true)) throw new Error('hors échéance');
+    const t1 = Math.max(now + 36e5, Date.parse(mapTimes[mapTimes.length - 1] + ':00Z') - mapOff * 1000);
+    const q = c = SF.sn = {box, t0: now, e: [], ifs: 0, done: false, p: null};
     q.p = (async () => {
-      for(let i = 0; i < ts.length; i += 8){
-        const a = await Promise.all(ts.slice(i, i + 8).map(t => omWin(model, t, 'snowfall_water_equivalent', box)));
+      /* les heures sont lues d'avance, plusieurs de front (20 tant que l'heure choisie n'est pas atteinte, 8 ensuite pour le reste de la semaine), et cumulées dans l'ordre */
+      let g = null, acc = null, t = now + 36e5, k = 0; const pend = [];
+      const get = x => (async () => { const m = await omPick(box, x, false, true); return m ? [m, await omWin(m, x, 'snowfall_water_equivalent', box)] : null; })();
+      const fill = () => { const cap = sfSnowAt(mapMs()) ? 8 : 20; while(pend.length < cap && t <= t1){ const pr = get(t); pr.catch(() => {}); pend.push([t, pr]); t += 36e5; } };
+      for(fill(); pend.length; fill()){
+        const [x, pr] = pend.shift(), r = await pr;
         if(SF.sn !== q || sfKind() !== 'snow') return;
-        a.forEach(w => { const pv = q.cum.length ? q.cum[q.cum.length - 1].d : null, d = new Float32Array(w.d.length); for(let n = 0; n < d.length; n++) d[n] = (pv ? pv[n] : 0) + (w.d[n] > 0 ? w.d[n] * .7 : 0); q.cum.push(Object.assign({}, w, {d})); });
-        sfDraw();
+        if(!r) break; /* plus aucun modèle ne couvre cette heure : le cumul s'arrête là */
+        const w = r[1], need = !sfSnowAt(mapMs());
+        if(!g){ g = w; acc = new Float32Array(w.d.length); }
+        if(w.w === g.w && w.h === g.h && Math.abs(w.la - g.la) < 1e-6 && Math.abs(w.lo - g.lo) < 1e-6 && Math.abs(w.dx - g.dx) < 1e-9){ const d = w.d; for(let n = 0; n < acc.length; n++) if(d[n] > 0) acc[n] += d[n] * .7; }
+        else for(let j = 0, n = 0; j < g.h; j++){ const la = g.la + j * g.dy; for(let i = 0; i < g.w; i++, n++){ const v = omAt(w, la, g.lo + i * g.dx); if(v > 0) acc[n] += v * .7; } }
+        if(r[0] === OM_IFS && !q.ifs) q.ifs = x;
+        if(Math.round((x - now) / 36e5) <= 48 || Math.round(x / 36e5) % 3 === 0 || x === t1){ const d = new Uint16Array(acc.length); for(let n = 0; n < d.length; n++) d[n] = Math.min(65535, Math.round(acc[n] / SN_K)); q.e.push(Object.assign({}, g, {d, t: x})); }
+        if(++k % 8 === 0 || (need && sfSnowAt(mapMs()))){ sfDraw(); wxNoteTick(); }
       }
-      q.done = true;
+      q.done = true; sfDraw(); wxNoteTick();
     })();
     q.p.then(() => { q.p = null; }, () => { q.p = null; });
   }
-  if(c.p) await c.p;
+  /* on n'attend que l'heure choisie : la suite de la semaine se lit en tâche de fond */
+  { const q = c; while(q.p && SF.sn === q && seq === SF.seq && !sfSnowAt(mapMs())) await Promise.race([q.p, new Promise(ok => setTimeout(ok, 150))]); }
   if(seq === SF.seq) sfDraw();
 }
-function sfSnowAt(ms){ const c = SF.sn; if(!c || !sfIn(c.box)) return null; const i = Math.round((ms - c.t0) / 36e5) - 1; return i < 0 ? {zero: true} : i < c.cum.length ? {w: c.cum[i]} : c.cum.length === c.n && c.n ? {w: c.cum[c.n - 1], end: true} : null; }
+/* cumul à une heure : {zero} avant maintenant, {w} sur une heure gardée, {w, w2, f} entre deux, {w, end} au-delà de ce que les modèles couvrent */
+function sfSnowAt(ms){
+  const c = SF.sn; if(!c || !sfIn(c.box)) return null; if(ms <= c.t0) return {zero: true}; const E = c.e, n = E.length; if(!n) return null;
+  if(ms > E[n - 1].t) return c.done ? {w: E[n - 1], end: true} : null;
+  let i = 0; while(E[i].t < ms) i++;
+  return E[i].t === ms || !i ? {w: E[i]} : {w: E[i - 1], w2: E[i], f: (ms - E[i - 1].t) / (E[i].t - E[i - 1].t)};
+}
+/* valeur du cumul en cm en un point */
+const snVal = (e, la, lo) => (e.w2 ? omAt(e.w, la, lo) * (1 - e.f) + omAt(e.w2, la, lo) * e.f : omAt(e.w, la, lo)) * SN_K;
+/* ce que la carte doit dire du cumul à l'heure choisie : heure passée, fin des champs, suite par ECMWF */
+function sfSnowNote(){
+  const c = SF.sn; if(sfKind() !== 'snow' || !c || !mapTimes || !sfIn(c.box)) return ''; const ms = mapMs(), n = c.e.length;
+  if(ms <= c.t0) return 'Cumul de neige : il part de maintenant, choisissez une heure à venir.';
+  if(c.done && n && ms > c.e[n - 1].t){ const d = new Date(c.e[n - 1].t + mapOff * 1000).toISOString(); return 'Cumul de neige : champs disponibles jusqu\u2019au ' + dayLabel(d.slice(0, 10)) + ' à ' + (+d.slice(11, 13)) + ' h seulement.'; }
+  return c.ifs && ms >= c.ifs ? IFS_SNOW : '';
+}
 /* trame à basse résolution (un point pour s pixels), agrandie avec lissage */
 function sfRaster(sz, s, fn){
   const W = Math.ceil(sz.x / s), H = Math.ceil(sz.y / s), lats = new Float64Array(H), lons = new Float64Array(W);
@@ -4125,8 +4156,8 @@ function sfDraw(){
   if(k === 'rain'){ const pr = f.precipitation, tt = f.temperature_2m; put(sfRaster(sz, 3, (la, lo) => { const p = omAt(pr, la, lo); return p >= .1 ? stepCol(omAt(tt, la, lo) < .8 ? SNOWP : RAINP, p) : 0; }));
     sfGrid(sz, 64, (x, y, la, lo) => { const p = omAt(pr, la, lo); if(p >= .1) sfText(c, r1(omAt(tt, la, lo) < .8 ? p * .7 : p), x, y); }); }
   else if(k === 'wind' || k === 'alt'){ const n = sfVars(k), fu = f[n[0]], fv = f[n[1]]; put(sfRaster(sz, 4, (la, lo) => { const u = omAt(fu, la, lo); return u === u ? stepCol(WINDP, Math.hypot(u, omAt(fv, la, lo)) * 3.6) : 0; })); sfArrows(c, sz, fu, fv); }
-  else if(k === 'snow'){ if(!e.zero){ const w = e.w; put(sfRaster(sz, 3, (la, lo) => { const v = omAt(w, la, lo); return v >= 1 ? stepCol(CUMP, v) : 0; }));
-      sfGrid(sz, 64, (x, y, la, lo) => { const v = omAt(w, la, lo); if(v >= 1) sfText(c, String(Math.round(v)), x, y); }); } }
+  else if(k === 'snow'){ if(!e.zero){ put(sfRaster(sz, 3, (la, lo) => { const v = snVal(e, la, lo); return v >= 1 ? stepCol(CUMP, v) : 0; }));
+      sfGrid(sz, 64, (x, y, la, lo) => { const v = snVal(e, la, lo); if(v >= 1) sfText(c, String(Math.round(v)), x, y); }); } }
   else if(k === 'zone'){
     if(!ZONEL) ZONEL = Array.from({length: 101}, (_, v) => { const a = zoneCol(v).match(/\d+/g); return (118 << 24 | a[2] << 16 | a[1] << 8 | +a[0]) >>> 0; });
     const ctr = map.getCenter(), key = S.sport + '|' + map.getZoom() + '|' + ctr.lat.toFixed(4) + ',' + ctr.lng.toFixed(4) + '|' + sz.x + 'x' + sz.y;
@@ -4214,7 +4245,7 @@ function sfTick(){
 function sfPopup(lat, lon){
   const k = sfKind(), el = document.createElement('div'); let t = '';
   if(k === 'zone' && ZN.fr){ const v = zoneAt(ZN.fr, lat, lon, S.sport); if(v === v) t = '<b>' + SPORTS.find(a => a[0] === S.sport)[1] + ' : ' + Math.round(v) + ' / 100</b>'; }
-  else if(k === 'snow'){ const e = sfSnowAt(mapMs()), v = e && e.w ? omAt(e.w, lat, lon) : e && e.zero ? 0 : NaN; if(v === v) t = '<b>Neige prévue d\u2019ici là : ' + (v < 1 ? 'moins de 1' : Math.round(v)) + ' cm</b>'; }
+  else if(k === 'snow'){ const e = sfSnowAt(mapMs()), v = e && e.w ? snVal(e, lat, lon) : e && e.zero ? 0 : NaN; if(v === v) t = '<b>Neige prévue d\u2019ici là : ' + (v < 1 ? 'moins de 1' : Math.round(v)) + ' cm</b>'; }
   else if(k === 'regel'){ const e = sfRegelAt(), r = e && regelAt(e, lat, lon); if(r) t = '<b>Regel ' + REGN[r[0]] + '</b> · minimum de la nuit vers ' + Math.round(r[1]) + ' °C'; }
   else if(k === 'plaf'){ const e = SF.rdy.get('plaf|' + mapMs()), f = e && e.f, v = f ? omAt(f.agl, lat, lon) : NaN; if(v === v) t = f.night ? 'De nuit : pas de thermiques' : '<b>Plafond vers ' + Math.round(omAt(f.alt, lat, lon) / 50) * 50 + ' m</b> · ' + Math.round(v / 50) * 50 + ' m au-dessus du sol'; }
   else { const e = SF.rdy.get(sfKey(k) + '|' + mapMs()), f = e && e.f;
