@@ -773,23 +773,19 @@ header{border-width:0 0 1px}
           <label title="Vent en altitude"><input type="radio" name="wx" value="alt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h8a2.5 2.5 0 1 0-2.5-2.5M3 15h7M3 19h5M18 20V5M14.5 8.5 18 5l3.5 3.5"/></svg><span>Vent altitude</span></label>
           <label title="Neige fraîche cumulée entre maintenant et l'heure choisie"><input type="radio" name="wx" value="snow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span>Cumul neige</span></label>
           <label title="Plafond estimé des thermiques, le plus haut de la journée" class="volonly"><input type="radio" name="wx" value="plaf"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M12 20V10M8 13.5 12 10l4 3.5"/></svg><span>Plafond</span></label>
-          <label title="Regel de la nuit et heure de dégel du jour choisi"><input type="radio" name="wx" value="regel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/></svg><span>Regel</span></label>
-          <label title="Aucune météo sur la carte"><input type="radio" name="wx" value="off"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg><span>Rien</span></label>
+          <label title="Température à 2 m du sol à l'heure choisie, ramenée à l'altitude du terrain"><input type="radio" name="wx" value="temp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v7"/></svg><span>Temp. au sol</span></label>
         </div>
         <p id="altRow" class="hide" style="margin:8px 0 0;font-size:13.5px">Altitude du vent : <select id="altLv" aria-label="Altitude du vent" style="margin-left:4px;padding:4px 6px;border:1px solid var(--axis);border-radius:6px;background:var(--page);font-size:16px"><option value="850">vers 1 500 m</option><option value="800">vers 2 000 m</option><option value="700">vers 3 000 m</option></select></p></div>
     <div class="card mc"><h2>Couches</h2>
         <div class="opts tl" id="optLay">
           <label title="Couverture nuageuse, croisée avec le relief"><input type="checkbox" name="lay" value="sea"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M8 11l4-7 4 7"/></svg><span>Nuages</span></label>
           <label title="BERA : risque d'avalanche par massif"><input type="checkbox" name="lay" value="bera"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 19h18zM12 10v4M12 16.4v.2"/></svg><span>BERA</span></label>
-          <label title="Pentes de 30° et plus : carte des pentes de l'IGN"><input type="checkbox" name="lay" value="slope"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L3 6zM9.5 20a6.5 6.5 0 0 0-2-4.7"/></svg><span>Pentes 30°</span></label>
-          <label title="Itinéraires hivernaux à ski et à raquettes (IGN, Alpes et Pyrénées)"><input type="checkbox" name="lay" value="trace"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19.3c5-.6 9-2 8.5-5s-7-2.5-7-5.5 4-4 8.5-4.3"/><circle cx="4.8" cy="19.5" r="1.3"/><circle cx="18.8" cy="4.4" r="1.3"/></svg><span>Itinéraires ski</span></label>
           <label title="Hauteur de neige mesurée au sol : postes de Météo-France et de MétéoSuisse"><input type="checkbox" name="lay" value="nivo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v15M8 6h3M8 9.5h4.5M8 13h3M3 20.5c2.5-3 5-3 7.5-1.2s5.5 1.6 10.5-1.8"/></svg><span>Neige mesurée</span></label>
           <label title="Ombres du relief à l'heure choisie"><input type="checkbox" name="lay" value="shade"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span>Ombres</span></label>
           <label title="Pentes au soleil à l'heure choisie (départs de thermiques)"><input type="checkbox" name="lay" value="sunny"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 9l4.5 7 2-3 6.5 7z"/><circle cx="18" cy="6" r="2.5"/></svg><span>Pentes au soleil</span></label>
           <label title="Balises de vent"><input type="checkbox" name="lay" value="bal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 5l13 2.5L6 12"/></svg><span>Balises</span></label>
           <label class="pwsonly" title="Mes stations météo personnelles"><input type="checkbox" name="lay" value="pws"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8.5M8 21h8M12 8.5L6.6 6M12 8.5L17.4 6M12 8.5V4.6M9.3 12.5h5.4M9.3 15h5.4M9.3 17.5h5.4"/></svg><span>Ma balise</span></label>
           <label title="Radar de pluie"><input type="checkbox" name="lay" value="radar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.4 5.6"/></svg><span>Radar</span></label>
-          <label title="En direct : image satellite"><input type="checkbox" name="lay" value="sat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l6 6 3-3-6-6zM4 14l6 6M14 4l6 6M3 21a5 5 0 0 1 5-5"/></svg><span>Satellite</span></label>
           <label title="En direct : foudre (expérimental)"><input type="checkbox" name="lay" value="flash"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Foudre</span></label>
           <label title="Sites de parapente"><input type="checkbox" name="lay" value="sites"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3-5 15-5 18 0l-3 1c-3-2.5-9-2.5-12 0zM6 10l5 7.5M18 10l-5 7.5"/><circle cx="12" cy="19" r="1.6"/></svg><span>Sites vol</span></label>
           <label title="Webcams"><input type="checkbox" name="lay" value="cam"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Webcams</span></label>
@@ -861,7 +857,7 @@ header{border-width:0 0 1px}
     <div class="card"><h2>Clés d'accès (facultatives)</h2>
       <p class="muted"><b>BERA</b> : il s'affiche sans clé. Une clé personnelle Météo-France reste facultative : elle ne sert que de secours si le relais des bulletins ne répond pas (API « Données Publiques BRA » sur <a href="https://portail-api.meteofrance.fr/" style="color:inherit">portail-api.meteofrance.fr</a>, clé de type « API Key »). Elle reste enregistrée sur cet appareil uniquement.</p>
       <div class="bkey"><input id="mfkey" type="password" placeholder="Clé API Météo-France (facultative)" aria-label="Clé API Météo-France, facultative" autocomplete="off"><button class="btn" id="mfsave">Enregistrer</button></div>
-      <p class="muted"><b>Webcams</b> : API Windy, avec une clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
+      <p class="muted"><b>Webcams</b> : sans clé, les webcams référencées dans OpenStreetMap (un lien vers la page de chacune). Avec une clé Windy, leurs aperçus s'ajoutent dans l'appli : clé gratuite à créer sur <a href="https://api.windy.com/keys" style="color:inherit">api.windy.com/keys</a>, enregistrée sur cet appareil uniquement.</p>
       <div class="bkey" id="camSetup"><input id="windykey" type="password" placeholder="Clé API Windy (webcams)" aria-label="Clé API Windy" autocomplete="off"><button class="btn" id="windysave">Enregistrer</button></div>
     </div>
     <div class="card"><h2>État des sources</h2>
@@ -872,14 +868,14 @@ header{border-width:0 0 1px}
     <div class="card"><details id="helpBox"><summary>Aide et légende</summary>
       <p class="muted">Les pictogrammes météo sont placés sur vos favoris et sur les villes principales (au moins une par département). Sous la carte : la frise des jours montre le temps de 13 h à la ville affichée la plus proche du centre ; le bouton ▸ fait défiler les heures ; un balayage du bandeau change de jour. Sur téléphone, les prévisions d'un point s'ouvrent à mi-hauteur : tirez la poignée vers le haut pour tout voir, vers le bas pour fermer. Couche « Pentes » : carte des pentes de l'IGN (relief à maille de 5 m), en France et dans une bande d'une vingtaine de kilomètres au-delà des frontières ; plus loin, les pentes sont calculées sur un relief plus grossier, qui lisse les petites barres et les couloirs et sous-estime les pentes. « Itinéraires ski » : traces de randonnée hivernale relevées par l'IGN dans les Alpes et les Pyrénées, indicatives, sans égard aux conditions du jour. « Ombres du relief » : calculées sur un relief à maille d'environ 10 à 50 m. Aucune de ces couches ne remplace la carte ni l'observation du terrain. Le bouton « Où ki fé bo ? » colore la zone visible, du rouge au vert, selon le score du sport choisi pour le jour affiché (la maille s'affine quand on zoome ; chaque case vaut pour son centre, à l'altitude du terrain à cet endroit) ; « Classement des lieux » compare vos favoris, ou les lieux affichés, par sport et par jour. Touchez un pictogramme, ou touchez deux fois (ou longuement) n'importe où sur la carte, pour ouvrir les prévisions détaillées du point. Une balise ou un site ouvre d'abord sa fiche. Avec la mer de nuages affichée, une seule touche donne l'altitude de la couche à cet endroit.</p>
       <p class="muted"><b>Temps, Vent, Pluie</b> : prévision du meilleur modèle disponible selon l'échéance (Open-Meteo), sur une grille qui s'adapte au zoom. Vent moyen / rafale en km/h.</p>
-      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile blanc : le terrain est dans le nuage. Voile gris : le terrain est sous les nuages (plus il est sombre, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
+      <p class="muted"><b>Couverture nuageuse</b> : nuages prévus par AROME puis ARPEGE (4 jours maximum), croisés avec le relief. Voile gris : le terrain est dans le nuage. Voile blanc : le terrain est sous les nuages (plus il est marqué, plus le ciel est couvert). Sans voile : ciel dégagé, ou relief au-dessus de la couche. L'altitude des couches vient de l'humidité du modèle à neuf niveaux, de 500 à 4 200 m : précision d'environ 200 m, une couche mince peut échapper. Touchez la carte pour le détail en un point.</p>
       <p class="muted"><b>Balises</b> (étiquettes sombres, mesures en direct) : réseaux FFVL et OpenWindMap (balises Pioupiou), et en Suisse stations automatiques de MétéoSuisse (toutes les 10 minutes, jusqu'à plus de 3 000 m) ; étiquettes estompées si le relevé a plus de 90 minutes. <b>Sites</b> : FFVL, à défaut OpenStreetMap (parapente = décollage, A = atterrissage).</p>
       <p class="muted"><b>Neige mesurée</b> (étiquettes sombres, en cm) : hauteur de neige au sol relevée aux postes du réseau nivo-météorologique de Météo-France (stations de ski ; relevés publiés le lendemain matin, donc vieux d'un à deux jours) et, en Suisse, mesure manuelle de 7 h de MétéoSuisse. Une mesure vaut pour l'emplacement du poste ; les postes sans neige sont estompés et n'apparaissent qu'en zoomant. L'onglet Neige d'un point donne les trois postes les plus proches, à moins de 30 km.</p>
     <p class="muted"><b>Ma balise</b> (repère rond bleu, avec sa température) : votre station météo personnelle, lue chez Weather Underground, où elle envoie ses mesures. Touchez le repère pour ses mesures et ses relevés sur 24 h ou 7 jours. Repère gris : aucune mesure reçue depuis plus d'une heure.</p>
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v42</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v43</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -2383,12 +2379,14 @@ function renderCompare(){
 }
 
 /* ---------- carte : socle, échéance, couches ---------- */
-let mapParam = store.get('mm_param', 'wx'), altLv = store.get('mm_altlv', 800);
+let mapParam = (v => v === 'regel' ? 'temp' : v)(store.get('mm_param', 'wx')), altLv = store.get('mm_altlv', 800);
 const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa', 'wind_direction_800hPa', 'wind_speed_700hPa', 'wind_direction_700hPa', 'boundary_layer_height'];
 let map, sat, mapTimer, wxMoveT, mapT = 0, mapTimes = null, seaTiles = null;
 /* heure du dernier appui sur un jour ou une flèche du bandeau : la lecture part alors sans le délai qui protège le curseur qu'on fait glisser */
 let tapT = 0; const tapNow = () => Date.now() - tapT < 500;
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, trace: false, nivo: false, shade: false, radar: false, sat: false, flash: false, pws: true}, store.get('mm_layers', {}));
+/* v43 : pentes, itinéraires à ski et image satellite retirés du menu (demande du 30/12/2026) ; un ancien réglage ne doit pas les laisser affichés */
+LAY.slope = LAY.trace = LAY.sat = false;
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const ZN = {on: false, g: null, Ps: null, seq: 0, fr: null};
 const G = {}, gridCache = new Map();
@@ -2438,6 +2436,7 @@ function initMap(){
   map.on('click', e => { clearTimeout(clickT); if((e.originalEvent && e.originalEvent._bera) || Date.now() - gT < 900) return;
     clickT = setTimeout(() => { if(LAY.sea && CLD.cur) pickPopup(e.latlng.lat, e.latlng.lng); else if(sfKind() && (SF.up || ZN.fr)) sfPopup(e.latlng.lat, e.latlng.lng); else if(LAY.radar) rainPopup(e.latlng.lat, e.latlng.lng); }, 320); });
   map.on('dblclick', e => gOpen(e.latlng));
+  map.on('popupclose', () => { if(popSkip){ popSkip = false; setTimeout(() => { if(!map._popup || !map._popup.isOpen()) refreshLayers(); }, 400); } });
   /* appui long (ou clic droit) : même effet que le double appui */
   map.on('contextmenu', e => gOpen(e.latlng));
   /* au doigt, l'appui long et le double appui sont détectés ici même, partout sur la carte, repères et flèches compris (Safari ne les transmet pas toujours) */
@@ -2453,6 +2452,10 @@ function initMap(){
   refreshLayers();
 }
 /* ouverture de la page d'un point par un geste (appui long, double appui) : une seule fois même si plusieurs détections se recoupent */
+/* v43 : la fenêtre d'un repère (neige mesurée, balise, site, webcam) se refermait dès que la carte se décalait pour la montrer : le déplacement relançait
+   la couche, qui effaçait ses repères. Tant que la fenêtre d'un de ses repères est ouverte, une couche n'est pas redessinée ; elle l'est à la fermeture. */
+let popSkip = false;
+function popIn(g){ const p = map && map._popup, s = p && p._source; if(s && g && p.isOpen() && g.hasLayer(s)){ popSkip = true; return true; } return false; }
 let gT = 0;
 function gOpen(p){ if(Date.now() - gT < 900) return; gT = Date.now(); clearTimeout(clickT); map.closePopup(); openPoint(p.lat, p.lng); }
 function setBase(name){
@@ -3076,10 +3079,12 @@ function rdGeo(){
 /* suite des images : observées, puis prévues (leur nom porte le calcul du modèle : un nouveau calcul les fait relire) ; pk : nom de la paire formée avec l'image
    suivante, vide entre la dernière image observée et la première prévue (deux sources différentes : pas de déplacement mesuré, simple fondu) */
 function rdSeq(){
-  const q = RAD.seq = RAD.fr.map(f => ({id: 'o' + f.path, t: f.time * 1000, o: f, pk: ''})).concat(RAD.fut.map(t => ({id: 'f' + t + '@' + RAD.run, t, o: null, pk: ''})));
+  const q = RAD.seq = RAD.fr.map(f => ({id: 'o' + f.path, t: f.time * 1000, o: f, pk: ''})).concat(RAD.fut.map(t => { const pid = 'f' + t + '@' + RAD.run, lo = RAD.fr.length ? RAD.fr[RAD.fr.length - 1].time * 1000 : 0;
+    /* une image prévue fondue avec le radar (rdNowc) dépend de la dernière image observée : son nom la porte, pour être refaite quand le radar avance ; pid : nom des niveaux du modèle, qui n'en dépendent pas */
+    return {id: lo && t - lo < RD_NOW ? pid + '<' + lo : pid, pid, t, o: null, pk: ''}; }));
   for(let k = 0; k < q.length - 1; k++) q[k].pk = !q[k].o === !q[k + 1].o ? q[k].id + '>' + q[k + 1].id : '';
   const ids = new Set(q.map(a => a.id)), pks = new Set(q.map(a => a.pk));
-  for(const k of [...RDV.M.keys()]) if(!ids.has(k)) RDV.M.delete(k); for(const k of [...RDV.F.keys()]) if(!pks.has(k)) RDV.F.delete(k); for(const k of [...RDV.P.keys()]) if(!ids.has(k)) RDV.P.delete(k);
+  for(const k of [...RDV.M.keys()]) if(!ids.has(k)) RDV.M.delete(k); for(const k of [...RDV.F.keys()]) if(!pks.has(k)) RDV.F.delete(k); { const pids = new Set(q.map(a => a.pid)); for(const k of [...RDV.P.keys()]) if(!pids.has(k)) RDV.P.delete(k); }
 }
 /* mosaïque d'une image observée */
 async function rdObs(f, g, e){
@@ -3095,14 +3100,14 @@ async function rdObs(f, g, e){
    voisins ont la même valeur), d'où un dessin plus lisse et plus plat que celui du radar. */
 const rdFutS = (g, dx, n) => { let s = Math.max(1, Math.round(360 / (256 * (1 << g.zt)) / dx)); while(n / (s * s) > 3e5) s++; return s; };
 function rdFutF(q, g){
-  let c = RDV.P.get(q.id); if(c && sfIn(c.box) && (!c.s || c.s <= rdFutS(g, c.dx, c.n))) return c;
+  let c = RDV.P.get(q.pid); if(c && sfIn(c.box) && (!c.s || c.s <= rdFutS(g, c.dx, c.n))) return c;
   const box = sfBox(), run = RAD.run; c = {box, s: 0, dx: 0, n: 0, f: null, p: null};
   c.p = omWin1(OM_PI, q.t, 'precipitation', box, 0, run).then(pr => {
     OM.win.delete(OM_PI + '|' + q.t + '|precipitation|' + run);
     const s = rdFutS(g, pr.dx, pr.w * pr.h), w = Math.floor(pr.w / s), h = Math.floor(pr.h / s), d = new Uint8Array(Math.max(0, w * h)), D = pr.d, pw = pr.w;
     for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){ let t = 0, n = 0; for(let b = 0; b < s; b++){ const r = (j * s + b) * pw + i * s; for(let a = 0; a < s; a++){ const v = D[r + a]; if(v === v){ t += v; n++; } } } d[j * w + i] = n ? rdLev(t / n * 4) : 0; }
     c.s = s; c.dx = pr.dx; c.n = pr.w * pr.h; c.f = {d, w, h, la: pr.la + (s - 1) / 2 * pr.dy, lo: pr.lo + (s - 1) / 2 * pr.dx, dy: pr.dy * s, dx: pr.dx * s}; return c; });
-  c.p.catch(() => { if(RDV.P.get(q.id) === c) RDV.P.delete(q.id); }); RDV.P.set(q.id, c); return c;
+  c.p.catch(() => { if(RDV.P.get(q.pid) === c) RDV.P.delete(q.pid); }); RDV.P.set(q.pid, c); return c;
 }
 /* mosaïque d'une image prévue, depuis ses niveaux gardés */
 async function rdFutL(q, g, e){
@@ -3113,6 +3118,27 @@ async function rdFutL(q, g, e){
     for(let X = 0; X < g.W; X++){ const x = xs[X], x0 = Math.floor(x); if(x0 < 0 || x0 >= pw - 1) continue; const a = x - x0, i = r + x0; L[o + X] = (d[i] * (1 - a) + d[i + 1] * a) * (1 - b) + (d[i + pw] * (1 - a) + d[i + pw + 1] * a) * b + .5; } }
   return L;
 }
+/* Continuité entre le radar observé et la pluie prévue (v43, demande du 30/12/2026 : « quand je passe de radar à prévu, il n'y a pas de réelle continuité, il y a
+   un contraste net entre l'intensité des précipitations ») : pendant RD_NOW (2 h) après la dernière image observée, une image prévue est un fondu entre cette
+   dernière image, prolongée le long du déplacement mesuré entre les deux dernières images observées, et la pluie du modèle. Le poids du radar part de 1 à la
+   dernière image observée et tombe à 0 au bout de 2 h : l'intensité ne saute plus, les zones observées glissent puis laissent place à celles du modèle.
+   Le fondu se fait sur les niveaux (échelle logarithmique de l'intensité), le niveau 0 valant « rien » : une zone que le modèle ne prévoit pas s'efface peu à peu. */
+const RD_NOW = 120 * 6e4;
+async function rdNowc(q, g, L){
+  const n = RAD.fr.length, S0 = RAD.seq; if(!L || n < 1 || !S0[n - 1] || !S0[n - 1].o) return L;
+  const tau = q.t - S0[n - 1].t, w = 1 - tau / RD_NOW; if(!(w > 0) || tau <= 0) return L;
+  const Lo = await rdLoad(n - 1), W = g.W, H = g.H; if(!Lo || !RDV.g || RDV.g.key !== g.key || Lo.length !== W * H || L.length !== W * H) return L;
+  let F = null, s = 0;
+  if(n > 1 && RDV.fw && S0[n - 2] && S0[n - 2].o){ const pk = S0[n - 2].pk, kk = pk + '|' + RDV.fk, dt = S0[n - 1].t - S0[n - 2].t; F = RDV.F.get(pk);
+    if(F === undefined){ if(RDV.xf && RDV.xf.k === kk) F = RDV.xf.F; else { const Lp = await rdLoad(n - 2); F = null;
+        try{ if(Lp && RDV.g && RDV.g.key === g.key && RDV.fw && Lp.length === W * H) F = rdFlowCalc(Lp, Lo, W, H, RDV.fw, Math.max(2, Math.ceil(130 * dt / 36e5 / g.km))); }catch(e){ F = null; }
+        RDV.xf = {k: kk, F}; } }
+    if(F && dt > 0) s = tau / dt; }
+  const FX = new Float32Array(W), FY = new Float32Array(W), w1 = 1 - w;
+  for(let Y = 0; Y < H; Y++){ if(F) rdFlowAt(F, 0, Y, 1, W, 1, FX, FY); const o = Y * W;
+    for(let X = 0; X < W; X++){ let a = 0; const x = Math.round(X - s * FX[X]), y = Math.round(Y - s * FY[X]); if(x >= 0 && y >= 0 && x < W && y < H) a = Lo[y * W + x] & 127; L[o + X] = w * a + w1 * (L[o + X] & 127) + .5; } }
+  return L;
+}
 /* image n° i de la suite : sa mosaïque si elle est prête ; rdLoad la demande (un échec n'est pas redemandé avant 20 s) */
 const rdFrame = i => { const q = RAD.seq[i], e = q && RDV.M.get(q.id); return e ? e.L : null; }, rdOc = i => { const q = RAD.seq[i], e = q && RDV.M.get(q.id); return e && e.L ? e.O : null; };
 function rdLoad(i){
@@ -3120,7 +3146,7 @@ function rdLoad(i){
   let e = RDV.M.get(q.id); if(e) return e.p; if(Date.now() - (RDV.ko.get(q.id) || 0) < 2e4) return Promise.resolve(null);
   const mk = g.key, bad = () => { if(RDV.M.get(q.id) === e){ RDV.M.delete(q.id); RDV.ko.set(q.id, Date.now()); if(RDV.ko.size > 200) RDV.ko.clear(); } return null; };
   e = {L: null, O: null, p: null, box: null, ko: false}; RDV.M.set(q.id, e);
-  e.p = (q.o ? rdObs(q.o, g, e) : rdFutL(q, g, e)).then(L => { if(RDV.mk !== mk || RDV.M.get(q.id) !== e) return null; if(!L) return bad(); e.O = rdOcc(L, g.W, g.H); e.L = L; rdGot(q.id); return L; }, bad);
+  e.p = (q.o ? rdObs(q.o, g, e) : rdFutL(q, g, e).then(L => rdNowc(q, g, L))).then(L => { if(RDV.mk !== mk || RDV.M.get(q.id) !== e) return null; if(!L) return bad(); e.O = rdOcc(L, g.W, g.H); e.L = L; rdGot(q.id); return L; }, bad);
   return e.p;
 }
 function rdGot(id){ rdFlowPump(); if(RAD.play) return; const k = Math.floor(RAD.pos); if([k, k + 1].some(i => RAD.seq[i] && RAD.seq[i].id === id)) rdDraw(); }
@@ -3423,15 +3449,16 @@ function renderLegend(){
   else if(LAY.wx && mapParam === 'alt') out.push('<b>Vent ' + ALTN[altLv] + ', km/h</b>' + [['< 15', 0], ['15 à 30', 20], ['30 à 50', 40], ['≥ 50', 60]].map(a => sw(windCol(a[1]), a[0])).join('') + '<br>plaf. : sommet de la couche brassée, plafond approximatif des thermiques (de jour)');
   if(LAY.wx && mapParam === 'rain' && sk === 'rain') out.push('<b>Précipitations de l\'heure</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') + '<br>chiffres : pluie en mm, neige en cm');
   if(LAY.wx && mapParam === 'snow') out.push(SF.up ? '<b>Cumul de neige prévu, cm</b>' + sws(CUMP.filter((a, i) => i % 2 === 0)) + '<br>neige fraîche entre maintenant et l\'heure choisie en bas' : '<b>Cumul de neige prévu, cm</b>entre maintenant et l\'heure choisie en bas ; dessous, isotherme 0 °C');
+  if(LAY.wx && mapParam === 'temp') out.push('<b>Température au sol, °C</b>' + [['< −10', -12], ['−10 à −5', -8], ['−5 à 0', -3], ['0 à 5', 2], ['5 à 10', 7], ['10 à 15', 12], ['15 à 20', 17], ['20 à 25', 22], ['≥ 25', 27]].map(a => sw(TEMPP.filter(p => p[0] <= a[1]).pop()[2], a[0])).join('') + '<br>à 2 m du sol, à l\'heure choisie, ramenée à l\'altitude du terrain');
   if(LAY.wx && mapParam === 'regel') out.push('<b>Regel de la nuit précédente</b>' + sw('#0aac23', 'bon') + sw('#fbb315', 'moyen') + sw('#dc3c3d', 'nul') + '<br>' + (SF.up ? 'chiffre : température minimale de la nuit, ramenée à l\'altitude du terrain (estimation)' : 'température minimale de la nuit et heure où elle repasse au-dessus de 0 °C, à l\'altitude du lieu'));
   if(LAY.bera) out.push('<b>BERA : risque maximal du jour affiché</b>' + [1, 2, 3, 4, 5].map(k => sw(RISK[k][0], k + ' ' + RISK[k][2].toLowerCase())).join('') + '<br>Hors de France : niveau du service du pays ; gris : pas de niveau');
-  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(252,252,254,.95)', 'dans le nuage') + sw('rgba(84,94,114,.7)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
+  if(LAY.sea) out.push('<b>Couverture nuageuse</b>' + sw('rgba(84,94,114,.62)', 'dans le nuage') + sw('rgba(252,252,254,.6)', 'sous les nuages') + '<br>sans voile : ciel dégagé ou relief au-dessus des nuages');
   if(LAY.slope) out.push('<b>Pentes</b>' + SLOPE_C.map(a => sw(a[1], a[2])).join('') + '<br>carte de l\'IGN ; au-delà, calcul plus grossier,<br>qui sous-estime les pentes');
   if(LAY.trace) out.push('<b>Itinéraires hivernaux</b>' + sw('#003dc4', 'à ski ou à raquettes (IGN)') + '<br>en pointillé : passage délicat<br>indicatifs : ne disent rien des conditions');
   if(LAY.sunny) out.push('<b>Pentes au soleil</b>' + sw('rgba(255,200,0,.6)', 'éclairée') + sw('rgba(255,90,0,.8)', 'de face') + '<br>à l\'heure choisie, par ciel dégagé');
   if(LAY.shade) out.push('<b>Ombres du relief</b>' + sw('rgba(20,30,70,.55)', 'à l\'ombre à l\'heure choisie, par ciel dégagé'));
   if(LAY.radar) out.push('<b>Radar, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + '<br><span><i class="lsn"></i>neige,</span>estimée d\u2019après la température prévue au sol'
-    + (RDV.out === 'o' ? '<br>pas de pluie prévue ici : le modèle AROME ne couvre que la France et ses abords' : RDV.out === 'f' ? '<br>à droite du trait du curseur : pluie prévue (modèle AROME)' : '')
+    + (RDV.out === 'o' ? '<br>pas de pluie prévue ici : le modèle AROME ne couvre que la France et ses abords' : RDV.out === 'f' ? '<br>à droite du trait du curseur : pluie prévue (le radar prolongé, puis le modèle AROME)' : '')
     + '<br>touchez la carte pour l\u2019intensité en un lieu');
   if(!LAY.radar && (LAY.sat || LAY.flash)) out.push('<b>En direct</b>observations récentes, indépendantes de l\'heure choisie' + (LAY.flash ? '<br>foudre : zones d\'éclairs des dernières minutes' : ''));
   if(LAY.bal) out.push('<b>Balises</b>' + sw('#111', 'vent mesuré (fond noir)'));
@@ -4284,13 +4311,13 @@ const CUMP = pal([[1, '#d6ecff', 175], [5, '#a6d2ff', 190], [10, '#6fb0f7', 200]
 const stepCol = (P, v) => { let c = 0; for(let i = 0; i < P.length && v >= P[i][0]; i++) c = P[i][1]; return c; };
 let ZONEL = null;
 const SF = {cv: null, kd: '', up: false, rdy: new Map(), seq: 0, sn: null, note: '', tm: 0, off: null};
-const SFV = {rain: ['precipitation', 'temperature_2m'], wind: ['wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m'], snow: ['snowfall_water_equivalent'],
+const SFV = {temp: ['temperature_2m'], rain: ['precipitation', 'temperature_2m'], wind: ['wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m'], snow: ['snowfall_water_equivalent'],
   zone: ['temperature_2m', 'precipitation', 'wind_u_component_10m', 'wind_v_component_10m', 'wind_gusts_10m', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'relative_humidity_2m', 'cape']};
 const sfVars = k => k === 'alt' ? ['wind_u_component_' + altLv + 'hPa', 'wind_v_component_' + altLv + 'hPa'] : SFV[k], sfKey = k => k === 'alt' ? 'alt' + altLv : k;
 const plafOn = () => S.sport === 'vol' && LAY.wx && mapParam === 'plaf';
-function sfKind(){ return ZN.on ? 'zone' : plafOn() ? 'plaf' : LAY.wx && ['rain', 'wind', 'snow', 'alt', 'regel'].includes(mapParam) ? mapParam : ''; }
+function sfKind(){ return ZN.on ? 'zone' : plafOn() ? 'plaf' : LAY.wx && ['rain', 'wind', 'snow', 'alt', 'temp'].includes(mapParam) ? mapParam : ''; }
 /* les étiquettes des villes s'effacent quand une surface chiffrée les remplace */
-const sfHides = () => (SF.up && ['wind', 'alt', 'snow', 'rain', 'plaf', 'regel'].includes(sfKind())) || (ZN.on && !!ZN.fr);
+const sfHides = () => (SF.up && ['wind', 'alt', 'snow', 'rain', 'plaf', 'temp'].includes(sfKind())) || (ZN.on && !!ZN.fr);
 function sfBox(){ const b = map.getBounds().pad(.2); return [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]; }
 const sfIn = box => { const b = map.getBounds(); return box[0] <= b.getSouth() && box[1] <= b.getWest() && box[2] >= b.getNorth() && box[3] >= b.getEast(); };
 function sfUp(on){ if(SF.up !== on){ SF.up = on; drawWx(); renderLegend(); } }
@@ -4299,7 +4326,8 @@ async function sfFetch(k, ms){
   const box = sfBox(); let f;
   if(k === 'plaf') f = await plafBuild(ms, box);
   else f = await omGet(sfVars(k), ms, box, k === 'rain' || k === 'wind', k !== 'alt' || altLv !== 800);
-  if(!f) return null; const e = {box, f}; SF.rdy.delete(key); SF.rdy.set(key, e); if(SF.rdy.size > 80) SF.rdy.delete(SF.rdy.keys().next().value); return e;
+  if(!f) return null; const e = {box, f}; if(k === 'temp') e.dem = await demGrid(box).catch(() => null);
+  SF.rdy.delete(key); SF.rdy.set(key, e); if(SF.rdy.size > 80) SF.rdy.delete(SF.rdy.keys().next().value); return e;
 }
 async function sfLoad(){
   if(!map || !SF.cv) return; const k = sfKind(), seq = ++SF.seq;
@@ -4438,6 +4466,8 @@ function sfDraw(){
   else if(k === 'plaf'){ SF.note = f.night ? 'Plafond : de nuit, pas de thermiques. Choisissez une heure de jour.' : ''; setInfo('wx', SF.note);
     if(!f.night){ put(sfRaster(sz, 4, (la, lo) => { const v = omAt(f.agl, la, lo); return v === v ? stepCol(PLAFP, v) : 0; }));
       sfGrid(sz, 66, (x, y, la, lo) => { const v = omAt(f.alt, la, lo); if(v === v && omAt(f.agl, la, lo) >= 100) sfText(c, String(Math.round(v / 50) * 50), x, y); }); } }
+  else if(k === 'temp'){ put(sfRaster(sz, 3, (la, lo) => { const t = tempAt(e, la, lo); return t === t ? stepCol(TEMPP, t) : 0; }));
+    sfGrid(sz, 62, (x, y, la, lo) => { const t = tempAt(e, la, lo); if(t === t) sfText(c, Math.round(t) + '°', x, y); }); }
   else if(k === 'regel'){ put(sfRaster(sz, 3, (la, lo) => { const r = regelAt(e, la, lo); return r ? REGC[r[0]] : 0; }));
     sfGrid(sz, 62, (x, y, la, lo) => { const r = regelAt(e, la, lo); if(r) sfText(c, Math.round(r[1]) + '°', x, y); }); }
   if(k !== 'zone') sfUp(true);
@@ -4500,6 +4530,10 @@ async function sfRegel(seq){
   }
   if(seq === SF.seq){ SF.note = ''; sfDraw(); }
 }
+/* Température au sol (v43, remplace la couche Regel) : température à 2 m du modèle à l'heure choisie, ramenée du relief lissé du modèle (approché par la moyenne
+   du relief réel autour du point) à l'altitude réelle du terrain, à 0,65 °C par 100 m. Du bleu (gel) au rouge ; le passage du bleu au vert marque 0 °C. */
+const TEMPP = pal([[-60, '#3b2a8f', 150], [-15, '#2f4fc0', 150], [-10, '#3f7fe6', 148], [-5, '#7db6f5', 146], [0, '#bfe6a8', 140], [5, '#e6e37a', 140], [10, '#fbd24a', 142], [15, '#f6a23c', 146], [20, '#ee6f2e', 148], [25, '#d93a2b', 150], [30, '#a3162b', 152]]);
+function tempAt(e, la, lo){ const f = e.f.temperature_2m; let t = omAt(f, la, lo); if(t !== t) return NaN; if(e.dem){ const z = e.dem(la, lo), zg = demAvg(e.dem, la, lo, f.dy / 3); if(z === z && zg === zg) t += .0065 * (zg - z); } return t; }
 function sfRegelAt(){ const c = SF.rg; return c && mapTimes && c.date === mapTimes[mapT].slice(0, 10) && sfIn(c.box) ? c : null; }
 /* [classe 0 nul, 1 moyen, 2 bon ; température minimale estimée au sol] */
 function regelAt(c, la, lo){
@@ -4518,6 +4552,7 @@ function sfPopup(lat, lon){
   const k = sfKind(), el = document.createElement('div'); let t = '';
   if(k === 'zone' && ZN.fr){ const v = zoneAt(ZN.fr, lat, lon, S.sport); if(v === v) t = '<b>' + SPORTS.find(a => a[0] === S.sport)[1] + ' : ' + Math.round(v) + ' / 100</b>'; }
   else if(k === 'snow'){ const e = sfSnowAt(mapMs()), v = e && e.w ? snVal(e, lat, lon) : e && e.zero ? 0 : NaN; if(v === v) t = '<b>Neige prévue d\u2019ici là : ' + (v < 1 ? 'moins de 1' : Math.round(v)) + ' cm</b>'; }
+  else if(k === 'temp'){ const e = SF.rdy.get('temp|' + mapMs()), v = e ? tempAt(e, lat, lon) : NaN, z = e && e.dem ? e.dem(lat, lon) : NaN; if(v === v) t = '<b>Température : ' + (Math.round(v * 10) / 10).toString().replace('.', ',').replace('-', '−') + ' °C</b>' + (z === z ? ' · terrain vers ' + Math.round(z / 10) * 10 + ' m' : ''); }
   else if(k === 'regel'){ const e = sfRegelAt(), r = e && regelAt(e, lat, lon); if(r) t = '<b>Regel ' + REGN[r[0]] + '</b> · minimum de la nuit vers ' + Math.round(r[1]) + ' °C'; }
   else if(k === 'plaf'){ const e = SF.rdy.get('plaf|' + mapMs()), f = e && e.f, v = f ? omAt(f.agl, lat, lon) : NaN; if(v === v) t = f.night ? 'De nuit : pas de thermiques' : '<b>Plafond vers ' + Math.round(omAt(f.alt, lat, lon) / 50) * 50 + ' m</b> · ' + Math.round(v / 50) * 50 + ' m au-dessus du sol'; }
   else { const e = SF.rdy.get(sfKey(k) + '|' + mapMs()), f = e && e.f;
@@ -4648,7 +4683,7 @@ function drawSea(){
   if(!map || !LAY.sea || !seaTiles) return;
   const ms = clMs(), e = CLD.rdy.get(ms), ok = e && sfIn(e.box);
   if(!ok && CLD.fail !== ms){ clearTimeout(CLD.tm); CLD.tm = setTimeout(() => { if(LAY.sea && !(CLD.rdy.get(clMs()) && sfIn(CLD.rdy.get(clMs()).box))) loadSea(); }, 250); return; }
-  const cur = ok ? e : null; if(cur) CLD.note = ''; $('#seaInfo').textContent = CLD.note || 'Couverture nuageuse · ' + OM_NAME[cur.model] + ' · blanc : dans le nuage, gris : sous les nuages · touchez la carte pour le détail';
+  const cur = ok ? e : null; if(cur) CLD.note = ''; $('#seaInfo').textContent = CLD.note || 'Couverture nuageuse · ' + OM_NAME[cur.model] + ' · gris : dans le nuage, blanc : sous les nuages · touchez la carte pour le détail';
   if(CLD.cur === cur && CLD.drawn === liveTiles.size) return; CLD.cur = cur; CLD.drawn = liveTiles.size;
   liveTiles.forEach((cv, key) => { const el = demCache.get(key); if(el) paintSea(cv, el, cv._c); });
 }
@@ -4695,8 +4730,9 @@ function paintSea(cv, el, c){
       const b0 = zb | 0, tb = zb - b0, sb = 1 - tb, q0 = (j * M + i) * B + b0, q1 = q0 + B, q2 = q0 + M * B, q3 = q2 + B, w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
       const vi = ((tin[q0] * sb + tin[q0 + 1] * tb) * w00 + (tin[q1] * sb + tin[q1 + 1] * tb) * w10 + (tin[q2] * sb + tin[q2 + 1] * tb) * w01 + (tin[q3] * sb + tin[q3 + 1] * tb) * w11) / 255;
       const va = ((tab[q0] * sb + tab[q0 + 1] * tb) * w00 + (tab[q1] * sb + tab[q1 + 1] * tb) * w10 + (tab[q2] * sb + tab[q2 + 1] * tb) * w01 + (tab[q3] * sb + tab[q3 + 1] * tb) * w11) / 255;
-      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va * .78, sI * .93);
-      d[o] = 84 + 168 * sI; d[o + 1] = 94 + 158 * sI; d[o + 2] = 114 + 140 * sI; d[o + 3] = al * 255;
+      /* v43 (demande du 30/12/2026) : figurés inversés et plus transparents. Gris : le terrain est dans le nuage ; blanc : il est sous les nuages */
+      const sI = vi <= .35 ? 0 : vi >= .65 ? 1 : (vi - .35) / .3, al = Math.max(va * .6, sI * .62);
+      d[o] = 252 - 168 * sI; d[o + 1] = 252 - 158 * sI; d[o + 2] = 254 - 140 * sI; d[o + 3] = al * 255;
     }
   }
   ctx.putImageData(seaImg, 0, 0);
@@ -4741,6 +4777,7 @@ async function smnLoad(){
 const DGR = 'https://www.data.gouv.fr/api/1/datasets/r/', FFVL_REL = DGR + '047b2ab9-627f-4e5f-9d68-5b948433c61d', FFVL_BAL = DGR + '8d795154-9145-4ab2-99de-6768a36f31ea', FFVL_TER = DGR + '4375c95d-cf26-4e71-b72d-2e09be5a0e36';
 let balData = null, balAt = 0, balMiss = [], balList = null, balP = null;
 async function loadBal(){
+  if(popIn(G.bal)) return;
   if(map.getZoom() < 7){ G.bal.clearLayers(); setInfo('bal', 'Balises : zoomez pour les afficher.'); return; }
   if(!balData || Date.now() - balAt > 3e5){
     /* une seule lecture à la fois, attendue par les appels qui se suivent */
@@ -4891,9 +4928,10 @@ function obsReset(){ obsSeq++; const b = $('#obsSnow'), pl = S.place; if(!pl || 
 const SNOWI = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>';
 let nivoSeq = 0;
 async function loadNivo(){
+  if(popIn(G.nivo)) return;
   const seq = ++nivoSeq;
   if(map.getZoom() < 7){ G.nivo.clearLayers(); setInfo('nivo', 'Neige mesurée : zoomez pour l\u2019afficher.'); return; }
-  const d = await snowObs(); if(seq !== nivoSeq || !LAY.nivo) return;
+  const d = await snowObs(); if(seq !== nivoSeq || !LAY.nivo || popIn(G.nivo)) return;
   G.nivo.clearLayers();
   /* les postes sans neige (plaine, fonds de vallée) chargent la carte : estompés, et affichés seulement à partir du zoom 9 */
   const b = map.getBounds(), now = Date.now(), z9 = map.getZoom() >= 9, vis = d.list.filter(p => (z9 || p.h > 0) && b.contains([p.lat, p.lon])).slice(0, 200);
@@ -4909,29 +4947,48 @@ async function loadNivo(){
   setInfo('nivo', d.miss.length === 2 && !d.old ? 'Neige mesurée : sources injoignables.' : txt ? 'Neige mesurée : ' + txt : '');
 }
 
-/* ---------- couche webcams (API Windy, clé personnelle) ---------- */
-let camAt = null;
+/* ---------- couche webcams ----------
+   v43 (demande du 30/12/2026 : « essaye d'intégrer directement l'API des webcams ») : sans clé, les webcams référencées dans OpenStreetMap (clé contact:webcam ou
+   webcam, lues par Overpass ; relevé réel du 30/12/2026 : 252 objets sur les Alpes du Nord, surtout webcam-hd.com, skaping.com, neos360, roundshot). Ce sont des
+   liens vers la page de chaque webcam : l'image n'est montrée dans l'appli que si le lien est lui-même une image en https. Les liens qui mènent à une balise de
+   vent (pioupiou, balisemeteo, holfuy) sont écartés. L'API de Windy (aperçus dans l'appli) s'y ajoute si une clé personnelle est saisie : elle ne peut pas être
+   intégrée sans clé, et une clé ne s'écrit pas dans un dépôt public. */
+let camAt = null; const camOsmC = new Map(), CAM_NO = /pioupiou|balisemeteo|holfuy|openwindmap|windbird|romma\.fr|youtube|flickr|facebook/i;
+const CAM_IC = '<div class="pin"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>';
+async function camOsm(b){
+  /* par cases d'un demi-degré, gardées 6 h : un déplacement de la carte ne relance pas la lecture */
+  const keys = []; for(let la = Math.floor(b.getSouth() * 2) / 2; la < b.getNorth(); la += .5) for(let lo = Math.floor(b.getWest() * 2) / 2; lo < b.getEast(); lo += .5) keys.push(la.toFixed(1) + ',' + lo.toFixed(1));
+  if(keys.length > 12) return null;
+  const miss = keys.filter(k => { const c = camOsmC.get(k); return !(c && Date.now() - c.t < 216e5); });
+  if(miss.length){ const la = miss.map(k => +k.split(',')[0]), lo = miss.map(k => +k.split(',')[1]), bb = [Math.min(...la), Math.min(...lo), Math.max(...la) + .5, Math.max(...lo) + .5];
+    const j = await getJSON('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(`[out:json][timeout:25];(nwr["contact:webcam"](${bb.join(',')});nwr["webcam"](${bb.join(',')}););out center tags 800;`));
+    const t = Date.now(); for(let a = bb[0]; a < bb[2] - 1e-6; a += .5) for(let o = bb[1]; o < bb[3] - 1e-6; o += .5) camOsmC.set(a.toFixed(1) + ',' + o.toFixed(1), {t, l: []});
+    (j.elements || []).forEach(e => { const g = e.tags || {}, lat = e.lat != null ? e.lat : e.center && e.center.lat, lon = e.lon != null ? e.lon : e.center && e.center.lon; let u = String(g['contact:webcam'] || g.webcam || '').split(';')[0].trim();
+      if(lat == null || lon == null || !/^https?:\/\/[^\s"<>]+$/i.test(u) || CAM_NO.test(u)) return; u = u.replace(/^http:/i, 'https:');
+      const c = camOsmC.get((Math.floor(lat * 2) / 2).toFixed(1) + ',' + (Math.floor(lon * 2) / 2).toFixed(1)); if(c) c.l.push({lat, lon, name: String(g.name || g.description || '').slice(0, 80), u}); });
+    if(camOsmC.size > 120) camOsmC.delete(camOsmC.keys().next().value); }
+  const seen = new Set(), out = []; keys.forEach(k => { const c = camOsmC.get(k); if(c) c.l.forEach(p => { if(b.contains([p.lat, p.lon]) && !seen.has(p.u)){ seen.add(p.u); out.push(p); } }); }); return out;
+}
 async function loadCam(){
-  if(camAt && S.windyKey && map.getZoom() === camAt.z && G.cam.getLayers().length && map.getCenter().distanceTo(camAt.c) < map.getCenter().distanceTo(map.getBounds().getNorthEast()) * .3) return;
-  G.cam.clearLayers(); camAt = {c: map.getCenter(), z: map.getZoom()};
-  if(!S.windyKey){ setInfo('cam', 'Webcams : clé API Windy à renseigner dans les paramètres.'); return; }
-  if(map.getZoom() < 8){ setInfo('cam', 'Webcams : zoomez pour les afficher.'); return; }
-  const c = map.getCenter(), rad = clamp(Math.round(c.distanceTo(map.getBounds().getNorthEast()) / 1000), 5, 250);
-  try{
-    let r;
-    try{ r = await tfetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${c.lat.toFixed(4)},${c.lng.toFixed(4)},${rad}&limit=50&include=images,location,urls`, {headers: {'x-windy-api-key': S.windyKey}}); }
-    catch(e){ throw new Error('appel à l\'API Windy impossible (réseau ou restriction de domaine de la clé).'); }
-    if(r.status === 401 || r.status === 403) throw new Error('clé Windy refusée.');
-    if(!r.ok) throw new Error('erreur ' + r.status + '.');
-    const j = await r.json();
-    (j.webcams || []).forEach(w => {
-      const lo = w.location || {}; if(lo.latitude == null) return;
-      const im = web(w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : ''), link = web(w.urls && (w.urls.detail || w.urls.provider));
-      const html = `<b>${esc(w.title)}</b>${im ? `<img src="${esc(im)}" alt="">` : '<br>'}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ouvrir sur Windy</a>` : ''}<br><span style="color:#666">Webcams fournies par windy.com</span>`;
-      L.marker([lo.latitude, lo.longitude], {icon: L.divIcon({className: '', iconSize: [26, 26], html: '<div class="pin"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>'}), title: w.title}).bindPopup(html, {minWidth: 240}).addTo(G.cam);
-    }); dense();
-    setInfo('cam', (j.webcams || []).length ? '' : 'Webcams : aucune dans la zone affichée.');
-  }catch(err){ setInfo('cam', 'Webcams : ' + err.message); }
+  if(popIn(G.cam)) return;
+  if(camAt && map.getZoom() === camAt.z && G.cam.getLayers().length && map.getCenter().distanceTo(camAt.c) < map.getCenter().distanceTo(map.getBounds().getNorthEast()) * .3) return;
+  if(map.getZoom() < 9){ G.cam.clearLayers(); camAt = null; setInfo('cam', 'Webcams : zoomez pour les afficher.'); return; }
+  const at = camAt = {c: map.getCenter(), z: map.getZoom()}, b = map.getBounds(), c = map.getCenter(), rad = clamp(Math.round(c.distanceTo(b.getNorthEast()) / 1000), 5, 250), cur = () => camAt === at && LAY.cam;
+  const [O, Wd] = await Promise.all([camOsm(b).catch(() => null), !S.windyKey ? null : (async () => {
+    const r = await tfetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${c.lat.toFixed(4)},${c.lng.toFixed(4)},${rad}&limit=50&include=images,location,urls`, {headers: {'x-windy-api-key': S.windyKey}});
+    if(r.status === 401 || r.status === 403) throw new Error('clé Windy refusée'); if(!r.ok) throw new Error('Windy : erreur ' + r.status); return (await r.json()).webcams || []; })().catch(e => ({err: e.message || 'Windy injoignable'}))]);
+  if(!cur() || popIn(G.cam)) return;
+  G.cam.clearLayers(); const put = [], far = (la, lo) => put.every(p => Math.abs(p[0] - la) > 4e-4 || Math.abs(p[1] - lo) > 6e-4);
+  if(Array.isArray(Wd)) Wd.forEach(w => { const lo = w.location || {}; if(lo.latitude == null) return;
+    const im = web(w.images && w.images.current ? (w.images.current.preview || w.images.current.thumbnail) : ''), link = web(w.urls && (w.urls.detail || w.urls.provider));
+    const html = `<b>${esc(w.title)}</b>${im ? `<img src="${esc(im)}" alt="">` : '<br>'}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ouvrir sur Windy</a>` : ''}<br><span style="color:#666">Webcams fournies par windy.com</span>`;
+    put.push([lo.latitude, lo.longitude]); L.marker([lo.latitude, lo.longitude], {icon: L.divIcon({className: '', iconSize: [26, 26], html: CAM_IC}), title: w.title}).bindPopup(html, {minWidth: 240}).addTo(G.cam); });
+  (O || []).slice(0, 150).forEach(p => { if(!far(p.lat, p.lon)) return; const u = web(p.u); if(!u) return; let host = ''; try{ host = new URL(u).hostname.replace(/^www\.|^m\.|^app\./, ''); }catch(e){ return; }
+    const img = /\.(jpe?g|png|webp)(\?|$)/i.test(u), nm = p.name || 'Webcam';
+    const html = `<b>${esc(nm)}</b>${img ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : '<br>'}<a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir la webcam (${esc(host)}) ↗</a><br><span style="color:#666">Lien référencé dans OpenStreetMap</span>`;
+    put.push([p.lat, p.lon]); L.marker([p.lat, p.lon], {icon: L.divIcon({className: '', iconSize: [26, 26], html: CAM_IC}), title: nm}).bindPopup(html, {minWidth: img ? 240 : 180}).addTo(G.cam); });
+  dense();
+  setInfo('cam', put.length ? (Wd && Wd.err ? 'Webcams : ' + Wd.err + ' (liens d\u2019OpenStreetMap seuls).' : '') : O === null && !Array.isArray(Wd) ? 'Webcams : OpenStreetMap (Overpass) injoignable.' : 'Webcams : aucune dans la zone affichée.');
 }
 
 /* ---------- couche sites de vol libre (FFVL, à défaut OpenStreetMap) ----------
@@ -4959,6 +5016,7 @@ async function ffvlLoad(){
    appel dessine, et seulement si la couche est encore affichée. Avant le 29/12/2026, un second appel pendant la lecture prenait la FFVL pour absente et
    affichait OpenStreetMap, ou un message d'échec, selon l'ordre des réponses. Un échec de la FFVL est réessayé au bout de 2 min, ou au retour du réseau. */
 async function loadSites(){
+  if(popIn(G.sites)) return;
   const seq = ++siteSeq, cur = () => seq === siteSeq && LAY.sites;
   if(map.getZoom() < 7.5){ G.sites.clearLayers(); setInfo('sites', 'Sites parapente : zoomez pour les afficher.'); return; }
   if(!ffvlSites && !ffvlP && Date.now() - ffvlAt > 12e4) ffvlP = ffvlLoad().then(l => { ffvlSites = l; }, () => { ffvlAt = Date.now(); }).then(() => { ffvlP = null; });
@@ -4996,7 +5054,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v42 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v43 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
@@ -5525,14 +5583,15 @@ function openSettings(){
 }
 function closeMenu(){ $('#menu').classList.add('hide'); $('#settings').classList.add('hide'); $('#cfgWin').classList.add('hide'); CW.c = null; $('#pwsWin').classList.add('hide'); $('#pwsView').classList.add('hide'); PW.ed = null; }
 /* configurations d'affichage : fond, météo et couches, par défaut une par sport ; créées, renommées et supprimées par l'utilisateur (clé mm_configs) */
-const CFG_LAY = ['sea', 'bera', 'slope', 'trace', 'nivo', 'shade', 'sunny', 'bal', 'radar', 'sat', 'flash', 'sites', 'cam', 'aim'];
-const CFG_WXN = {wx: 'Temps', wind: 'Vent', rain: 'Pluie et neige', alt: 'Vent en altitude', snow: 'Neige fraîche', plaf: 'Plafond', regel: 'Regel', off: 'Sans météo'};
+const CFG_LAY = ['sea', 'bera', 'nivo', 'shade', 'sunny', 'bal', 'radar', 'flash', 'sites', 'cam', 'aim'];
+const CFG_WXN = {wx: 'Temps', wind: 'Vent', rain: 'Pluie et neige', alt: 'Vent en altitude', snow: 'Neige fraîche', plaf: 'Plafond', temp: 'Température au sol', regel: 'Température au sol', off: 'Sans météo'};
 const CFG_LAYN = {sea: 'nuages', bera: 'BERA', slope: 'pentes', trace: 'itinéraires ski', nivo: 'neige mesurée', shade: 'ombres', sunny: 'pentes au soleil', bal: 'balises', radar: 'radar', sat: 'satellite', flash: 'foudre', sites: 'sites', cam: 'webcams', aim: 'viseur'};
 const CFG_DEF = () => [{name: 'Trail / rando', sport: 'trail', wx: 'wx', lay: []}, {name: 'Alpinisme / escalade', sport: 'alpi', wx: 'wx', lay: ['sea']},
   {name: 'Ski de rando', sport: 'ski', wx: 'snow', lay: ['bera', 'slope']}, {name: 'Parapente', sport: 'vol', wx: 'wind', lay: ['bal', 'sites']}];
 let CFGS = store.get('mm_configs', null);
 if(!Array.isArray(CFGS)) CFGS = CFG_DEF();
 CFGS = CFGS.filter(c => c && typeof c.name === 'string' && CFG_WXN[c.wx] && Array.isArray(c.lay));
+CFGS.forEach(c => { if(c.wx === 'regel') c.wx = 'temp'; });   /* v43 : la couche Regel est devenue la température au sol */
 /* icônes des configurations (champ ic de mm_configs, facultatif : sans lui, l'icône du sport) : nom lu par les lecteurs d'écran, tracé au trait sur 24 × 24
    comme les tuiles du menu. Une clé inconnue (configuration venue d'une version plus récente) retombe sur l'icône du sport. */
 const CFG_IC = {
@@ -5630,6 +5689,7 @@ function cwSave(){
   if(CW.k >= 0 && CFGS[CW.k]) CFGS[CW.k] = o; else CFGS.push(o);
   store.set('mm_configs', CFGS); closeMenu(); cfgApply(o);
 }
+$('#cfgWin').addEventListener('click', e => { const t = e.target, c = CW.c; if(!c || t.name !== 'cwwx' || t.value !== c.wx) return; t.checked = false; c.wx = 'off'; });
 $('#cfgWin').addEventListener('change', e => { const t = e.target, c = CW.c; if(!c) return;
   if(t.name === 'cwic') c.ic = t.value;
   /* l'icône suit le sport tant qu'on n'en a pas choisi une autre */
@@ -5673,6 +5733,10 @@ $('#radarPlay').addEventListener('click', () => radarPlay(!RAD.play));
 $('#btnRadar').addEventListener('click', () => { LAY.radar = !LAY.radar; store.set('mm_layers', LAY); refreshLayers(); if(!$('#menu').classList.contains('hide')) syncMenu(); });
 $('#btnSet').addEventListener('click', () => $('#settings').classList.contains('hide') ? openSettings() : closeMenu());
 $('#setClose').addEventListener('click', closeMenu);
+/* v43 (demande du 30/12/2026) : plus de tuile « Rien » ; un second appui sur la tuile choisie la retire. L'événement click passe avant change, et lui seul
+   se produit sur une tuile déjà choisie : c'est là qu'on la reconnaît. */
+$('#optWx').addEventListener('click', e => { const t = e.target; if(t.name !== 'wx' || !LAY.wx || t.value !== mapParam) return;
+  t.checked = false; LAY.wx = false; store.set('mm_layers', LAY); refreshLayers(); syncMenu(); });
 $('#optWx').addEventListener('change', e => {
   if(e.target.name !== 'wx') return;
   const k = e.target.value; LAY.wx = k !== 'off'; if(LAY.wx) mapParam = k;
