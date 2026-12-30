@@ -274,16 +274,28 @@ section{animation:pop .2s ease-out}
 #zPick{display:none;background:var(--ink);border-color:var(--ink);color:var(--card)}
 .zbar.min #zPick{display:flex}
 .zbar.min .chips,.zbar.min p,.zbar.min #zBoard{display:none}
-#radarBar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--ink2)}
+/* barre du radar : le bouton et l'heure sur une ligne, le curseur dessous sur toute la largeur (demande du 30/12/2026 : « augmente la longueur de la barre de
+   défilement du radar, le mouvement n'est pas assez fin »), puis les heures rondes */
+#radarBar{--rt:26px;margin-top:6px;font-size:12px;color:var(--ink2)}
+#radarBar .rtop{display:flex;align-items:center;gap:10px}
 #radarBar.hide{display:none}
 /* radar affiché : il ne reste que sa barre dans le bandeau du bas (demande du 30/12/2026) */
 .tpanel.rad .tbar,.tpanel.rad .days,.tpanel.rad #mapHour,.tpanel.rad .ticks{display:none}
 .tpanel.rad #radarBar{margin-top:0}
-.tpanel.rad #radarPlay{width:44px;height:34px;font-size:13px}
-#radarBar span{flex:0 0 auto;min-width:98px;font-weight:600;color:var(--ink)}
-#radarBar .rwrap{position:relative;flex:1;min-width:0;display:flex}
-#radarBar input{flex:1;min-width:0;margin:0}
-#radarNow{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink2);opacity:.55;border-radius:1px;pointer-events:none}
+.tpanel.rad #radarPlay{width:44px;height:32px;font-size:13px}
+#radarLbl{font-weight:600;font-size:13px;color:var(--ink)}
+#radarBar .rwrap{position:relative;display:flex;margin-top:4px}
+/* curseur dessiné par nos soins : la largeur du bouton (--rt) est connue, ce qui place au pixel le trait de « maintenant » et les heures */
+#radarR{flex:1;min-width:0;margin:0;height:30px;background:none;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+#radarR::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--rn,100%),var(--axis) var(--rn,100%),var(--axis) 100%)}
+#radarR::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--rn,100%),var(--axis) var(--rn,100%),var(--axis) 100%)}
+#radarR::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--rt);height:var(--rt);margin-top:-10px;border-radius:50%;background:var(--card);border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#radarR::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#radarR:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+#radarNow{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;background:var(--ink2);opacity:.6;border-radius:1px;pointer-events:none}
+#radarTk{position:relative;height:13px;font-size:10.5px;line-height:13px;color:var(--ink2)}
+#radarTk span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+#radarTk span.nw{color:var(--ink);font-weight:600}
 #radarPlay{flex:0 0 auto;width:30px;height:26px;border:1px solid var(--axis);border-radius:8px;background:none;color:var(--ink);font-size:11px;cursor:pointer;padding:0}
 .sfc{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .12s}
 .rdc{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .12s}
@@ -456,7 +468,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <div class="days" id="days"></div>
       <input id="mapHour" type="range" min="0" max="23" value="0" aria-label="Heure">
       <div class="ticks"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>
-      <div id="radarBar" class="hide"><button id="radarPlay" aria-label="Animer le radar" aria-pressed="false">▶</button><span id="radarLbl">Radar</span><div class="rwrap"><i id="radarNow" title="Maintenant"></i><input id="radarR" type="range" min="0" max="12" value="12" step="0.01" aria-label="Heure du radar : images observées puis pluie prévue"></div></div>
+      <div id="radarBar" class="hide"><div class="rtop"><button id="radarPlay" aria-label="Animer le radar" aria-pressed="false">▶</button><span id="radarLbl">Radar</span></div><div class="rwrap"><input id="radarR" type="range" min="0" max="12" value="12" step="0.01" aria-label="Heure du radar : images observées puis pluie prévue"><i id="radarNow" title="Maintenant"></i></div><div id="radarTk" aria-hidden="true"></div></div>
       <p id="layInfo"></p>
       <p id="seaInfo" class="hide"></p>
       </div>
@@ -2963,6 +2975,17 @@ function rdTypeUpd(t){
   RDV.tyU = unk;
 }
 /* heure d'une position du curseur (entre deux images : heure intermédiaire) */
+/* position du curseur (indice d'image, fractionnaire) correspondant à une heure : l'inverse de rdT */
+const rdPosOf = t => { const q = RAD.seq, n = q.length; if(!n || t <= q[0].t) return 0; for(let i = 1; i < n; i++) if(t <= q[i].t) return i - 1 + (t - q[i - 1].t) / ((q[i].t - q[i - 1].t) || 1); return n - 1; };
+/* sous le curseur : les heures rondes, et « maint. » sous la dernière image observée ; la partie observée de la piste est colorée (--rn) */
+function rdTicks(){
+  const q = RAD.seq, n = q.length, m = Math.max(1, n - 1), R = $('#radarR'), at = p => `calc(var(--rt) / 2 + (100% - var(--rt)) * ${(p / m).toFixed(4)})`, nw = RAD.fut.length ? RAD.fr.length - 1 : m;
+  R.max = m; R.style.setProperty('--rn', (100 * nw / m).toFixed(2) + '%'); $('#radarNow').style.left = at(nw);
+  let h = ''; if(n > 1){ const lab = []; if(RAD.fut.length) lab.push([nw, 'maint.', 'nw']);
+    for(let t = Math.ceil(q[0].t / 36e5) * 36e5; t <= q[n - 1].t; t += 36e5){ const p = rdPosOf(t); if(lab.every(a => Math.abs(a[0] - p) / m > .085)) lab.push([p, hm(t).replace(/ h 00$/, ' h'), '']); }
+    h = lab.map(a => `<span${a[2] ? ' class="' + a[2] + '"' : ''} style="left:${at(a[0])}">${a[1]}</span>`).join(''); }
+  { const el = $('#radarTk'); if(el._h !== h){ el._h = h; el.innerHTML = h; } }
+}
 const rdT = pos => { const q = RAD.seq, i = Math.min(q.length - 1, Math.floor(pos)), a = pos - i; return a > 0 && i < q.length - 1 ? q[i].t + a * (q[i + 1].t - q[i].t) : q[i].t; };
 /* sous le doigt, sur l'image affichée : intensité en mm/h, neige ou pluie, heure, observé ou prévu */
 function rdAt(lat, lon){
@@ -3099,7 +3122,7 @@ function radarSync(){
 }
 async function radarFut(){
   try{ const ix = await omIndex(OM_PI), fut = []; for(let t = Math.ceil((Date.now() + 3e5) / 9e5) * 9e5; t <= Math.min(ix.t1, Date.now() + 6 * 36e5); t += 9e5) fut.push(t); RAD.fut = fut; RAD.run = ix.ref; RAD.bb = ix.bb; }catch(e){ RAD.fut = []; }
-  rdSeq(); const m = Math.max(1, RAD.seq.length - 1); $('#radarR').max = m; $('#radarNow').style.left = RAD.fut.length ? (100 * (RAD.fr.length - 1) / m) + '%' : '100%';
+  rdSeq(); rdTicks();
 }
 /* Lecture animée : le temps du radar avance continûment (RD_MS à l'écran pour 10 min), en boucle, sur ce qui est prêt (images lues, déplacements calculés) ;
    une pause en fin de boucle. keep : arrêt sans revenir sur une image entière (le curseur est en cours de déplacement). */
@@ -5275,7 +5298,8 @@ $('#altLv').addEventListener('change', e => { altLv = +e.target.value; store.set
 /* curseur du radar : pendant le geste, l'image suit le doigt de façon continue (images intermédiaires) ; au relâchement, retour sur l'image réelle la plus proche.
    Au clavier, une flèche passe d'une image réelle à la suivante. */
 $('#radarR').addEventListener('input', e => { radarPlay(false, true); radarShow(+e.target.value); });
-['change', 'pointerup', 'touchend', 'blur'].forEach(ev => $('#radarR').addEventListener(ev, () => { if(!RAD.play && RAD.pos % 1) radarShow(Math.round(RAD.pos)); }));
+/* curseur relâché : il se pose sur le multiple de 5 min le plus proche (jusqu'à la v34 : sur l'image entière la plus proche, soit un saut de 10 à 15 min) */
+['change', 'pointerup', 'touchend', 'blur'].forEach(ev => $('#radarR').addEventListener(ev, () => { if(!RAD.play && RAD.pos % 1){ const p = rdPosOf(Math.round(rdT(RAD.pos) / 3e5) * 3e5); radarShow(Math.abs(p - Math.round(p)) < .02 ? Math.round(p) : p); } }));
 $('#radarR').addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[e.key]; if(!d) return; e.preventDefault(); radarPlay(false, true); radarShow(Math.round(RAD.pos) + d); });
 $('#radarPlay').addEventListener('click', () => radarPlay(!RAD.play));
 $('#btnRadar').addEventListener('click', () => { LAY.radar = !LAY.radar; store.set('mm_layers', LAY); refreshLayers(); if(!$('#menu').classList.contains('hide')) syncMenu(); });
