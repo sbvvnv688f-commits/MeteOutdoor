@@ -4609,7 +4609,7 @@ function synthDay(P, d){
        averses éparses, dont on ne donne que le début). Le mot suit les quantités : « neige » si elle domine, jamais « pluie (3 cm) ». */
     const w0 = wet[0], w1 = wet[wet.length - 1], late = hr(w0) > hr(a), early = w1 <= b - 2, dense = wet.length >= (w1 - w0 + 1) * .5;
     const when = late ? (dense && early ? (w0 === w1 ? ' vers ' + hr(w0) + ' h' : ' de ' + hr(w0) + ' h à ' + hr(w1) + ' h') : ' à partir de ' + hr(w0) + ' h') : dense && early ? ' jusqu\'à ' + hr(w1) + ' h' : ' dès le matin';
-    const word = k => snowy ? 'neige' : k === 'snow' ? 'précipitations' : SKY[k], kb = late ? skyOf(P, a, w0 - 1) : null, kw = skyOf(P, w0, b);
+    const word = k => snowy ? 'neige' : k === 'snow' ? 'précipitations' : SKY[k], kb = late ? skyOf(P, a, w0 - 1) : null, kw = skyOf(P, w0, b), ka = early ? skyOf(P, w1 + 1, b) : null, km = skyOf(P, a, w1);
     /* le temps le plus marqué des heures mouillées ; des heures éparses sont des averses, les orages sont toujours nommés */
     const kx = ['storm', 'snow', 'rain', 'rain1'].find(k => wet.some(i => wmo(s.weather_code[i])[0] === k));
     const noun = k => k === 'storm' ? 'orages' : !dense ? (snowy ? 'averses de neige' : 'averses') : k ? word(k) : snowy ? 'neige' : 'précipitations';
@@ -4618,6 +4618,8 @@ function synthDay(P, d){
     /* journée qui commence au sec, puis précipitations établies : « ciel couvert, puis pluie à partir de 12 h (3 mm) ». Jusqu'à la v33 la matinée, qui
        va jusqu'à 12 h comprise, donnait « pluie faible le matin, pluie l'après-midi, précipitations à partir de 12 h » */
     else if(late && kb && !HUM.includes(kb) && HUM.includes(kw)) out.push(SKY[kb] + (/^ à partir/.test(when) ? ', puis ' : ', ') + noun(kw) + when + amt);
+    /* l'inverse, précipitations dès le lever du jour qui cessent avant le soir : « pluie jusqu'à 10 h (3 mm), puis ciel variable » */
+    else if(!late && dense && early && ka && !HUM.includes(ka) && HUM.includes(km)) out.push(noun(km) + when + amt + ', puis ' + SKY[ka]);
     /* précipitations du matin seulement : le cumul suit la matinée, au lieu de « pluie le matin, ciel variable l'après-midi, précipitations dès le matin » */
     else if(!late && k1 && k2 && HUM.includes(k1) && !HUM.includes(k2) && hr(w1) < 13) out.push(word(k1) + ' le matin' + amt + ', ' + SKY[k2] + ' l\'après-midi');
     /* matin et après-midi arrosés l'un et l'autre, mais différemment : « pluie le matin, neige l'après-midi (6 cm) », sans redire « neige dès le matin » */
