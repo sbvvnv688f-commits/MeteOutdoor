@@ -315,6 +315,10 @@ section{animation:pop .2s ease-out}
 .hrs .pp{color:var(--accent);font-weight:600;font-size:11px;white-space:nowrap}
 .hrs .ww{display:flex;align-items:center;gap:1px;white-space:nowrap}
 .hrs .gg{color:var(--ink2);font-size:10.5px;white-space:nowrap}
+.hrs .ic0{width:28px;height:28px}
+.hrs.pre button{opacity:.55}
+/* page d'un point en cours de lecture (classe nop, posée à l'ouverture d'un autre lieu) : rien du lieu précédent ne reste lisible sous le nouveau nom */
+.sheet.nop #wk,.sheet.nop #wkKey,.sheet.nop #srcNote,.sheet.nop #volLine,.sheet.nop #win,.sheet.nop #winNote,.sheet.nop #sunT,.sheet.nop #sunDirect,.sheet.nop #mhead,.sheet.nop .meteo,.sheet.nop #ccNote,.sheet.nop #sndBox,.sheet.nop #detail,.sheet.nop #snowTiles,.sheet.nop #snow,.sheet.nop #cc,.sheet.nop #mleg,.sheet.nop #mleg2,.sheet.nop #agg{visibility:hidden}
 .wk button{display:grid;grid-template-columns:58px 30px 1fr 54px 52px 12px 28px;align-items:center;gap:6px;width:100%;border:0;border-top:1px solid var(--grid);background:none;color:var(--ink);padding:8px 2px;font-size:13.5px;text-align:left;cursor:pointer}
 .wk button:first-child{border-top:0}
 .wk button:disabled{cursor:default;color:var(--ink);opacity:.8}
@@ -4605,7 +4609,7 @@ function renderSynth(){
   document.body.classList.toggle('vol', S.sport === 'vol');
   const P = S.P, p = S.place; $('#synName').textContent = p.name + (P ? ' · ' + r0(P.elev) + ' m' : '');
   $('#ptSport').innerHTML = SPORTS.map(([k, name]) => `<button data-k="${k}" aria-pressed="${k === S.sport}" aria-label="${name}">${{trail: 'Trail', alpi: 'Alpinisme', ski: 'Ski', vol: 'Parapente'}[k]}</button>`).join('');
-  if(!P){ $('#synTxt').textContent = ''; $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
+  if(!P){ $('#synScore').textContent = ''; $('#now').textContent = ''; return; }
   const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], v = P.score[S.sport][i], w = bestWindow(P, S.sport, d), hr = x => +P.time[x].slice(11, 13);
   $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b>'
     : `<b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
@@ -4638,7 +4642,7 @@ function renderJour(){
     $('#rainIn').classList.toggle('hide', !(P.now >= d.i0 && P.now <= d.i1));
     for(let x = d.i0; x <= d.i1; x++){ const p = s.precipitation[x] || 0, w = s.wind_speed_10m[x], g = s.wind_gusts_10m[x];
       h += `<button data-i="${x}" class="${s.is_day[x] === 0 ? 'nt' : ''}"><span class="hh">${+P.time[x].slice(11, 13)} h</span>${ico(s.weather_code[x], 28, s.is_day[x] === 0)}<b>${r0(s.temperature_2m[x])}°</b><span class="pp">${p >= .1 ? prTxt(p, s.snowfall[x] || 0) : '&nbsp;'}</span><span class="ww">${arrowSvg(s.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`; }
-    $('#hrs').innerHTML = h;
+    $('#hrs').innerHTML = h; $('#hrs').classList.remove('pre');
     const wkk = S.place.lat.toFixed(2) + ',' + S.place.lon.toFixed(2), wkc = JR.wk.get(wkk), D = wkc && wkc.d, RL = JR.rel.get(wkk), spn = SPORTS.find(a => a[0] === S.sport)[1].toLowerCase();
     $('#wkKey').innerHTML = `<span><span class="dot" style="background:var(--good)"></span>meilleur créneau (${spn})</span><span><span class="rel"><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b></b></span> fiabilité de la prévision</span>`;
     /* pastille du jour : le meilleur niveau tenu deux heures de jour d'affilée, heures à venir seulement pour le jour en cours. Même règle que le créneau
@@ -4663,7 +4667,7 @@ function pickHour(i){
   if(mapTimes){ const k = mapTimes.findIndex(t => t.slice(0, 13) === P.time[S.sel].slice(0, 13)); if(k >= 0 && k !== mapT){ setMapT(k); } }
   renderDetail();
 }
-$('#hrs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) pickHour(+b.dataset.i); });
+$('#hrs').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.dataset.i != null) pickHour(+b.dataset.i); });
 $('#win').addEventListener('click', e => { const c = e.target.closest('i[data-i]'), r = e.target.closest('.crr'), i = c ? +c.dataset.i : r ? +r.dataset.i : -1; if(i >= 0) pickHour(i); });
 $('#wk').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b || !S.P) return; const P = S.P, q = P.days[+b.dataset.k], hh = +P.time[S.sel].slice(11, 13); let i = q.i0; for(let x = q.i0; x <= q.i1; x++) if(+P.time[x].slice(11, 13) <= hh) i = x; pickHour(i); });
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
@@ -4684,7 +4688,7 @@ function renderPlace(){
 }
 let refSeq = 0;
 async function refresh(){
-  renderPlace(); showErr('');
+  renderPlace(); showErr(''); if(!S.P) $('#synTxt').textContent = '…';
   /* deux ouvertures qui se croisent (un lieu puis un autre avant la fin du premier chargement) : seule la dernière s'affiche */
   const seq = ++refSeq;
   try{
@@ -4694,7 +4698,7 @@ async function refresh(){
     refreshBera().catch(e => { S.bera = null; S.beraMsg = 'Bulletin illisible (' + e.message + ').'; try{ renderBera(); }catch(e2){} });
     let P; try{ P = await loadProfile(); }finally{ if(wkLate && seq === refSeq) loadWeek(); }
     if(seq !== refSeq) return;
-    S.P = P; S.sel = S.P.now; syncSel(); selLate = !!P.more && !selSame();
+    S.P = P; S.sel = S.P.now; syncSel(); selLate = !!P.more && !selSame(); $('#sheet').classList.remove('nop');
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote(); rainNote(P);
     if(S.bera) renderBera();   /* le bulletin, lu en parallèle, est souvent arrivé avant : il lui manquait l'altitude du point */
     /* profil lu par étapes : chaque version plus complète remplace la précédente, sans changer l'heure choisie ; une étape en échec fait retirer les mentions d'attente */
@@ -4724,7 +4728,29 @@ function srcNote(){
 function massifOf(p){ const m = store.get('mm_massif', 'auto'); return m && typeof m === 'object' && p && m.p === p.lat + ',' + p.lon && MASSIFS[m.id] ? String(m.id) : 'auto'; }
 function setPlace(p){ S.massif = massifOf(p); $('#massif').value = S.massif;
   if(XS.mode !== 'gpx'){ XS.data = null; XS.seq++; $('#xs').classList.add('hide'); document.querySelectorAll('#xsMode button').forEach(b => b.setAttribute('aria-pressed', false)); }
-  S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); markPoint(); }
+  S.place = p; S.P = null; store.set('mm_place', p); S.cmp = null; refresh(); prePlace(); markPoint(); }
+/* Page d'un point pendant sa lecture (v34). À l'ouverture d'un autre lieu, les valeurs du précédent restaient affichées sous le nouveau nom jusqu'à l'arrivée
+   du profil (relevé du 30/12/2026, lecture par fichiers : 1,2 s ; à la première ouverture, page vide pendant le même temps). Elles sont maintenant masquées
+   (classe nop sur #sheet, voir la feuille de style) et la bande des heures est remplie tout de suite avec ce que la carte sait déjà de ce lieu : les heures
+   lues pour son pictogramme (gridCache), sans aucune lecture de plus. Les heures pas encore lues, ou un point hors des lieux de la carte, donnent des cases
+   vides ; le profil complet remplace le tout à son arrivée, cases à la même place. Ces valeurs sont estompées (classe pre) : ce sont celles du pictogramme,
+   lues dans un autre fichier que le profil du point (maille et nœud de grille différents), et elles peuvent s'en écarter d'un degré ou de quelques km/h. */
+function prePlace(){
+  const p = S.place, box = $('#hrs'); $('#sheet').classList.add('nop'); JR.key = ''; JR.scr = '';
+  if(!mapTimes){ box.innerHTML = ''; return; }
+  const d = mapTimes[mapT].slice(0, 10), i0 = mapTimes.findIndex(t => t.slice(0, 10) === d);
+  const o = wxM.find(o => { const q = o.m.getLatLng(); return Math.abs(q.lat - p.lat) < 6e-5 && Math.abs(q.lng - p.lon) < 6e-5; }), h = (o && o.h) || gridCache.get(p.lat + ',' + p.lon);
+  $('#hrTitle').textContent = new Date(d + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}).replace(/^./, c => c.toUpperCase());
+  $('#rainIn').classList.toggle('hide', d !== mapTimes[0].slice(0, 10));
+  let out = '';
+  for(let x = i0; x < mapTimes.length && mapTimes[x].slice(0, 10) === d; x++){
+    const hh = `<span class="hh">${+mapTimes[x].slice(11, 13)} h</span>`, on = x === mapT ? ' aria-pressed="true"' : '';
+    if(!h || !h._t || !h._t[x] || h.temperature_2m[x] == null){ out += `<button type="button"${on}>${hh}<span class="ic0"></span><b>&nbsp;</b><span class="pp">&nbsp;</span><span class="ww">&nbsp;</span><span class="gg">&nbsp;</span></button>`; continue; }
+    const pr = h.precipitation[x] || 0, w = h.wind_speed_10m[x], g = h.wind_gusts_10m[x], nt = h.is_day[x] === 0;
+    out += `<button type="button"${on}${nt ? ' class="nt"' : ''}>${hh}${ico(h.weather_code[x], 28, nt)}<b>${r0(h.temperature_2m[x])}°</b><span class="pp">${pr >= .1 ? prTxt(pr, h.snowfall[x] || 0) : '&nbsp;'}</span><span class="ww">${arrowSvg(h.wind_direction_10m[x], 13, 'currentColor')}${r0(w)}</span><span class="gg">${g != null && g >= w + 10 ? 'raf. ' + r0(g) : '&nbsp;'}</span></button>`;
+  }
+  box.innerHTML = out; box.classList.add('pre'); const c = box.children[mapT - i0]; if(c) box.scrollLeft = Math.max(0, c.offsetLeft - box.offsetLeft - 60);
+}
 
 /* ---------- coupe verticale : relief, nuages, isotherme 0 °C et vent le long d'un axe ou d'une trace GPX ---------- */
 const XS = {mode: null, track: null, data: null, seq: 0};
