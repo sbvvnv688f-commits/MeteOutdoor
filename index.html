@@ -2469,7 +2469,7 @@ function radarPlay(on){
 function renderLegend(){
   const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`, out = [];
   const sk = sfKind(), sws = P => P.map((a, i) => sw(a[2], (i === P.length - 1 ? '≥ ' : '') + String(a[0]).replace('.', ','))).join(''), ALTN = {850: 'vers 1 500 m', 800: 'vers 2 000 m', 700: 'vers 3 000 m'};
-  if(ZN.on) out.push('<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>' + (ZN.fr ? 'score du meilleur créneau de jour, calculé partout sur la carte' : 'score du meilleur créneau de 3 h de jour, au centre de chaque case'));
+  if(ZN.on) out.push('<b>Où ki fé bo ? ' + SPORTS.find(a => a[0] === S.sport)[1] + '</b>0<i class="zgrad"></i>100<br>' + (ZN.fr ? 'meilleur créneau de jour · touchez la carte pour le score d\u2019un lieu' : 'meilleur créneau de 3 h de jour, par case · touchez une case pour ses prévisions'));
   else if(plafOn()) out.push('<b>Plafond estimé des thermiques</b>' + PLAFP.map((a, i) => sw(a[2], (i === PLAFP.length - 1 ? '≥ ' : '') + a[0])).join('') + '<br>couleur : hauteur au-dessus du sol, en m, à l\'heure choisie ; chiffre : altitude du plafond');
   if(sk === 'nowc') out.push('<b>Pluie prévue, mm/h</b>' + sws(RAINP.filter((a, i) => i % 2 === 0)) + sw(SNOWP[2][2], 'neige') + '<br>modèle AROME au quart d\'heure : une prévision, pas le prolongement du radar');
   else if(LAY.wx && (mapParam === 'wind' || mapParam === 'alt') && SF.up) out.push('<b>Vent ' + (mapParam === 'alt' ? ALTN[altLv] : 'à 10 m') + ', km/h</b>' + [['< 20', 10], ['20 à 30', 25], ['30 à 40', 35], ['40 à 50', 45], ['≥ 50', 55]].map(a => sw(VOLC(a[1]), a[0])).join('') + (mapParam === 'alt' ? '<br>en montagne, ce niveau peut passer sous le relief' : ''));
@@ -3255,7 +3255,8 @@ function sfDraw(){
     if(!ZONEL) ZONEL = Array.from({length: 101}, (_, v) => { const a = zoneCol(v).match(/\d+/g); return (118 << 24 | a[2] << 16 | a[1] << 8 | +a[0]) >>> 0; });
     const ctr = map.getCenter(), key = S.sport + '|' + map.getZoom() + '|' + ctr.lat.toFixed(4) + ',' + ctr.lng.toFixed(4) + '|' + sz.x + 'x' + sz.y;
     if(!e.ras || e.ras.key !== key){ const sp = S.sport; e.ras = sfRaster(sz, 4, (la, lo) => { const v = zoneAt(e, la, lo, sp); return v === v ? ZONEL[Math.round(v)] : 0; }); e.ras.key = key; }
-    put(e.ras); sfGrid(sz, 62, (x, y, la, lo) => { const v = zoneAt(e, la, lo, S.sport); if(v === v) sfText(c, String(Math.round(v)), x, y); });
+    /* couleur seule, sans chiffres (demande du 30/12/2026) : la valeur d'un point se lit en touchant la carte */
+    put(e.ras);
   }
   else if(k === 'plaf'){ SF.note = f.night ? 'Plafond : de nuit, pas de thermiques. Choisissez une heure de jour.' : ''; setInfo('wx', SF.note);
     if(!f.night){ put(sfRaster(sz, 4, (la, lo) => { const v = omAt(f.agl, la, lo); return v === v ? stepCol(PLAFP, v) : 0; }));
@@ -4188,7 +4189,7 @@ function drawZones(){
   g.pts.forEach(q => { const c0 = zoneCache.get(zoneKey(q, date)); let v = c0 ? (plaf ? zonePlaf(c0.r) : zoneVal(c0.r, k, fluxCache.get(q.fk + ',' + date))) : null; if(v == null) return; if(v < 0){ past++; return; }
     n++; const c = zoneCol(plaf ? v / 15 : v); if(plaf) v = r0((c0.r.elevation + v) / 100) * 100;
     L.rectangle([[q.la0, q.lo0], [q.la0 + g.ls, q.lo0 + g.step]], {pane: 'zone', color: c, weight: 1, opacity: .45, fillColor: c, fillOpacity: .38}).on('click', () => openPoint(q.lat, q.lon)).addTo(G.zone);
-    if(px >= 34) L.marker([q.lat, q.lon], {pane: 'zone', interactive: false, keyboard: false, icon: L.divIcon({className: 'zlab', iconSize: plaf ? [32, 16] : [26, 16], html: String(v)})}).addTo(G.zone); });
+    if(plaf && px >= 34) L.marker([q.lat, q.lon], {pane: 'zone', interactive: false, keyboard: false, icon: L.divIcon({className: 'zlab', iconSize: [32, 16], html: String(v)})}).addTo(G.zone); });
   const km = g.step * 111 * Math.cos(map.getCenter().lat * Math.PI / 180);
   if(ZN.on) zoneBar(n ? dayLabel(date) + ' · cases d\u2019environ ' + (km < 10 ? r1(km) : r0(km)) + ' km' : past ? 'Journée terminée : passez au jour suivant avec la flèche.' : 'Ce jour dépasse l\u2019échéance du modèle choisi.');
 }
