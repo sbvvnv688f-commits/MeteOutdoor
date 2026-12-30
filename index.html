@@ -115,6 +115,21 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--ink2);font-weight:500}
 .tw{overflow-x:auto}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.crx{font-size:13px}
+.crh,.crr{display:grid;grid-template-columns:72px 1fr 84px;align-items:center;gap:8px}
+.crh{color:var(--ink2);font-size:10.5px;margin-bottom:3px}
+.crr{padding:8px 0;border-top:1px solid var(--grid);cursor:pointer}
+.crs{display:grid;grid-template-columns:repeat(16,1fr);gap:1px}
+.crh .crs i{font-style:normal;white-space:nowrap}
+.crh .crs i:last-child{justify-self:end}
+.crr .crs i{height:22px;border-radius:2px}
+.crr .crs i.off{background:var(--grid)}
+.crr .crs i.sel{outline:2px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
+.crd{white-space:nowrap}
+.crt{text-align:right;white-space:nowrap}
+.crt span{color:var(--ink2)}
+.crk{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--ink2);margin:8px 0 0}
+.crk i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .mleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mleg button{border:1px solid var(--grid);background:var(--page);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
@@ -433,11 +448,20 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <div class="tiles" id="now"></div>
     </div>
     <div class="card" id="winCard">
-      <h2 id="winTitle">Meilleurs créneaux</h2>
-      <div class="tw"><table id="win"></table></div>
-      <div class="tw" style="margin-top:10px"><table id="sunT"></table></div>
+      <h2 id="winTitle">Créneaux favorables</h2>
+      <div class="crx" id="win"></div>
+      <p class="crk"><span><i style="background:var(--good)"></i>favorable</span><span><i style="background:var(--warn)"></i>moyen</span><span><i style="background:var(--serious)"></i>médiocre</span><span><i style="background:var(--crit)"></i>défavorable</span><span><i style="background:var(--grid)"></i>nuit ou heure passée</span></p>
+      <p class="muted" id="winNote" style="margin:8px 0 0"></p>
+      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Chaque heure de jour reçoit une note sur 100 pour le sport choisi : favorable à partir de 75, moyenne de 50 à 74, médiocre de 25 à 49, défavorable en dessous. Le créneau écrit à droite est la plus longue suite d'heures favorables de la journée (au moins 2 h, sinon « aucun ») ; pour aujourd'hui, seules les heures à venir comptent. Touchez une case pour voir cette heure en détail.</p>
+        <p class="muted">La note part du vent, des rafales, des précipitations, de la température, du ciel et du risque d'orage. Une heure de pluie n'est jamais favorable ni moyenne ; la neige plafonne la note à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Trail et ski : le grand bleu est le mieux noté, un ciel couvert coûte jusqu'à 12 points, un plafond bas ou le brouillard de 18 à 35. Alpinisme : le plafond nuageux compte à moins de 600 m au-dessus du point.</p>
+        <p class="muted">Parapente : note pensée pour le vol thermique. Elle baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis elle est modulée par le potentiel thermique (formule publiée par Soaringmeteo ; flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne ». Le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, borné par la base des cumulus.</p>
+        <p class="muted">Notes indicatives. Elles n'intègrent pas le risque d'avalanche : consultez le BERA.</p></details>
+    </div>
+    <div class="card">
+      <h2>Lever et coucher du soleil</h2>
+      <div class="tw"><table id="sunT"></table></div>
       <p class="muted" id="sunDirect" style="margin:8px 0 0"></p>
-      <details class="fold"><summary>Comment c'est calculé</summary><p class="muted">Lever et coucher : appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là (ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé ; bouché sous les nuages bas ; au-dessus de la mer de nuages quand le point émerge). Créneau de jour le plus long avec un score ≥ 70/100. Une heure de pluie n'est jamais classée « favorable » ni « moyenne » : médiocre sous pluie faible, défavorable à partir de 1 mm/h ; la neige plafonne le score à « moyen » (« médiocre » en alpinisme, « défavorable » en vol). Plafond nuageux : chaque sport perd des points quand la base des nuages est à moins de 600 m au-dessus du point (1 000 m en vol), davantage encore dans les nuages. Parapente : score pensé pour le vol thermique, il baisse dès 12 km/h de vent moyen, 25 km/h en rafales ou 20 km/h en altitude, avec un plafond bas ou un risque d'orage, puis il est modulé par le potentiel thermique (formule publiée par Soaringmeteo : vitesse des thermiques, épaisseur volable, vent moyen de la couche ; la vitesse vient du flux de chaleur du sol du modèle ICON) : une journée calme sans thermique reste « moyenne » ; le plafond des thermiques est celui d'une particule partie du sol 1,5 °C plus chaude que l'air, qui monte jusqu'à devenir plus froide que l'air ambiant, borné par la base des cumulus (125 m par degré d'écart entre température et point de rosée) et par les nuages. En mode parapente, le météogramme colore le vent selon sa force, teinte en jaune l'air instable et trace ce plafond ; le sondage montre le profil à l'heure choisie. Scores indicatifs calculés à partir du vent, des précipitations, de la nébulosité au niveau du point, de l'instabilité (CAPE) et de la température. Ils n'intègrent pas le risque d'avalanche : le niveau du BERA est rappelé sur la dernière ligne lorsqu'une clé API est renseignée.</p></details>
+      <p class="muted" style="margin:8px 0 0;font-size:12px">Appréciation tirée des nuages bas, moyens et hauts prévus à cette heure-là : ciel coloré quand des nuages d'altitude épars surmontent un horizon dégagé, bouché sous les nuages bas.</p>
     </div>
   </section>
   <section id="tab-prev" class="hide">
@@ -558,7 +582,7 @@ details.fold .detail{border-top:0;margin-top:2px;padding-top:0}
       <div class="chips" id="boardSrc" role="group" aria-label="Lieux comparés"><button data-src="favs">Mes favoris</button><button data-src="map">Lieux de la carte</button></div>
       <p id="boardTop" role="status">—</p>
       <div class="tw"><table id="boardT"></table></div>
-      <p class="muted">Touchez un jour pour classer les lieux ce jour-là, un lieu ou une case pour ouvrir ses prévisions. Case : couleur du meilleur score de la journée et créneau de jour le plus long avec un score ≥ 70/100. « Lieux de la carte » compare les douze premiers lieux affichés.</p>
+      <p class="muted">Touchez un jour pour classer les lieux ce jour-là, un lieu ou une case pour ouvrir ses prévisions. Case : couleur de la meilleure note de la journée et créneau favorable le plus long (note d'au moins 75 sur 100, heures de jour à venir). « Lieux de la carte » compare les douze premiers lieux affichés.</p>
     </div>
     <p class="muted src">Scores calculés à partir des prévisions du modèle choisi (Open-Meteo). Le score de ski ne tient pas compte du risque d'avalanche : consultez le BERA. Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
@@ -1323,37 +1347,44 @@ function renderDetail(){
     `<div><b>${dayLabel(P.time[i].slice(0,10))} · ${+P.time[i].slice(11,13)} h</b><br>${wmo(s.weather_code[i])[1]}, ${r0(s.temperature_2m[i])} °C (ressenti ${r0(s.apparent_temperature[i])} °C)<br>Vent ${r0(s.wind_speed_10m[i])} km/h ${cardinal(s.wind_direction_10m[i])}, rafales ${r0(s.wind_gusts_10m[i])} km/h<br>Précipitations ${r1(s.precipitation[i])} mm${s.snowfall[i] > 0 ? ', neige ' + r1(s.snowfall[i]) + ' cm' : ''}<br>Isotherme 0 °C : ${na ? wtx : fmtIso(P.iso[i], P.elev)}${s.cape && s.cape[i] != null ? '<br>CAPE : ' + r0(s.cape[i]) + ' J/kg' : ''}</div>` +
     `<div><b>Couches nuageuses</b><br>${layers}${seaTxt}</div><div><b>Vent et température en altitude</b><br>${winds}</div><div><b>Scores</b><br>${sc}</div>` + (S.sport === 'vol' && !na ? volDetail(P, i) : '');
   { const al = S.sport === 'vol' && !na ? volAlerts(P, i) : []; $('#volLine').textContent = al.length ? 'À surveiller : ' + al.join(' · ') + '.' : ''; }
-  renderNow(); renderSynth(); renderJour(); if(S.pane === 'mod' && XS.data) drawXs();
+  renderNow(); renderSynth(); renderJour(); winSel(); if(S.pane === 'mod' && XS.data) drawXs();
 }
+/* créneau favorable d'un jour : la plus longue suite d'heures de jour notées « favorable » (au moins 75, la limite des couleurs ; au moins 2 h).
+   Pour le jour en cours, seules les heures à venir comptent : un créneau déjà passé n'aide pas à décider. */
 function bestWindow(P, k, d){
   let best = null, cur = null;
-  for(let i = d.i0; i <= d.i1 + 1; i++){
-    const ok = i <= d.i1 && P.s.is_day[i] !== 0 && P.score[k][i] >= 70;
+  for(let i = P.now > d.i0 && P.now <= d.i1 ? P.now : d.i0; i <= d.i1 + 1; i++){
+    const ok = i <= d.i1 && P.s.is_day[i] !== 0 && P.score[k][i] >= 75;
     if(ok){ if(!cur) cur = {a: i, b: i, sum: 0}; cur.b = i; cur.sum += P.score[k][i]; }
     else if(cur){ const len = cur.b - cur.a + 1; cur.len = len; cur.avg = cur.sum / len;
       if(len >= 2 && (!best || len > best.len || (len === best.len && cur.avg > best.avg))) best = cur; cur = null; }
   }
   return best;
 }
+/* tableau des créneaux (refait le 30/12/2026 : « on ne comprend pas bien son contenu ») : une ligne par jour, les heures de 6 h à 21 h en cases
+   colorées selon la note du sport (gris : nuit ou heure passée), puis le créneau favorable écrit en clair. Un appui sur une case choisit cette heure. */
+const WH0 = 6, WH1 = 21;
 function renderWindows(){
-  const P = S.P, k = S.sport, name = SPORTS.find(a => a[0] === k)[1];
-  $('#winTitle').textContent = 'Meilleurs créneaux : ' + name.toLowerCase();
-  let h = '<tr><th></th>' + P.days.map(d => `<th>${dayLabel(d.d)}</th>`).join('') + '</tr>';
-  h += `<tr><td>Créneau</td>` + P.days.map(d => {
-    if(partP(P)) return '<td>…</td>';
-    const b = bestWindow(P, k, d);
-    let mx = 0; for(let i = d.i0; i <= d.i1; i++) if(P.s.is_day[i] !== 0) mx = Math.max(mx, P.score[k][i]);
-    return `<td><span class="dot" style="background:var(${cls(mx)})"></span>${b ? (+P.time[b.a].slice(11,13)) + '–' + ((+P.time[b.b].slice(11,13)) + 1) + ' h' : '—'}</td>`;
-  }).join('') + '</tr>';
-  const B = S.bera;
-  if(B && k === 'ski'){
-    h += '<tr><td>' + (B.x ? 'Avalanche · ' : 'BERA ') + esc(B.massif) + ' (risque max)</td>' + P.days.map(d => {
-      const r = d.d === B.day ? B.max : d.d === B.dayJ2 ? B.maxJ2 : null;
-      return r && RISK[r] ? `<td><span class="dot" style="background:${RISK[r][0]};outline:1px solid var(--axis)"></span>${r} · ${RISK[r][2]}</td>` : '<td>—</td>';
-    }).join('') + '</tr>';
-  }
-  $('#win').innerHTML = h; renderSun();
+  const P = S.P, k = S.sport, name = SPORTS.find(a => a[0] === k)[1], part = partP(P), today = P.time[P.now].slice(0, 10), hr = i => +P.time[i].slice(11, 13);
+  $('#winTitle').textContent = 'Créneaux favorables : ' + name.toLowerCase();
+  let h = '<div class="crh"><span></span><span class="crs">' + [6, 9, 12, 15, 18, 21].map(x => `<i style="grid-column:${x - WH0 + 1}">${x}${x === 6 ? ' h' : ''}</i>`).join('') + '</span><span class="crt">Créneau</span></div>';
+  P.days.forEach(d => {
+    const b = part ? null : bestWindow(P, k, d); let cells = '', mx = -1, bi = -1;
+    for(let x = WH0; x <= WH1; x++){ let i = -1; for(let q = d.i0; q <= d.i1; q++) if(hr(q) === x){ i = q; break; }
+      const off = i < 0 || part || P.s.is_day[i] === 0 || i < P.now, v = off ? null : P.score[k][i];
+      if(v != null && v > mx){ mx = v; bi = i; }
+      cells += `<i${i >= 0 ? ` data-i="${i}"` : ''}${off ? ' class="off"' : ` style="background:var(${cls(v)})" title="${x} h : ${clsName(v)}"`}></i>`; }
+    const txt = part ? '…' : b ? `<b>${hr(b.a)} h – ${hr(b.b) + 1} h</b>` : `<span>${mx < 0 && d.d === today ? 'terminé' : 'aucun'}</span>`;
+    h += `<div class="crr" data-i="${b ? b.a : bi}"><span class="crd">${d.d === today ? 'Aujourd\u2019hui' : dayLabel(d.d)}</span><span class="crs">${cells}</span><span class="crt">${txt}</span></div>`;
+  });
+  $('#win').innerHTML = h; winSel();
+  /* ski : le risque d'avalanche est rappelé à côté, jamais fondu dans la note */
+  const B = S.bera, it = B && k === 'ski' ? [[B.day, B.max], [B.dayJ2, B.maxJ2]].filter(a => a[0] && a[1] && RISK[a[1]]) : [];
+  $('#winNote').innerHTML = it.length ? (B.x ? 'Avalanche · ' : 'BERA ') + esc(B.massif) + ', risque maximal : ' + it.map(a => `${dayLabel(a[0])} <span class="dot" style="background:${RISK[a[1]][0]};outline:1px solid var(--axis);margin:0 3px 0 2px"></span>${a[1]} · ${RISK[a[1]][2]}`).join(', ') + '. La note de ski n\u2019en tient pas compte.' : '';
+  renderSun();
 }
+/* l'heure choisie est entourée dans la frise des créneaux */
+function winSel(){ document.querySelectorAll('#win .crr i').forEach(e => e.classList.toggle('sel', e.dataset.i != null && +e.dataset.i === S.sel)); }
 /* ---------- lever et coucher du soleil : heure et appréciation du ciel, par règles ---------- */
 function sunNote(P, iso){
   const i = P.time.findIndex(t => t.slice(0, 13) === iso.slice(0, 13)); if(i < 0 || i >= P.n) return null;
@@ -3926,7 +3957,7 @@ function renderSynth(){
   const i = S.sel, d = P.days.find(x => i >= x.i0 && i <= x.i1) || P.days[0], v = P.score[S.sport][i], w = bestWindow(P, S.sport, d), hr = x => +P.time[x].slice(11, 13);
   $('#synScore').innerHTML = `<span class="hr">${dayLabel(P.time[i].slice(0, 10))} · ${hr(i)} h</span>` + (partP(P) ? '<b style="color:var(--ink2)">…</b><span class="hr">score en cours de calcul : lecture du vent et des nuages en altitude</span>'
     : `<b style="color:var(${cls(v)})">${v}/100</b><span class="lv">${clsName(v)}</span>` +
-    `<span class="hr">${w ? 'meilleur créneau du jour : ' + hr(w.a) + '–' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`);
+    `<span class="hr">${w ? 'créneau favorable : ' + hr(w.a) + ' h – ' + (hr(w.b) + 1) + ' h' : 'pas de créneau favorable ce jour-là'}</span>`);
   $('#synTxt').textContent = synthDay(P, d);
 }
 /* premier volet : la journée choisie heure par heure (bande horizontale), puis les sept jours (liste) */
@@ -3969,6 +4000,7 @@ function pickHour(i){
   renderDetail();
 }
 $('#hrs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) pickHour(+b.dataset.i); });
+$('#win').addEventListener('click', e => { const c = e.target.closest('i[data-i]'), r = e.target.closest('.crr'), i = c ? +c.dataset.i : r ? +r.dataset.i : -1; if(i >= 0) pickHour(i); });
 $('#wk').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if(!b || !S.P) return; const P = S.P, q = P.days[+b.dataset.k], hh = +P.time[S.sel].slice(11, 13); let i = q.i0; for(let x = q.i0; x <= q.i1; x++) if(+P.time[x].slice(11, 13) <= hh) i = x; pickHour(i); });
 /* changer de sport : le score, les tuiles, la ligne du météogramme et les créneaux suivent */
 function setSport(k){
