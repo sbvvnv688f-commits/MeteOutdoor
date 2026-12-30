@@ -978,10 +978,13 @@ function thermal(o){
    cb base des nuages au-dessus du lieu en m (null : pas de plafond), cct nébulosité totale, spread écart au point de rosée, rad rayonnement W/m² */
 function scoreH(sport, o){
   const {p, sn, w, g, t, ta, cape, wc, day, wa, cb} = o, storm = wc >= 95 || cape > 1200, low = h => cb != null && cb < h;
+  /* ciel, pour le trail et le ski (demande du 30/12/2026) : grand bleu parfait, ciel couvert un peu moins bien, brouillard encore moins bien.
+     De jour, jusqu'à 12 points selon la nébulosité totale (rien sous 25 %) ; un plafond bas compte davantage et ne s'y ajoute pas. */
+  const sky = day && o.cct != null ? clamp((o.cct - 25) / 75, 0, 1) * 12 : 0;
   let v = 100;
   if(sport === 'trail'){
     v -= Math.min(60, 25*p); if(g > 40) v -= (g-40)*1.5; if(ta < -10) v -= (-10-ta)*3; if(ta > 28) v -= (ta-28)*4;
-    if(storm) v -= 60; if(!day) v -= 30; if(low(100)) v -= 15; else if(low(300)) v -= 5;
+    if(storm) v -= 60; if(!day) v -= 30; v -= Math.max(sky, low(100) ? 30 : low(300) ? 18 : 0);
   } else if(sport === 'alpi'){
     const ww = Math.max(g, wa);
     v -= Math.min(70, 35*p); if(ww > 30) v -= (ww-30)*1.5; if(storm) v -= 80; if(ta < -15) v -= (-15-ta)*2; if(!day) v -= 15;
@@ -989,7 +992,7 @@ function scoreH(sport, o){
   } else if(sport === 'ski'){
     const rain = Math.max(0, p - sn/0.7);
     v -= Math.min(70, 40*rain); v -= Math.min(40, 10*sn); if(g > 35) v -= (g-35)*1.5;
-    if(low(100)) v -= 35; else if(low(300)) v -= 20; else if(low(600)) v -= 10;
+    v -= Math.max(sky, low(100) ? 35 : low(300) ? 20 : low(600) ? 12 : 0);
     if(storm) v -= 80; if(!day) v -= 40; if(t > 5) v -= (t-5)*3;
   } else {
     /* vol thermique : peu de vent au sol comme en altitude (dès 20 km/h en montagne l'air devient turbulent), plafond haut, soleil, pas de surdéveloppement */
