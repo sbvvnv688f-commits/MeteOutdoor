@@ -15,8 +15,19 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@openmeteo/file-reader@0.0.21/+esm" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@openmeteo/file-format-wasm@0.0.21/+esm" crossorigin>
+<link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/npm/@openmeteo/file-format-wasm@0.0.21/dist/om_file_format.web.wasm" crossorigin>
 <script>/* index des champs météo demandé dès l'ouverture de la page, sans attendre la carte (repris par omIndex) */
-window.__ix = {}; ['meteofrance_arome_france0025', 'meteofrance_arpege_europe'].forEach(function(m){ try{ window.__ix[m] = fetch('https://openmeteo.s3.amazonaws.com/data_spatial/' + m + '/latest.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }catch(e){} });</script>
+window.__ix = {}; ['meteofrance_arome_france0025', 'meteofrance_arpege_europe'].forEach(function(m){ try{ window.__ix[m] = fetch('https://openmeteo.s3.amazonaws.com/data_spatial/' + m + '/latest.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }catch(e){} });
+/* connexions ouvertes d'avance vers les six adresses de lecture (une demande d'en-têtes par connexion, sans corps ; rien en économie de données), en deux
+   temps. Tout de suite : six sur l'adresse principale, par où passent l'index des modèles, leur description, la liste des fichiers et la fin du premier
+   fichier, et deux sur chacune des cinq autres. À l'arrivée de l'index : quatre de plus sur chacune des cinq autres, prêtes quand part la vague des lectures
+   par plages. Médianes de quatre démarrages à froid par variante (essais/sc_froid.mjs, 30/12/2026), premier pictogramme puis frise : sans rien 2,10 et
+   2,39 s ; trois par adresse 1,90 et 2,27 s ; trente-six d'un coup 2,43 et 2,92 s (trop de poignées de main à la fois) ; en deux temps 1,77 et 2,17 s. Voir omHeat. */
+window.__ht = Date.now(); try{ if(!(navigator.connection && navigator.connection.saveData)){ var __H = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com', 'openmeteo.s3-us-west-2.amazonaws.com', 's3.us-west-2.amazonaws.com/openmeteo', 's3.dualstack.us-west-2.amazonaws.com/openmeteo'],
+    __hd = function(h){ fetch('https://' + h + '/data_spatial/meteofrance_arome_france0025/latest.json', {method: 'HEAD', cache: 'no-store'}).catch(function(){}); };
+  __H.forEach(function(h, k){ for(var i = 0; i < (k ? 2 : 4); i++) __hd(h); });
+  window.__ix.meteofrance_arome_france0025.then(function(j){ if(j) __H.slice(1).forEach(function(h){ for(var i = 0; i < 4; i++) __hd(h); }); }); } }catch(e){}</script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="OÙKIFÉBO">
@@ -2028,7 +2039,9 @@ function renderCompare(){
 /* ---------- carte : socle, échéance, couches ---------- */
 let mapParam = store.get('mm_param', 'wx'), altLv = store.get('mm_altlv', 800);
 const ALTV = ['wind_speed_850hPa', 'wind_direction_850hPa', 'wind_speed_800hPa', 'wind_direction_800hPa', 'wind_speed_700hPa', 'wind_direction_700hPa', 'boundary_layer_height'];
-let map, sat, mapTimer, mapT = 0, mapTimes = null, seaTiles = null;
+let map, sat, mapTimer, wxMoveT, mapT = 0, mapTimes = null, seaTiles = null;
+/* heure du dernier appui sur un jour ou une flèche du bandeau : la lecture part alors sans le délai qui protège le curseur qu'on fait glisser */
+let tapT = 0; const tapNow = () => Date.now() - tapT < 500;
 const LAY = Object.assign({wx: true, sea: false, bal: false, cam: false, sites: false, bera: false, aim: false, slope: false, trace: false, nivo: false, shade: false, radar: false, sat: false, flash: false}, store.get('mm_layers', {}));
 let BASES = null, baseLayer = null, clickT = 0, meM = null;
 const ZN = {on: false, g: null, Ps: null, seq: 0, fr: null};
@@ -2069,7 +2082,9 @@ function initMap(){
   map.on('movestart', () => { if(ZN.on) zMin(true); });
   map.on('zoomstart', () => { if(SF.cv) SF.cv.style.opacity = 0; });
   map.on('moveend resize', sfDraw);
-  map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 600); });
+  map.on('moveend', () => { const c = map.getCenter(); store.set('mm_view', {c: [c.lat, c.lng], z: map.getZoom()}); clearTimeout(mapTimer); mapTimer = setTimeout(refreshLayers, 600);
+    /* les pictogrammes, lus dans les fichiers sans quota et le plus souvent déjà en mémoire, n'attendent pas le reste des couches : 250 ms au lieu de 600 */
+    clearTimeout(wxMoveT); wxMoveT = setTimeout(() => { try{ if(mapTimes && wxNeed()) loadWx(); }catch(e){} }, 250); });
   /* un appui : altitude de la mer de nuages si elle est affichée ; attendre de savoir si un second appui suit */
   map.on('click', e => { clearTimeout(clickT); if((e.originalEvent && e.originalEvent._bera) || Date.now() - gT < 900) return;
     clickT = setTimeout(() => { if(LAY.sea && CLD.cur) pickPopup(e.latlng.lat, e.latlng.lng); else if(sfKind() && (SF.up || ZN.fr || RAD.fms)) sfPopup(e.latlng.lat, e.latlng.lng); else if(LAY.radar) rainPopup(e.latlng.lat, e.latlng.lng); }, 320); });
@@ -2136,17 +2151,21 @@ function renderTime(){
 }
 /* frise des jours : un bouton par jour, avec le temps dominant et le cumul de pluie au lieu de référence (la ville affichée la plus proche du centre), lus dans les
    fichiers publics et gardés 2 h. Le lieu de référence est conservé tant qu'il reste dans la partie centrale de la carte, et la frise précédente reste affichée
-   pendant la lecture de la suivante : elle ne se vide plus. La dernière frise est gardée sur l'appareil (mm_days) pour s'afficher dès le lancement suivant. */
-const DAYS = {c: new Map(), tm: 0, key: '', rk: '', last: null};
-{ const q = store.get('mm_days', null); if(q && q.d && q.d.time && Date.now() - q.t < 216e5){ DAYS.c.set(q.k, {t: q.t, d: q.d}); DAYS.last = {d: q.d, n: q.n, la: q.la, lo: q.lo}; } }
+   pendant la lecture de la suivante : elle ne se vide plus. La dernière frise est gardée sur l'appareil (mm_days) pour s'afficher dès le lancement suivant
+   (jusqu'à 24 h après depuis la v33 : les jours y sont rangés par date, la frise de la veille au soir sert le matin, le temps de lire la nouvelle). */
+const DAYS = {c: new Map(), tm: 0, key: '', rk: '', last: null, rd: '', rp: null};
+{ const q = store.get('mm_days', null); if(q && q.d && q.d.time && Date.now() - q.t < 864e5){ DAYS.c.set(q.k, {t: q.t, d: q.d}); DAYS.last = {d: q.d, n: q.n, la: q.la, lo: q.lo}; } }
 function renderDays(){
   if(!mapTimes || !map) return;
   const nd = Math.ceil(mapTimes.length / 24), d0 = Math.floor(mapT / 24), c = map.getCenter(), bb = map.getBounds(), core = bb.pad(-.25), kOf = q => q.lat.toFixed(2) + ',' + q.lng.toFixed(2);
-  let ref = DAYS.rk ? wxM.find(o => kOf(o.m.getLatLng()) === DAYS.rk && core.contains(o.m.getLatLng())) : null, best = Infinity;
+  let ref = DAYS.rk ? wxM.find(o => kOf(o.m.getLatLng()) === DAYS.rk && core.contains(o.m.getLatLng())) : null, best = Infinity, pre = null;
   if(!ref) wxM.forEach(o => { const ll = o.m.getLatLng(), k = (ll.lat - c.lat) ** 2 + ((ll.lng - c.lng) * .7) ** 2; if(k < best){ best = k; ref = o; } });
+  /* pictogrammes pas encore affichés (lancement) : le lieu de référence est déjà connu, c'est celui qui portera le pictogramme le plus proche du centre ;
+     la frise se lit donc en même temps qu'eux, au lieu d'attendre leur affichage (mesuré le 30/12/2026 : elle arrivait 2,5 à 3 s après eux) */
+  if(!ref && LAY.wx && !WXF.done) wxPoints().forEach(p => { const k = (p.lat - c.lat) ** 2 + ((p.lon - c.lng) * .7) ** 2; if(k < best){ best = k; pre = p; } });
   /* sans pictogramme (couche coupée) : centre de la carte, arrondi au dixième de degré pour ne pas relire à chaque petit déplacement */
-  const ll = ref ? ref.m.getLatLng() : L.latLng(Math.round(c.lat * 10) / 10, Math.round(c.lng * 10) / 10), key = kOf(ll), dd = DAYS.c.get(key), name = ref ? ref.m.options.title || '' : '';
-  DAYS.rk = ref ? key : '';
+  const ll = ref ? ref.m.getLatLng() : pre ? L.latLng(pre.lat, pre.lon) : L.latLng(Math.round(c.lat * 10) / 10, Math.round(c.lng * 10) / 10), key = kOf(ll), dd = DAYS.c.get(key), name = ref ? ref.m.options.title || '' : pre ? pre.name || '' : '';
+  DAYS.rk = ref || pre ? key : '';
   if(dd && dd.d) DAYS.last = {d: dd.d, n: name, la: ll.lat, lo: ll.lng};
   else if(DAYS.last && !bb.pad(.3).contains([DAYS.last.la, DAYS.last.lo])) DAYS.last = null;
   const cur = DAYS.last, D = cur && cur.d;
@@ -2156,10 +2175,12 @@ function renderDays(){
     return `<button data-d="${d}" aria-pressed="${d === d0}" aria-label="${dt.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric'})}">${dt.toLocaleDateString('fr-FR', {weekday: 'short'}).replace('.', '')} ${dt.getDate()}${wc != null ? '<br>' + ico(wc, 20) : ''}${mm >= .5 ? '<br><small>' + prTxt(mm, cm) + '</small>' : ''}</button>`; }).join('');
   $('#days').title = 'Temps dominant et cumul du jour (pluie en mm, neige en cm) ' + (cur && cur.n ? 'à ' + cur.n : name ? 'à ' + name : 'au centre de la carte');
   DAYS.key = key; clearTimeout(DAYS.tm);
-  /* les pictogrammes de la carte passent d'abord : la frise n'est lue qu'après leur premier affichage */
-  if(LAY.wx && !WXF.done) return;
+  /* les pictogrammes de la carte passent d'abord : les lectures de la frise sont servies juste après les leurs quand les connexions manquent ('lo'), et les
+     préchargements des heures voisines attendent la frise (loadWx). Une seule lecture à la fois par lieu (DAYS.rd). */
   const read = async () => {
-    let d = null, net = false; try{ d = await tsDaily(ll.lat, ll.lng); }catch(e){ net = /injoignable/.test(e.message); }
+    if(DAYS.rd === key) return; DAYS.rd = key;
+    let d = null, net = false; try{ d = await (DAYS.rp = tsDaily(ll.lat, ll.lng, undefined, 'lo')); }catch(e){ net = /injoignable/.test(e.message); }
+    if(DAYS.rd === key) DAYS.rd = '';
     DAYS.c.set(key, {t: Date.now(), d, net}); if(DAYS.c.size > 60) DAYS.c.delete(DAYS.c.keys().next().value);
     if(d) store.set('mm_days', {k: key, t: Date.now(), n: name, la: ll.lat, lo: ll.lng, d});
     if((d || net) && DAYS.key === key) renderDays(); };
@@ -2190,7 +2211,7 @@ function syncSel(){
 const selSame = () => !!(S.P && mapTimes && S.P.time[S.sel] && S.P.time[S.sel].slice(0, 13) === mapTimes[mapT].slice(0, 13));
 function setMapT(t){
   mapT = clamp(t, 0, mapTimes ? mapTimes.length - 1 : 0); renderTime();
-  if((ZN.on) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, 350); }
+  if((ZN.on) && mapTimes && mapTimes[mapT].slice(0, 10) !== ZN.day){ clearTimeout(ZN.tm); ZN.tm = setTimeout(loadZones, tapNow() ? 0 : 350); }
   if(syncSel() && sheetOpen() && !dRaf) dRaf = requestAnimationFrame(() => { dRaf = 0; if(S.P && sheetOpen()) renderDetail(); });
   if(!tRaf) tRaf = requestAnimationFrame(() => { tRaf = 0; drawWx(false); wxTick(); sfTick(); drawSea(); if(LAY.aim) aimShow(); });
   if(LAY.shade || LAY.sunny){ clearTimeout(shadeT); shadeT = setTimeout(loadRelief, 300); }
@@ -2674,16 +2695,33 @@ function wxH(p){
   if(!h || !h._t){ h = {time: mapTimes, _t: new Uint8Array(mapTimes.length)}; WXK.forEach(n => h[n] = new Array(mapTimes.length).fill(null)); gridCache.set(k, h); }
   return h;
 }
-/* relief du modèle sur une étendue (même forme qu'une fenêtre de champ) */
+/* Le relief d'un modèle ne change pas d'un calcul à l'autre : la dernière fenêtre lue est gardée 14 jours dans le cache du navigateur (HSC, une par modèle),
+   et la séance suivante ne la relit pas si elle couvre la vue. Sans cela, les premiers pictogrammes attendaient quatre lectures à la suite (description du
+   modèle, fin du fichier, table, données), qui finissaient après celles des champs eux-mêmes (mesuré le 30/12/2026). Mêmes valeurs, au bit près. */
+const HSC = 'mm-hs-1', hsUrl = model => 'https://hs.invalid/' + model;
+async function hsKept(model, box){
+  if(!window.caches) return null;
+  try{ const r = await Promise.race([caches.open(HSC).then(c => c.match(hsUrl(model))), new Promise(z => setTimeout(() => z(null), 300))]); if(!r) return null;
+    const m = JSON.parse(r.headers.get('x-m')); if(!m || !(Date.now() - m.t < 12096e5) || !Array.isArray(m.box) || !omCovers(m.box, box)) return null;
+    const d = new Float32Array(await r.arrayBuffer()); if(!(m.w > 1 && m.h > 1) || d.length !== m.w * m.h || ![m.la, m.lo, m.dy, m.dx].every(x => typeof x === 'number' && x === x)) return null;
+    return {box: m.box, v: {d, w: m.w, h: m.h, la: m.la, lo: m.lo, dy: m.dy, dx: m.dx}}; }catch(e){ return null; }
+}
+function hsKeep(model, box, v){
+  if(!window.caches || !v || v.d.length > 6e5) return;
+  caches.open(HSC).then(c => c.put(hsUrl(model), new Response(v.d.buffer.slice(v.d.byteOffset, v.d.byteOffset + v.d.byteLength), {headers: {'x-m': JSON.stringify({t: Date.now(), box, w: v.w, h: v.h, la: v.la, lo: v.lo, dy: v.dy, dx: v.dx})}}))).catch(() => {});
+}
+/* relief du modèle sur une étendue (même forme qu'une fenêtre de champ). Tant que la réponse n'est pas là, l'étendue annoncée est celle demandée : la fenêtre
+   gardée comme la fenêtre lue la couvrent toutes deux ; elle est ensuite remplacée par l'étendue réellement obtenue. */
 function hsWin(model, box){
   const c = HSW.get(model); if(c && omCovers(c.box, box)) return c.p;
-  const big = [box[0] - .4, box[1] - .6, box[2] + .4, box[3] + .6], o = {box: big};
+  const big = [box[0] - .4, box[1] - .6, box[2] + .4, box[3] + .6], o = {box};
   o.p = (async () => {
+    const k = await hsKept(model, box); if(k){ o.box = k.box; o.v = k.v; return k.v; }
     const g = await tsGrid(model), lib = await omLib(), dy = (g.bb[2] - g.bb[0]) / (g.ny - 1), dx = (g.bb[3] - g.bb[1]) / (g.nx - 1);
     const y0 = clamp(Math.floor((big[0] - g.bb[0]) / dy), 0, g.ny), y1 = clamp(Math.ceil((big[2] - g.bb[0]) / dy) + 1, 0, g.ny), x0 = clamp(Math.floor((big[1] - g.bb[1]) / dx), 0, g.nx), x1 = clamp(Math.ceil((big[3] - g.bb[1]) / dx) + 1, 0, g.nx);
     if(y1 - y0 < 2 || x1 - x0 < 2) return null;
-    const d = await omRows(g.hs, lib, y0, y1, x0, x1);
-    return {d, w: x1 - x0, h: y1 - y0, la: g.bb[0] + y0 * dy, lo: g.bb[1] + x0 * dx, dy, dx};
+    const d = await omRows(g.hs, lib, y0, y1, x0, x1), v = {d, w: x1 - x0, h: y1 - y0, la: g.bb[0] + y0 * dy, lo: g.bb[1] + x0 * dx, dy, dx};
+    o.box = big; o.v = v; hsKeep(model, big, v); return v;
   })();
   HSW.set(model, o); o.p.catch(() => { if(HSW.get(model) === o) HSW.delete(model); }); return o.p;
 }
@@ -2717,7 +2755,8 @@ async function wxApi(pts){
 }
 /* les pictogrammes ne sont chargés que s'ils servent : mode Temps, surface indisponible, ou sites de vol (vent au décollage) */
 const wxNeed = () => (LAY.wx && (mapParam === 'wx' || (!!SF.note && !SF.up))) || (LAY.sites && S.sport === 'vol');
-/* Les valeurs de la dernière vue sont gardées sur l'appareil (mm_wxsnap, 14 h à partir de l'heure en cours) : au lancement suivant, moins de 3 h après,
+/* Les valeurs de la dernière vue sont gardées sur l'appareil (mm_wxsnap, 14 h à partir de l'heure en cours) : au lancement suivant, moins de 6 h après
+   (3 h jusqu'à la v32 ; au-delà de 6 h l'heure en cours n'y figure plus : seules les heures lues, de 3 h avant à 6 h après, y sont rangées),
    les pictogrammes s'affichent tout de suite avec elles, puis sont remplacés par la lecture fraîche (ces valeurs ne sont pas marquées comme lues). */
 const SNK = ['temperature_2m', 'precipitation', 'snowfall', 'weather_code', 'is_day', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m'];
 function wxSnapSave(){
@@ -2728,7 +2767,7 @@ function wxSnapSave(){
   if(p.length) store.set('mm_wxsnap', {t: Date.now(), ms: msAt(a), n, p});
 }
 function wxSnapLoad(){
-  const q = store.get('mm_wxsnap', null); if(!q || !Array.isArray(q.p) || !(Date.now() - q.t < 108e5)) return;
+  const q = store.get('mm_wxsnap', null); if(!q || !Array.isArray(q.p) || !(Date.now() - q.t < 216e5)) return;
   const a = Math.round((q.ms - msAt(0)) / 36e5);
   /* relues comme des nombres, rien d'autre : elles finissent dans le HTML des pictogrammes */
   q.p.forEach(e => { if(!Array.isArray(e) || !Array.isArray(e[2]) || e[2].length !== SNK.length || !e[2].every(Array.isArray) || typeof e[0] !== 'number' || typeof e[1] !== 'number') return; const h = wxH({lat: e[0], lon: e[1]});
@@ -2750,10 +2789,12 @@ async function loadWx(){
   /* heures voisines en tâche de fond, sans barre de chargement : le curseur reste fluide ; puis la même heure le lendemain et la veille, pour les flèches de jour */
   const d0 = Math.floor(i0 / 24) * 24, list = []; for(let i = Math.max(d0, i0 - 3); i <= Math.min(d0 + 23, i0 + 6, mapTimes.length - 1); i++) if(i !== i0) list.push(i);
   list.sort((x, y) => Math.abs(x - i0) - Math.abs(y - i0)); [i0 + 24, i0 - 24].forEach(i => { if(i >= 0 && i < mapTimes.length) list.push(i); });
-  const run = async () => { while(list.length && seq === WXF.seq){ try{ if(!await wxFill(list.shift(), pts)) return; }catch(e){ return; } } }; run(); run();
+  const run = async () => { while(list.length && seq === WXF.seq){ try{ if(!await wxFill(list.shift(), pts)) return; }catch(e){ return; } } }, go = () => { run(); run(); };
+  /* la frise des jours, visible, passe avant ces préchargements : ils attendent sa lecture, 2,5 s au plus */
+  if(DAYS.rd && DAYS.rp) Promise.race([DAYS.rp.catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(go); else go();
 }
 /* curseur : si l'heure choisie n'est pas encore lue, on la charge (les étiquettes gardent l'heure précédente en attendant) */
-function wxTick(){ wxNoteTick(); if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, 120); } }
+function wxTick(){ wxNoteTick(); if(wxNeed() && wxM.some(o => !o.h._t || !o.h._t[mapT])){ clearTimeout(WXF.tm); WXF.tm = setTimeout(loadWx, tapNow() ? 0 : 120); } }
 const arrowSvg = (dir, size, col) => `<svg width="${size}" height="${size}" viewBox="-10 -10 20 20" style="transform:rotate(${(+dir || 0) + 180}deg)"><path d="M0 7 L0 -7 M-4 -2 L0 -7 L4 -2" fill="none" stroke="${col || '#111'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const windCol = v => v == null ? '#888' : v < 15 ? '#0aac23' : v < 30 ? '#fbb315' : v < 50 ? '#f18a59' : '#dc3c3d';
 let wxM = [];
@@ -2792,14 +2833,50 @@ const OM = {lib: null, idx: new Map(), rd: new Map(), win: new Map(), sz: new Ma
 const OMT = {[OM_25]: 65536, [OM_HD]: 98304, [OM_ARP]: 49152};
 /* après un échec, nouvel essai sous une adresse neuve : un navigateur peut garder en mémoire l'échec du chargement d'un module (jsDelivr ignore le paramètre, vérifié le 29/12/2026) */
 let omLibN = 0;
-const omLib = () => OM.lib || (OM.lib = import(OMLIB + (omLibN ? '?r=' + omLibN : '')).catch(() => { OM.lib = null; omLibN++; throw new Error('lecteur des champs injoignable'); }));
+/* le lecteur ne charge son module WebAssembly qu'à l'ouverture du premier fichier : on le lui demande dès qu'il est là (initWasm, relevé dans la version 0.0.21),
+   pour que la première lecture ne l'attende pas (mesuré le 30/12/2026 : jusqu'à une seconde sur le premier affichage des pictogrammes) */
+const omLib = () => OM.lib || (OM.lib = import(OMLIB + (omLibN ? '?r=' + omLibN : '')).then(lib => { try{ if(lib.initWasm) lib.initWasm().catch(() => {}); }catch(e){} return lib; })
+  .catch(() => { OM.lib = null; omLibN++; throw new Error('lecteur des champs injoignable'); }));
 /* Lectures réparties sur plusieurs adresses du même dépôt public (le navigateur n'ouvre que 6 connexions par adresse, 4 sur iPhone), avec deux nouvelles
    tentatives sur l'adresse principale en cas de coupure. Les six adresses ont été vérifiées en réel le 29/12/2026 (même contenu, CORS ouvert).
    Un fichier de séries (data/) se lit en trois plages successives : toutes vont à la même adresse, choisie d'après son nom, car le navigateur fait précéder
    la première lecture d'une pré-requête CORS pour chaque couple adresse-fichier (mesuré : 410 lectures et 11 s pour un profil quand chaque plage changeait d'adresse).
-   Les champs (data_spatial/), lus en nombreuses plages simultanées dans un même fichier, restent répartis plage par plage sur les trois premières adresses. */
+   Les champs (data_spatial/), lus en nombreuses plages simultanées dans un même fichier, sont répartis plage par plage sur les six adresses depuis la v33 :
+   sur trois adresses, le navigateur n'en menait que 18 de front (6 par adresse) et les 36 places de la file ne servaient qu'à moitié. */
 const OMH = ['openmeteo.s3.amazonaws.com', 'openmeteo.s3.us-west-2.amazonaws.com', 'openmeteo.s3.dualstack.us-west-2.amazonaws.com', 'openmeteo.s3-us-west-2.amazonaws.com', 's3.us-west-2.amazonaws.com/openmeteo', 's3.dualstack.us-west-2.amazonaws.com/openmeteo'];
-const OMQ = {n: 0, q: [], f: OMH.map(() => 0), g: 0};
+const OMQ = {n: 0, q: [], f: OMH.map(() => 0), g: 0, last: 0};
+/* Le dépôt public ferme une connexion restée 6 s sans servir (mesuré le 30/12/2026 sur les six adresses : reprise après 5 s, coupée à 6 s), et en rouvrir une
+   coûte trois allers-retours : 600 ms au lieu de 190 pour la lecture qui l'attend. Dès qu'on regarde la carte quelques secondes, chaque geste repayait donc
+   l'ouverture des connexions. Mesuré le même jour, appui sur un jour de la frise après 9 s sans rien toucher (médiane de 4 essais par variante) : 1,9 s sans
+   rien faire ; 1,8 s en rouvrant trente connexions au moment où le doigt se pose (trop tard pour servir) ; 1,1 s en tenant trois connexions ouvertes, 1,0 s avec
+   une par adresse, 0,8 s avec trois par adresse ; 0,7 s quand tout est encore ouvert. D'où la règle retenue :
+   - pendant les 30 s qui suivent le lancement, un geste sur la carte, le bandeau des heures ou le menu Affichage, ou une lecture, des connexions restent
+     ouvertes (omKeep : demandes d'en-têtes, HEAD sans corps, acceptées par les six adresses, vérifié en réel) : trois par adresse pendant les 16 premières
+     secondes, quand les gestes s'enchaînent et qu'une vague de lectures en occupe une vingtaine, une seule par adresse ensuite. L'entretien part 4 s après
+     la dernière lecture ou le dernier entretien, jamais plus tard : à 6 s il n'y aurait plus rien à tenir. Mesuré tel quel : 0,9 à 1,1 s (médianes de
+     trois séries de 6 essais), 1 à 3 lectures sur 31 ouvrant encore une connexion ;
+   - premier geste après une pause plus longue : trois connexions par adresse rouvertes d'avance (omHeat), au plus une salve par 6 s ;
+   - rien hors ligne, appli en arrière-plan ou en économie de données ; plus rien après trois salves ou huit entretiens restés sans lecture, jusqu'à la
+     suivante : au pire une centaine de demandes d'en-têtes, soit environ 60 ko, pour une demi-minute passée sans rien toucher. */
+const HT = {t: window.__ht || 0, n: 0, k: 0, until: 0, tm: 0};
+const omHead = h => { fetch('https://' + OMH[h] + '/data_spatial/' + OM_25 + '/latest.json', {method: 'HEAD', cache: 'no-store'}).catch(() => {}); };
+const omQuiet = () => document.hidden || navigator.onLine === false || !!(navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
+function omHeat(){
+  const now = Date.now(), cold = !HT.tm; HT.until = now + 3e4; if(!HT.tm) HT.tm = setInterval(omKeep, 1000);
+  if(!cold || now - OMQ.last < 4500 || now - HT.t < 5500 || HT.n >= 3 || omQuiet()) return;
+  HT.t = now; HT.n++;
+  for(let h = 0; h < OMH.length; h++) if(OMQ.f[h] < 3) for(let i = 0; i < 3; i++) omHead(h);
+}
+function omKeep(){
+  const now = Date.now(), ref = Math.max(HT.until - 3e4, OMQ.last);
+  if(now > ref + 3e4 || omQuiet()){ clearInterval(HT.tm); HT.tm = 0; return; }
+  if(HT.k >= 8 || now - Math.max(OMQ.last, HT.t) < 4000) return;
+  const n = now < ref + 16e3 ? 3 : 1;
+  HT.t = now; HT.k++; for(let h = 0; h < OMH.length; h++) if(OMQ.f[h] < 3) for(let i = 0; i < n; i++) omHead(h);
+}
+/* dès le lancement aussi : le premier geste (un jour de la frise, un pictogramme) vient le plus souvent dans la demi-minute ; sans cela il trouvait
+   toutes les connexions refermées et les rouvrait */
+if(!omQuiet()){ HT.until = Date.now() + 3e4; HT.tm = setInterval(omKeep, 1000); }
 /* Une adresse secondaire qui échoue trois fois de suite alors que la principale répond est abandonnée (OMQ.f), jusqu'au prochain retour du réseau (netBack).
    Un échec que la principale partage n'est pas compté : avant le 29/12/2026, une simple coupure condamnait les cinq adresses secondaires pour toute la session,
    et tout passait ensuite par une seule adresse (relevé : 36 lectures en cours, 60 en attente, carte figée plus de 14 s après le retour du réseau). */
@@ -2807,12 +2884,13 @@ const OMQ = {n: 0, q: [], f: OMH.map(() => 0), g: 0};
 const OMA = new Map(); let omRR = 0;
 function omHost(url, range){
   if(url.indexOf('/data/') > 0){ let h = OMA.get(url); if(h == null){ h = omRR++ % OMH.length; if(OMA.size > 4000) OMA.clear(); OMA.set(url, h); } return OMQ.f[h] >= 3 ? 0 : h; }
-  const s = url + range; let h = 0; for(let i = Math.max(0, s.length - 48); i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h %= 3; return OMQ.f[h] >= 3 ? 0 : h;
+  const s = url + range; let h = 0; for(let i = Math.max(0, s.length - 48); i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; h %= OMH.length; return OMQ.f[h] >= 3 ? 0 : h;
 }
 /* who : lieu pour lequel on lit (true : lecture toujours urgente). Quand toutes les connexions sont prises, une place libérée va d'abord à une lecture du lieu
    ouvert à l'écran, puis à la demande la plus récente de l'utilisateur (OMQ.g avance à chaque heure ou surface demandée : les préchargements de l'heure
    quittée, encore en file, passent après), puis à la plus ancienne : ni un point ouvert ni un changement d'heure n'attendent les préchargements.
-   who = 'bg' : complément de fond (indice de fiabilité), servi quand plus rien d'autre n'attend. */
+   who = 'bg' : complément de fond (indice de fiabilité), servi quand plus rien d'autre n'attend ; who = 'lo' : frise des jours, servie juste après les
+   lectures de la demande en cours. */
 /* état de la source dans les paramètres : un échec tout de suite, un succès au plus une fois par minute */
 const OMN = srcName(OMH[0]);
 function omSeen(err){ const o = SRC[OMN]; if(err || !o || o.err || Date.now() - o.t > 6e4) srcMark(OMN, err); }
@@ -2820,7 +2898,7 @@ function omNext(){ const q = OMQ.q; if(!q.length) return; const open = sheetOpen
   if(k < 0){ k = 0; for(let i = 1; i < q.length; i++) if(q[i].g > q[k].g) k = i; }
   q.splice(k, 1)[0].r(); }
 async function omFetch(url, range, who, host){
-  if(OMQ.n >= 36) await new Promise(r => OMQ.q.push({r, who, g: who === 'bg' ? -1 : OMQ.g})); OMQ.n++;
+  if(OMQ.n >= 36) await new Promise(r => OMQ.q.push({r, who, g: who === 'bg' ? -1 : who === 'lo' ? OMQ.g - .5 : OMQ.g})); OMQ.n++; OMQ.last = Date.now(); HT.n = 0; HT.k = 0;
   /* cache HTTP du navigateur écarté (no-store) : il mélangerait des plages d'anciennes versions d'un fichier, et refuse parfois des lectures simultanées
      du même fichier (ERR_CACHE_OPERATION_NOT_SUPPORTED, relevé le 29/12/2026). Dépôt saturé (réponse 5xx) : nouvel essai, comme pour une coupure. */
   try{ for(let k = 0, sec = 0; ; k++){ const h = k ? 0 : host != null ? host : omHost(url, range), u = h ? url.replace(OMH[0], OMH[h]) : url;
@@ -2828,7 +2906,7 @@ async function omFetch(url, range, who, host){
       if(r.status < 500 || k >= 2){ omSeen(r.status < 500 ? '' : 'erreur ' + r.status); return r; } }
     catch(e){ if(h) sec = h; if(k >= 2){ omSeen('injoignable'); throw new Error('champs météo injoignables'); } }
     await new Promise(r => setTimeout(r, 300 * k)); } }
-  finally{ OMQ.n--; omNext(); }
+  finally{ OMQ.n--; OMQ.last = Date.now(); omNext(); }
 }
 /* accès au fichier : la fin (table des variables, et tables de blocs selon OMT) est lue en une fois, le reste par plages. La recherche d'une variable par son
    nom ne remonte pas à plus de 22 832 octets de la fin (mesuré le 29/12/2026 sur AROME, ARPEGE et ECMWF) ; au-delà de la fin lue, le lecteur relit le fichier.
@@ -2881,20 +2959,22 @@ function omUrl(model, ix, ms, run){
   return `${omRunDir(model, run)}${v.getUTCFullYear()}-${p(v.getUTCMonth() + 1)}-${p(v.getUTCDate())}T${p(v.getUTCHours())}${p(v.getUTCMinutes())}.om`;
 }
 /* Tailles des fichiers d'un calcul, par la liste publique du dépôt (une requête par calcul, vérifiée en réel le 29/12/2026 : XML, CORS ouvert). Elles permettent
-   de lire la fin de chaque fichier par une plage explicite : un aller-retour de moins par heure affichée. Liste refusée ou lente : on s'en passe. */
+   de lire la fin de chaque fichier par une plage explicite : un aller-retour de moins par heure affichée. Liste refusée ou lente : on s'en passe.
+   Depuis la v33 la liste n'est plus attendue : renvoie les tailles si elles sont déjà là, sinon null en lançant la liste pour les fichiers suivants (le premier
+   fichier d'un calcul se lit alors par une plage « fin de fichier » et sa pré-requête, ce qui dure autant que la liste mais ne dépend pas d'elle). */
 function omSizes(dir){
-  if(!OM.ls) return Promise.resolve(null);
-  let p = OM.sz.get(dir);
-  if(!p){ p = (async () => {
+  if(!OM.ls) return null;
+  let o = OM.sz.get(dir);
+  if(!o){ o = {m: null}; (async () => {
       const r = await fetch('https://' + OMH[0] + '/?list-type=2&prefix=' + encodeURIComponent(dir.slice(dir.indexOf('/', 8) + 1)), {cache: 'no-store'}); if(!r.ok) throw new Error('liste ' + r.status);
       const t = await r.text(), m = new Map(), re = /<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>/g; let q; while((q = re.exec(t))) m.set(q[1].slice(q[1].lastIndexOf('/') + 1), +q[2]);
-      return m; })().catch(e => { if(/^liste /.test(e.message)) OM.ls = false; else if(OM.sz.get(dir) === p) OM.sz.delete(dir); return null; });
-    OM.sz.set(dir, p); if(OM.sz.size > 12) OM.sz.delete(OM.sz.keys().next().value); }
-  return Promise.race([p, new Promise(r => setTimeout(() => r(null), 2500))]);
+      o.m = m; })().catch(e => { if(/^liste /.test(e.message)) OM.ls = false; else if(OM.sz.get(dir) === o) OM.sz.delete(dir); });
+    OM.sz.set(dir, o); if(OM.sz.size > 12) OM.sz.delete(OM.sz.keys().next().value); }
+  return o.m;
 }
 function omReader(url){
   let p = OM.rd.get(url);
-  if(!p){ p = (async () => { const cut = url.lastIndexOf('/') + 1, be = new OmTail(url, OMT[url.slice(OMB.length).split('/')[0]]), sz = await omSizes(url.slice(0, cut)); be.sz = (sz && sz.get(url.slice(cut))) || 0;
+  if(!p){ p = (async () => { const cut = url.lastIndexOf('/') + 1, be = new OmTail(url, OMT[url.slice(OMB.length).split('/')[0]]), sz = omSizes(url.slice(0, cut)); be.sz = (sz && sz.get(url.slice(cut))) || 0;
       const [lib] = await Promise.all([omLib(), be.init()]); return lib.OmFileReader.create(be); })(); OM.rd.set(url, p); p.catch(() => OM.rd.delete(url)); if(OM.rd.size > 80) OM.rd.delete(OM.rd.keys().next().value); }
   return p;
 }
@@ -2969,8 +3049,15 @@ async function omNear(model, ms, name, box, cap){
   const [A, B] = await Promise.all([omWin1(model, a, name, box, cap), omWin1(model, b, name, box, cap)]);
   return A.d.length <= B.d.length ? omMix(A, B, (ms - a) / 108e5) : omMix(B, A, (b - ms) / 108e5);
 }
+/* la fin des deux fichiers encadrants est demandée en même temps que celle de l'heure voulue, sans attendre d'apprendre qu'une variable y manque */
+function omAhead(model, ms){
+  if(model !== OM_ARP) return; const c = OM.idx.get(model), ix = c && c.v; if(!ix) return;
+  const h = Math.round((ms - ix.ref) / 36e5), a = ix.ref + Math.floor(h / 3) * 108e5, b = a + 108e5; if(h <= 48 || h % 3 === 0 || a <= ix.t0 || b > ix.t1) return;
+  [a, b].forEach(t => { omReader(omUrl(model, ix, t)).catch(() => {}); });
+}
 function omWin(model, ms, name, box, cap){
   if(model !== OM_IFS){ const k = model + '|' + ms + '|' + name; if(Date.now() - (OMX.get(k) || 0) < 18e5) return omNear(model, ms, name, box, cap);
+    omAhead(model, ms);
     return omWin1(model, ms, name, box, cap).catch(e => { if(!/variable absente/.test(e.message)) throw e; if(OMX.size > 3000) OMX.clear(); OMX.set(k, Date.now()); return omNear(model, ms, name, box, cap); }); }
   return (async () => {
     const q = await ifsAt(ms); if(!q) throw new Error('au-delà de l\u2019échéance des champs');
@@ -3058,11 +3145,13 @@ function tsGrid(model){
   let o = TS.g.get(model); if(o && Date.now() - o.t < 9e5) return o.p;
   o = {t: Date.now()};
   o.p = (async () => {
+    /* le relief (fin du fichier) est demandé en même temps que la description du modèle, dont il ne dépend pas : un aller-retour de moins */
+    const hsP = tsReader(TSB + model.replace('_15min', '') + '/static/HSURF.om', true); hsP.catch(() => {});
     let r; try{ r = await fetch(TSB + model + '/static/meta.json'); }catch(e){ throw new Error('fichiers de prévision injoignables'); }
     if(!r.ok) throw new Error('fichiers de prévision : erreur ' + r.status);
     const j = await r.json(), w = j.crs_wkt || '', m = /BBOX\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/.exec(w), lcc = /Lambert Conic Conformal/.test(w); let sp = TSGR[model] ? TSGR[model]() : null;
     if((!m && !sp) || !j.chunk_time_length || (!sp && !lcc && /PROJCRS|Rotated/.test(w))) throw new Error('fichiers de prévision : grille non reconnue');
-    const hs = await tsReader(TSB + model.replace('_15min', '') + '/static/HSURF.om', true), d = hs.getDimensions(), res = j.temporal_resolution_seconds || 3600;
+    const hs = await hsP, d = hs.getDimensions(), res = j.temporal_resolution_seconds || 3600;
     if(!sp && lcc){ const num = k => +new RegExp(k + '",\\s*([-\\d.]+)').exec(w)[1], bb = m.slice(1).map(Number), a0 = num('Latitude of 1st standard parallel'), a1 = num('Latitude of 2nd standard parallel'),
         pr = lccXY(a0, a1, num('Latitude of false origin'), num('Longitude of false origin'), +/ELLIPSOID\["[^"]*",\s*([\d.]+)/.exec(w)[1]), a = pr(bb[0], bb[1]), b = pr(bb[2], bb[3]);
       sp = {p: pr, ox: a[0], oy: a[1], dx: (b[0] - a[0]) / (d[1] - 1), dy: (b[1] - a[1]) / (d[0] - 1), u: .001}; }
@@ -3098,8 +3187,13 @@ function tsCand(g, lat, lon){
   for(const j of [0, -1, 1]) for(const i of [0, -1, 1]){ const y = nd[0] + j, x = nd[1] + i; if(y >= 0 && x >= 0 && y < g.ny && x < g.nx) out.push([y, x, Math.hypot((y - f[0]) * f[2], (x - f[1]) * f[3])]); }
   return out;
 }
-/* altitude du modèle en quelques nœuds voisins, en une seule lecture */
+/* altitude du modèle en quelques nœuds voisins, en une seule lecture ; aucune si le relief lu pour la carte (hsWin), encore en mémoire, couvre ces nœuds :
+   ce sont les mêmes valeurs, et le choix du nœud d'un lieu n'attend plus deux lectures à la suite */
 async function tsAlt(g, c){
+  const o = g.bb && !g.sp ? HSW.get(g.model) : null, hw = o && o.v;
+  if(hw){ const dy = (g.bb[2] - g.bb[0]) / (g.ny - 1), dx = (g.bb[3] - g.bb[1]) / (g.nx - 1), y0 = Math.round((hw.la - g.bb[0]) / dy), x0 = Math.round((hw.lo - g.bb[1]) / dx);
+    if(Math.abs(hw.dy - dy) < 1e-9 && Math.abs(hw.dx - dx) < 1e-9 && Math.abs(hw.la - (g.bb[0] + y0 * dy)) < 1e-6 && Math.abs(hw.lo - (g.bb[1] + x0 * dx)) < 1e-6 && c.every(q => q[0] >= y0 && q[0] < y0 + hw.h && q[1] >= x0 && q[1] < x0 + hw.w))
+      return c.map(q => hw.d[(q[0] - y0) * hw.w + q[1] - x0]); }
   const lib = await omLib(), ys = c.map(q => q[0]), xs = c.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys) + 1, x0 = Math.min(...xs), x1 = Math.max(...xs) + 1;
   const a = await omRows(g.hs, lib, y0, y1, x0, x1), w = x1 - x0;
   return c.map(q => a[(q[0] - y0) * w + q[1] - x0]);
@@ -3482,7 +3576,7 @@ function regelAt(c, la, lo){
 /* curseur d'heure : dessin immédiat si l'heure est en mémoire, sinon chargement après une courte pause */
 function sfTick(){
   const k = sfKind(); if(!k || k === 'zone' || k === 'nowc' || !mapTimes) return; sfDraw();
-  if(k === 'regel' ? !sfRegelAt() : k !== 'snow' && !SF.rdy.has(sfKey(k) + '|' + mapMs())){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, 220); }
+  if(k === 'regel' ? !sfRegelAt() : k !== 'snow' && !SF.rdy.has(sfKey(k) + '|' + mapMs())){ clearTimeout(SF.tm); SF.tm = setTimeout(sfLoad, tapNow() ? 0 : 220); }
 }
 /* appui sur une surface : valeur sous le doigt, puis accès aux prévisions */
 function sfPopup(lat, lon){
@@ -4105,9 +4199,12 @@ async function refresh(){
   /* deux ouvertures qui se croisent (un lieu puis un autre avant la fin du premier chargement) : seule la dernière s'affiche */
   const seq = ++refSeq;
   try{
-    rainNote(); camNear(); loadWeek(); vigLine(); obsReset();
+    /* profil à lire dans les fichiers (quota ou panne déjà connus) : les 7 jours du point attendent sa première étape, pour ne pas lui disputer les connexions */
+    const wkLate = apiDown() && !profCache.get(profKey(S.place, S.pmodel));
+    rainNote(); camNear(); if(!wkLate) loadWeek(); vigLine(); obsReset();
     refreshBera().catch(e => { S.bera = null; S.beraMsg = 'Bulletin illisible (' + e.message + ').'; try{ renderBera(); }catch(e2){} });
-    const P = await loadProfile(); if(seq !== refSeq) return;
+    let P; try{ P = await loadProfile(); }finally{ if(wkLate && seq === refSeq) loadWeek(); }
+    if(seq !== refSeq) return;
     S.P = P; S.sel = S.P.now; syncSel(); selLate = !!P.more && !selSame();
     renderPlace(); renderGutter(); renderMeteo(); renderDetail(); renderWindows(); renderSnow(); volExtra(); srcNote(); rainNote(P);
     if(S.bera) renderBera();   /* le bulletin, lu en parallèle, est souvent arrivé avant : il lui manquait l'altitude du point */
@@ -4646,10 +4743,10 @@ $('#massif').value = S.massif; $('#mfkey').value = S.mfKey;
 $('#massif').addEventListener('change', e => { S.massif = e.target.value; store.set('mm_massif', S.massif === 'auto' ? 'auto' : {p: S.place.lat + ',' + S.place.lon, id: +S.massif}); refreshBera().catch(() => {}); });
 $('#mfsave').addEventListener('click', () => { S.mfKey = $('#mfkey').value.trim(); store.set('mm_mfkey', S.mfKey); if(S.P) refreshBera().catch(() => {}); });
 $('#mapHour').addEventListener('input', e => { play(false); setMapT(Math.floor(mapT / 24) * 24 + (+e.target.value)); });
-$('#dayPrev').addEventListener('click', () => { play(false); setMapT(mapT - 24); });
-$('#dayNext').addEventListener('click', () => { play(false); setMapT(mapT + 24); });
+$('#dayPrev').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT - 24); });
+$('#dayNext').addEventListener('click', () => { play(false); tapT = Date.now(); setMapT(mapT + 24); });
 $('#playBtn').addEventListener('click', () => play(!playT)); play(false);
-$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !mapTimes) return; play(false); setMapT(Math.min(+b.dataset.d * 24 + mapT % 24, mapTimes.length - 1)); });
+$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !mapTimes) return; play(false); tapT = Date.now(); setMapT(Math.min(+b.dataset.d * 24 + mapT % 24, mapTimes.length - 1)); });
 /* balayage horizontal du bandeau (titre ou frise) : jour suivant ou précédent */
 let swX = null;
 ['.tbar', '#days'].forEach(q => { const el = $(q);
@@ -4723,6 +4820,8 @@ const firstRun = !['mm_seen', 'mm_view', 'mm_sport', 'mm_layers', 'mm_place'].so
 layout();
 omLib().catch(() => {});
 initMap();
+/* le doigt se pose sur la carte, ses boutons ou le bandeau des heures : connexions rouvertes d'avance (voir omHeat) */
+['#tab-carte', '#menu'].forEach(q => $(q).addEventListener('pointerdown', () => { try{ omHeat(); }catch(e){} }, {capture: true, passive: true}));
 /* après le premier affichage : index des champs fins prêt d'avance, réponses périmées effacées */
 setTimeout(() => { omIndex(OM_HD).catch(() => {});
   if(window.caches) caches.open(JCN).then(async c => { for(const k of await c.keys()){ const m = await c.match(k); if(m && Date.now() - +m.headers.get('x-t') > 216e5) c.delete(k); } }).catch(() => {}); }, 2500);
