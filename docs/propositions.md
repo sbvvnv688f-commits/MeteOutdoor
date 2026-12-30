@@ -44,6 +44,11 @@ Liste arrêtée le 28/12/2026. Les numéros sont ceux de la liste d'origine (38 
 | 23 (suite) | Carte des pentes officielle de l'IGN (LiDAR HD), complétée par le calcul hors de France ; couche « Itinéraires ski » de l'IGN | v32 |
 | hors liste | Vigilance Météo-France du département dans la page d'un point ; balises et sites de la FFVL rétablis (data.gouv.fr) ; sondage du parapente affiché dès l'ouverture du météogramme | v32 |
 | hors liste | Reprise seule après une coupure de réseau (carte, frise des jours, page ouverte), sans recharger la page ; page d'un point ouverte quand la carte est réglée au-delà de 3 jours (elle restait vide) | v32 |
+| hors liste | Trois sources nouvelles : niveaux d'avalanche de la Suisse, de l'Italie du Nord-Ouest et de la Catalogne (carte et onglet Neige) ; hauteur de neige mesurée (postes de Météo-France et de MétéoSuisse) ; stations automatiques de MétéoSuisse parmi les balises | v33 |
+| hors liste | Chargements : plus de barre ni de message d'attente ; frise des jours lue avec les pictogrammes, connexions tenues ouvertes au lancement et après un geste, relief du modèle gardé d'une séance à l'autre ; lecture restée sans réponse relancée sur une autre adresse (un démarrage retardé de 9 s par une lecture muette a été vu en essai) | v33 |
+| hors liste | Indice de fiabilité par jour dans la liste « 7 jours » (accord de cinq modèles et probabilité de l'ensemble européen) | v33 |
+| hors liste | Météogramme : même présentation pour tous les sports, en-tête des jours et des heures figé, vent tous les 250 m, légende simplifiée, case « Thermiques » ; neige en cm partout | v33 |
+| hors liste | Onglet Créneaux refait (une ligne par jour : heures colorées et créneau favorable en clair) ; score du trail et du ski sensible au ciel ; zones « Où ki fé bo ? » en couleur seule ; fenêtre dédiée pour créer ou modifier une configuration (nom, icône, éléments affichés) | v33 |
 
 Hors liste, demandé le 28/12 : pictogrammes météo sur les favoris et les villes principales (au moins une par département) au lieu d'un quadrillage. Fait en v14. Complété en v15 : bourgs et villages de vallée dans les zones sans grande ville, fond « Plan » par défaut, zoom au doigt réservé à la carte.
 
@@ -56,6 +61,10 @@ Demande du 28/12, faite en v19 : choix du thème (automatique, clair, sombre) da
 Demandes du 29/12, faites en v29 à v31 : page d'un point ouverte en grand par appui long ou double appui ; liens directs vers le BERA du massif, risque du jour et du lendemain ; thème clair par défaut ; couverture nuageuse croisée avec le relief ; Plafond et Regel en surfaces colorées ; radar préchargé ; carte sans appel à l'API à quota (pictogrammes et viseur lus dans les champs) et page d'un point lue dans les fichiers publics quand le quota est atteint.
 
 Demandes du 29/12, faites en v32 : frise des jours et carte entière sans l'API à quota ; large choix de modèles ; moins de chargements intempestifs ; BERA intégré sans clé ; inventaire des sources ouvertes (ci-dessous).
+
+Demandes du 30/12, faites en v33. Trois pistes de l'inventaire des sources : niveaux d'avalanche des pays voisins, hauteur de neige mesurée, stations de MétéoSuisse. Puis : temps de chargement plus courts, barre et messages de chargement retirés ; indice de fiabilité dans les prévisions à 7 jours ; en-tête du météogramme figé ; ciel pris en compte pour le trail et le ski (bleu parfait, couvert un peu moins bien, brouillard encore moins bien) ; zones sans scores écrits ; fenêtre de configuration ; même météogramme pour tous les sports, plafond et air instable sur une case à cocher ; neige en cm ; légende du météogramme et tableau des créneaux simplifiés ; échelle verticale du vent plus fine.
+
+Temps de chargement mesurés le 30/12 (Edge sans fenêtre, format iPhone, réseau du bureau, médianes de 4 essais ; rien n'a été mesuré sur un iPhone) : voir le tableau du `CLAUDE.md`, « Vitesse des lectures (v33) ». Ce qui borne encore le démarrage à froid : le dépôt des fichiers est aux États-Unis (190 ms l'aller-retour), il faut quatre allers-retours en chaîne après la connexion (index, fin de fichier, tables, données), et rien n'est en cache à la première visite.
 
 Relecture du code du 29/12, avant la mise en ligne de la v32. Défauts confirmés puis corrigés, chacun rejoué avant et après : appels des sites de vol qui se croisaient (appel inutile à OpenStreetMap, repères dessinés après l'arrêt de la couche) ; massif du BERA choisi à la main appliqué à tous les lieux ; bulletin de demain illisible présenté comme « pas encore paru » ; bulletin sans niveau présenté comme « non publié » ; fichier pas encore paru compté comme une panne ; vigilance : dernier bulletin réellement déposé, couleur des heures qui restent, vagues-submersion du littoral ; cumul de neige interrompu pris pour complet ; frise des jours figée quand les pictogrammes sont coupés ; phrase de synthèse qui se répétait ; ligne « pluie dans les 3 h » affichée sous les heures d'un autre jour ; cumul de la synthèse (heures de jour) qui contredisait le total du jour. Constat écarté après vérification réelle : l'heure des relevés des balises FFVL (les dates portent leur fuseau). Laissés en l'état : voir « À faire ».
 
@@ -70,16 +79,19 @@ Relecture du code du 29/12, avant la mise en ligne de la v32. Défauts confirmé
 - Appui simple sur un pictogramme et « valeur sous le doigt » : à décider par l'utilisateur.
 - Dire explicitement quand un modèle de la comparaison n'est plus mis à jour (aujourd'hui sa courbe est simplement absente).
 - Essai sur un vrai iPhone (gestes, vitesse) : jamais fait.
-- Délai maximal sur les lectures : aujourd'hui, sur un réseau très faible, une lecture qui pend attend que le navigateur abandonne (délai jamais mesuré sur iPhone). À faire avec prudence : un délai trop court couperait les connexions lentes mais vivantes.
+- Lectures muettes : depuis la v33, une lecture du dépôt des prévisions restée sans réponse est relancée sur une autre adresse sans que la première soit coupée (la plus rapide des deux sert : une connexion lente mais vivante n'y perd rien). Restent sans délai maximal la réception du corps d'une réponse et les sources autres que ce dépôt ; jamais mesuré sur iPhone.
+- Page d'un point lue par fichiers (quand l'API à quota refuse) : elle reste vide environ une seconde ; la pré-remplir avec les valeurs déjà connues de la carte.
 - Choix du menu Affichage : le surlignage du choix actif n'apparaît pas sur les iPhone restés entre iOS 15.0 et 15.3.
 - Phrase de synthèse : tournure maladroite quand la pluie commence à midi (« pluie faible le matin… précipitations à partir de 12 h »).
 
 **Contenu**
 
 - 23 (suite). Surligner les pentes dans les orientations et altitudes citées par le BERA : à décider par l'utilisateur.
-- Itinéraires ski : les ajouter ou non à la configuration par défaut du ski (aujourd'hui : bouton à activer).
-- Parapente : score plafonné vers 55 en hiver, seuils personnels : à décider par l'utilisateur.
-- Rejouer la page d'un point par l'API un jour où le quota n'est pas épuisé (chemin non revérifié le 29/12).
+- Itinéraires ski et neige mesurée : les ajouter ou non à la configuration par défaut du ski (aujourd'hui : boutons à activer).
+- Parapente : score plafonné vers 55 en hiver, seuils personnels : à décider par l'utilisateur. Case « Thermiques » du météogramme : décochée par défaut pour tous les sports, y compris le parapente ; à cocher d'office en mode parapente si l'utilisateur le préfère.
+- Niveaux d'avalanche d'Aragon, du Val d'Aran et d'Andorre : non repris (reproduction soumise à accord écrit, ou aucune condition publiée) ; contour et lien officiel seulement. À demander aux services par l'utilisateur s'il les veut.
+- Indice de fiabilité : c'est un indice d'accord entre modèles, jamais confronté à ce qui s'est réellement produit ; à étalonner un jour sur des observations.
+- Créneaux : seuil « favorable » à 75 (il était à 70 dans l'ancien tableau) ; à ajuster si l'utilisateur trouve trop peu de créneaux.
 
 **Au-delà** : voir l'inventaire ci-dessous.
 
@@ -107,14 +119,21 @@ Critères : gratuit, sans compte ni clé, appelable depuis le navigateur (en-tê
 | Météo-France par data.gouv.fr (Licence Ouverte) | Vigilance par département |
 | `geo.api.gouv.fr` | Département du point ouvert |
 
+### Intégré en v33 (vérifié le 30/12/2026)
+
+| Source | Ce qu'elle apporte |
+|---|---|
+| Relais EAWS, bulletins du SLF (Suisse), d'AINEVA (Vallée d'Aoste, Piémont, Lombardie) et de l'ICGC (Catalogne), CC BY 4.0 | Niveau d'avalanche de l'autre côté de la frontière, sur la carte et dans l'onglet Neige ; source citée avec son lien, texte des bulletins non reproduit |
+| Réseau nivo-météorologique de Météo-France (fichier annuel, Licence Ouverte) | Hauteur de neige mesurée et neige fraîche du matin aux postes des stations (un à deux jours de retard) |
+| MétéoSuisse, données ouvertes (`data.geo.admin.ch`) | Vent, rafale et température de 159 stations automatiques toutes les 10 min ; hauteur de neige mesurée à 7 h sur environ 180 stations. Mention « Source : MétéoSuisse » |
+| Fichiers publics d'Open-Meteo : GFS, GEM et ensemble européen à 51 scénarios | Indice de fiabilité des prévisions à 7 jours |
+
 ### À proposer (relevé, non intégré)
 
 | Piste | Intérêt | Réserve |
 |---|---|---|
-| Niveaux d'avalanche des pays voisins dans le même relais EAWS (Suisse, Val d'Aoste, Piémont, Lombardie, Aragon, Catalogne, Andorre) | Couche BERA continue de l'autre côté de la frontière | Licences propres à chaque service ; Catalogne et Andorre non vérifiées ; contours à filtrer par dates |
+| Niveaux d'avalanche d'Aragon, du Val d'Aran et d'Andorre (même relais EAWS) | Pyrénées espagnoles et andorranes | Reproduction interdite sans accord écrit (Aragon, Val d'Aran) ; aucune condition publiée (Andorre) |
 | Pictogrammes météo hors de France près des frontières | Carte moins vide en Suisse et en Italie | Liste de lieux à constituer (aujourd'hui `VILLES` ne couvre que la France) |
-| Hauteur de neige mesurée, réseau nivo-météo de Météo-France (fichier annuel, Licence Ouverte) | Seule neige mesurée en France sans clé | Un jour de retard, fichier compressé à décompresser dans le navigateur |
-| Stations de MétéoSuisse (fichier `VQHA80.csv`, CC BY 4.0) | Vent et température mesurés en altitude à la frontière, toutes les 10 min | Coordonnées des stations dans un second fichier |
 | EUMETSAT, images « brouillard et nuages bas » et « neige » (même service que l'image satellite déjà affichée) | Mer de nuages observée, jour et nuit ; enneigement vu du ciel | Toujours préciser l'heure demandée ; usage personnel et non commercial |
 | Neige vue par satellite : NASA GIBS (chaque jour, 250 à 500 m), Sentinel-2 (détail, tous les 2 à 3 jours) | Limite de l'enneigement réel | Nuages ; Sentinel-2 en pleine résolution demande une bibliothèque |
 | Relief plus fin : Mapterhorn (LiDAR HD IGN, swissALTI3D) | Ombres et couverture nuageuse plus précises, pentes hors de France | Tuiles lourdes (80 à 160 ko) ; contenu non décodé pendant l'inventaire |
