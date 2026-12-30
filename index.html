@@ -147,6 +147,7 @@ th{color:var(--ink2);font-weight:500}
 .mleg button[aria-pressed=false]{opacity:.4}
 .mleg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 #mleg2 button[aria-pressed=false]{opacity:.8}
+.mleg .mold{color:var(--ink2);font-size:12px}
 #cspan{margin:8px 0 2px}
 #map{height:calc(100vh - var(--hdr, 101px));height:calc(100dvh - var(--hdr, 101px));min-height:360px;z-index:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.carte main{padding:0;max-width:none}
@@ -1924,6 +1925,12 @@ const CVARS = ['temperature_2m','precipitation','snowfall','wind_speed_10m','win
 const cmpOn = mo => S.off[mo.id] == null ? !!mo.on : !S.off[mo.id];
 const cmpNames = (M, v) => v === 'snowfall' ? (M.sn === 'lim' ? ['precipitation', 'snowfall_height'] : M.sn === 'rain' ? ['precipitation', 'rain'] : ['snowfall_water_equivalent'])
   : v === 'wind_speed_10m' ? (M.uv ? ['wind_u_component_10m', 'wind_v_component_10m'] : ['wind_speed_10m']) : v === 'cloud_cover' && M.cl3 ? ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'] : [v];
+/* Un modèle qui n'est plus mis à jour : son dernier calcul a été mis à disposition il y a plus de quatre fois son rythme habituel (un jour au moins). Renvoie
+   la date de ce dernier calcul, ou 0. Champs de la description du modèle (meta.json), vérifiés en réel le 30/12/2026 : last_run_availability_time,
+   update_interval_seconds (3 h pour AROME, 6 h pour les modèles mondiaux). Jusqu'à la v33 la courbe d'un tel modèle était simplement absente, ou tracée sans
+   rien dire de son âge. */
+const tsStale = g => { const t = g && (g.av || g.run); return t && Date.now() - t > Math.max(864e5, 4 * (g.upd || 216e5)) ? t : 0; };
+const dmTxt = t => new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
 /* séries ramenées à l'heure : N heures depuis l'heure h0 (heures depuis 1970). Un modèle au pas de 3 h ou 6 h est interpolé ; ses cumuls sont répartis sur le pas */
 async function tsHourly(model, names, lat, lon, h0, N, elev, who){
   const g = await tsGrid(model), k = g.res / 3600; if(k === 1) return tsSeries(model, names, lat, lon, h0, h0 + N - 1, null, elev, who);
@@ -1958,7 +1965,7 @@ async function loadCompare(){
   if(!(S.cmpKey === key && S.cmp)){
     const off = parisOff(), h0 = Math.floor((Math.floor((Date.now() + off * 1000) / 864e5) * 864e5 - off * 1000) / 36e5);
     S.cmpKey = key; S.cmp = {p, N, h0, off, elev: p.elev != null && p.elev !== '' ? +p.elev : S.P && S.P.elev != null ? S.P.elev : null,
-      time: Array.from({length: N}, (_, i) => new Date((h0 + i) * 36e5 + off * 1000).toISOString().slice(0, 16)), series: MODELS.map(() => ({})), st: MODELS.map(() => ({})), api: {}};
+      time: Array.from({length: N}, (_, i) => new Date((h0 + i) * 36e5 + off * 1000).toISOString().slice(0, 16)), series: MODELS.map(() => ({})), st: MODELS.map(() => ({})), old: MODELS.map(() => 0), api: {}};
     S.cmpSel = clamp(Math.floor(Date.now() / 36e5) - h0, 0, N - 1);
   }
   await cmpFill();
@@ -1967,9 +1974,11 @@ async function loadCompare(){
 async function cmpFill(){
   const C = S.cmp; if(!C) return; const v = $('#cvar').value, todo = [];
   MODELS.forEach((M, k) => { if(cmpOn(M) && C.series[k][v] === undefined && C.st[k][v] !== 'load'){ C.st[k][v] = 'load'; todo.push(k); } });
-  await Promise.all(todo.map(async k => { busyOn('Comparaison des modèles');
-    try{ C.series[k][v] = await cmpOne(MODELS[k], v, C); C.st[k][v] = ''; }
+  await Promise.all(todo.map(async k => { busyOn('Comparaison des modèles'); const M = MODELS[k];
+    try{ try{ C.series[k][v] = await cmpOne(M, v, C); C.st[k][v] = ''; }
     catch(e){ C.series[k][v] = null; C.st[k][v] = /hors du domaine/.test(e.message) ? 'hors domaine' : /quota/.test(e.message) ? 'quota de l\u2019API atteint' : /sans rafales/.test(e.message) ? 'pas de rafales' : /sans neige/.test(e.message) ? 'neige non fournie' : /aucune valeur/.test(e.message) ? 'hors échéance' : 'indisponible'; }
+    /* modèle qui n'est plus mis à jour : on le dit, que sa courbe manque (plus aucune valeur) ou qu'elle vienne d'un calcul ancien */
+    if(!M.api){ try{ C.old[k] = tsStale(await tsGrid(M.f)); }catch(e){} if(C.old[k] && (C.st[k][v] === 'hors échéance' || C.st[k][v] === 'indisponible')) C.st[k][v] = 'plus mis à jour depuis le ' + dmTxt(C.old[k]); } }
     finally{ busyOff('Comparaison des modèles'); if(S.cmp === C && sheetOpen() && S.pane === 'mod') renderCompare(); } }));
 }
 /* trait de légende : plein, ou tirets de la variante */
@@ -2016,7 +2025,7 @@ function renderCompare(){
   cv._x = px => clamp(Math.round((px - m.l) / (W - m.l - m.r) * (n - 1)), 0, n - 1);
   $('#ctime').textContent = dayLabel(C.time[i].slice(0,10)) + ' · ' + (+C.time[i].slice(11,13)) + ' h (touchez le graphique pour changer d\'heure)';
   const chip = (mo, k) => { const s = C.series[k][v], sx = C.st[k][v], act = cmpOn(mo), val = !act ? '' : sx === 'load' || s === undefined ? '…' : !s ? sx || 'indisponible' : s[i] != null ? r1(s[i]) : '—';
-    return `<button data-m="${mo.id}" aria-pressed="${act}"><i style="${mKey(mo)}"></i>${mo.name}${act ? ' : <b>' + val + '</b>' : ''}</button>`; };
+    return `<button data-m="${mo.id}" aria-pressed="${act}"><i style="${mKey(mo)}"></i>${mo.name}${act ? ' : <b>' + val + '</b>' : ''}${act && s && C.old[k] ? ' <span class="mold">calcul du ' + dmTxt(C.old[k]) + ', plus mis à jour</span>' : ''}</button>`; };
   const offs = MODELS.filter(mo => !cmpOn(mo)).length;
   $('#mleg').innerHTML = MODELS.map((mo, k) => cmpOn(mo) ? chip(mo, k) : '').join('');
   $('#mleg2').innerHTML = MODELS.map((mo, k) => cmpOn(mo) ? '' : chip(mo, k)).join('');
@@ -3582,7 +3591,7 @@ function tsGrid(model){
     if(!sp && lcc){ const num = k => +new RegExp(k + '",\\s*([-\\d.]+)').exec(w)[1], bb = m.slice(1).map(Number), a0 = num('Latitude of 1st standard parallel'), a1 = num('Latitude of 2nd standard parallel'),
         pr = lccXY(a0, a1, num('Latitude of false origin'), num('Longitude of false origin'), +/ELLIPSOID\["[^"]*",\s*([\d.]+)/.exec(w)[1]), a = pr(bb[0], bb[1]), b = pr(bb[2], bb[3]);
       sp = {p: pr, ox: a[0], oy: a[1], dx: (b[0] - a[0]) / (d[1] - 1), dy: (b[1] - a[1]) / (d[0] - 1), u: .001}; }
-    return {model, len: j.chunk_time_length, res, end: j.data_end_time * 1000, run: (j.last_run_initialisation_time || 0) * 1000, last: Math.floor(j.data_end_time / res) - 1 + Math.round((TSX[model] || 0) * 3600 / res), bb: m ? m.slice(1).map(Number) : null, ny: d[0], nx: d[1], hs, sp};
+    return {model, len: j.chunk_time_length, res, end: j.data_end_time * 1000, run: (j.last_run_initialisation_time || 0) * 1000, av: (j.last_run_availability_time || 0) * 1000, upd: (j.update_interval_seconds || 0) * 1000, last: Math.floor(j.data_end_time / res) - 1 + Math.round((TSX[model] || 0) * 3600 / res), bb: m ? m.slice(1).map(Number) : null, ny: d[0], nx: d[1], hs, sp};
   })();
   TS.g.set(model, o); o.p.catch(() => { if(TS.g.get(model) === o) TS.g.delete(model); }); return o.p;
 }
