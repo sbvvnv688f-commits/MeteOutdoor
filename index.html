@@ -647,7 +647,7 @@ header{border-width:0 0 1px}
       <label class="mgopt"><input type="checkbox" id="mgTh"> Thermiques : air instable et plafond estimé</label>
       <details class="fold"><summary>Légende</summary>
       <div class="legend">
-        <p><b>Ciel</b><span><i style="background:#9fd0f8"></i>ciel dégagé</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px rgba(90,104,124,.7)"></i>nuages</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:#0a3f8f"></i>isotherme 0 °C</span></p>
+        <p><b>Ciel</b><span><i style="background:#fff;box-shadow:inset 0 0 0 1px rgba(90,104,124,.7)"></i>ciel dégagé</span><span class="lgw"><i style="background:#d6dae1"></i><i style="background:#8e95a1"></i><i style="background:#2e333d"></i></span><span>nuages, du plus mince au plus épais</span><span><i style="background:var(--ground)"></i>relief</span><span><i class="ln" style="background:#1c6fd6"></i>isotherme 0 °C</span></p>
         <p><b>Zoom</b><span>écartez ou pincez deux doigts sur le graphique : détail des nuages et du vent, ou altitude jusqu'à 6 000 m</span></p>
         <p><b>Précipitations par heure</b><span><i style="background:var(--accent)"></i>pluie, en mm</span><span><i style="background:var(--snow)"></i>neige, en cm, sur sa propre ligne</span></p>
         <p><b>Vent, en km/h</b><span class="lgw"><i style="background:#0aac23"></i>20<i style="background:#d19a00"></i>30<i style="background:#f1701e"></i>40<i style="background:#dc3c3d"></i>50<i style="background:#8e3bb0"></i></span><span>une flèche tous les 250 m</span></p>
@@ -882,7 +882,7 @@ header{border-width:0 0 1px}
     <p class="muted"><b>BERA</b> : massifs colorés selon le risque maximal (1 à 5) du jour affiché sur la carte, aujourd'hui ou demain ; touchez un massif pour le détail. Bulletins de Météo-France, relayés par le réseau européen des services d'avalanche (EAWS, avalanche.report) ; contours des massifs : EAWS. Le bulletin du lendemain paraît en fin d'après-midi. Rappel : ne remplace pas la lecture du bulletin complet.</p>
     <p class="muted"><b>Avalanches hors de France</b> : la même couche colore les régions de Suisse (SLF), de la Vallée d'Aoste, du Piémont et de Lombardie (AINEVA) et de Catalogne (ICGC) selon le niveau de danger maximal publié par le service du pays ; l'onglet Neige d'un point y donne ce niveau pour aujourd'hui et demain, avec le lien vers le bulletin officiel, seul à donner les expositions, les altitudes et le texte. En Aragon, dans le Val d'Aran et en Andorre, la région est seulement dessinée, avec le lien vers la page officielle : leur niveau n'est pas repris.</p>
     </details></div>
-    <p class="muted" id="verTxt">OÙKIFÉBO v45</p>
+    <p class="muted" id="verTxt">OÙKIFÉBO v46</p>
   <p class="muted src">Données : Météo-France (AROME, ARPEGE, licence Etalab), DWD, ECMWF, NOAA ; pour la comparaison des modèles et l'indice de fiabilité, aussi MétéoSuisse, ItaliaMeteo-ARPAE, GeoSphere Austria, DMI, CHMI, KNMI, Met Office, Environnement Canada, CMA et JMA. Le tout via <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo</a> (API : usage non commercial ; fichiers publics : CC BY 4.0). Outil d'aide à la décision : ne remplace ni le bulletin Météo-France ni le BERA.</p>
   </div>
 </main>
@@ -981,7 +981,9 @@ let Y_HR2 = Y.s + Y.sH + 4, H_TOTAL = Y_HR2 + 18;
    Le pas des flèches de vent suit la place disponible (mgHs : une heure sur 1, 2 ou 3 ; mgZs : tous les 125, 250 ou 500 m). */
 const MGZ = {k: 1, min: .6, max: 2, vmax: 1.6}, PXH0 = 20, ALTH0 = 440, MG_HI = 6000;
 /* couleurs du ciel du météogramme : comme le ciel de la page, elles ne dépendent pas du thème */
-const MGSKY = {d: '#9fd0f8', n: '#6c8db5', ink: '#0c1a30', iso: '#0a3f8f'};
+/* v46 (demande du 31/12/2026 : « partir sur un fond blanc et des nuages de gris clair à gris très foncé en fonction de l'épaisseur des nuages ») :
+   fond blanc (gris très pâle la nuit) ; MGC : gris d'un nuage mince puis d'un nuage épais ; MGC_T : épaisseur (m de nuage plein) qui donne le gris le plus foncé */
+const MGSKY = {d: '#ffffff', n: '#eceef2', ink: '#0c1a30', iso: '#1c6fd6'}, MGC = [[214, 218, 225], [46, 51, 61]], MGC_T = 2500;
 function mgZoom(k){ MGZ.k = clamp(k, MGZ.min, MGZ.max); PXH = Math.round(PXH0 * MGZ.k * 2) / 2; Y.altH = Math.round(ALTH0 * clamp(MGZ.k, 1, MGZ.vmax)); }
 const mgHs = () => PXH >= 34 ? 1 : PXH >= 17 ? 2 : 3;
 const mgZs = sc => { const pz = Y.altH / (sc.hi - sc.lo); return pz * 125 >= 21 ? 125 : pz * 250 >= 17 ? 250 : 500; };
@@ -1608,11 +1610,11 @@ function renderMeteo(){
   /* nuit */
   ctx.fillStyle = 'rgba(128,128,128,.10)';
   for(let i = 0; i < n; i++) if(s.is_day[i] === 0) ctx.fillRect(i*PXH, 0, PXH, H_TOTAL);
-  /* ciel (v45, demande du 31/12/2026 : « mets du ciel bleu quand il n'y a pas de nuage ») : bleu clair de jour, bleu plus sombre la nuit, fondu d'une heure à l'autre */
+  /* fond du ciel : blanc de jour, gris très pâle la nuit, fondu d'une heure à l'autre (le bleu de la v45 a été retiré à la demande) */
   { const g = ctx.createLinearGradient(0, 0, W, 0); for(let i = 0; i < n; i++) g.addColorStop(clamp((i + .5) / n, 0, 1), s.is_day[i] === 0 ? MGSKY.n : MGSKY.d);
     ctx.fillStyle = g; ctx.fillRect(0, Y.alt, W, Y.altH); }
   /* grille d'altitude */
-  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(96,108,128,.35)'; ctx.lineWidth = 1;
   for(let z = sc.lo; z <= sc.hi; z += 250){ const y = Math.round(sc.y(z)) + .5; ctx.globalAlpha = z % 1000 === 0 ? 1 : z % 500 === 0 ? .65 : .3; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } ctx.globalAlpha = 1;
   /* même présentation pour tous les sports, celle du mode parapente (demande du 30/12/2026) ; l'air instable et le plafond des thermiques
      ne sont tracés que si la case « Thermiques » est cochée */
@@ -1623,12 +1625,17 @@ function renderMeteo(){
       ctx.fillStyle = g >= .9 ? 'rgba(246,180,0,.50)' : 'rgba(246,180,0,.20)'; const y1 = sc.y(e[k].z), y2 = sc.y(e[k-1].z); ctx.fillRect(i*PXH, y1, PXH + .5, y2 - y1); } }
   /* nuages */
   /* nébulosité interpolée entre les niveaux du modèle et entre les heures, calculée un point sur deux puis lissée à l'agrandissement : plus de pavés */
-  { const yT = sc.y(sc.hi), yB = sc.y(sc.lo), CH = Math.max(2, Math.round((yB - yT) / 2)), CW = Math.max(2, Math.round(W / 2)), rgb = [255, 255, 255];
+  { const yT = sc.y(sc.hi), yB = sc.y(sc.lo), CH = Math.max(2, Math.round((yB - yT) / 2)), CW = Math.max(2, Math.round(W / 2)), dzp = (sc.hi - sc.lo) / CH;
     const ccAt = (col, z) => { let a = null; for(const c of col){ if(c.cc == null || c.z == null) continue; if(c.z >= z){ if(!a) return z >= c.zb ? c.cc : 0; return a.cc + (c.cc - a.cc) * (z - a.z) / ((c.z - a.z) || 1); } a = c; } return a && z <= a.zt ? a.cc : 0; };
-    const cols = []; for(let i = 0; i < n; i++){ const col = P.cols[i].slice().sort((a, b) => a.z - b.z), v = new Float32Array(CH); for(let j = 0; j < CH; j++) v[j] = ccAt(col, sc.hi + (j + .5) / CH * (sc.lo - sc.hi)); cols.push(v); }
+    const cols = []; for(let i = 0; i < n; i++){ const col = P.cols[i].slice().sort((a, b) => a.z - b.z), v = new Float32Array(CH); for(let j = 0; j < CH; j++) v[j] = ccAt(col, sc.hi + (j + .5) / CH * (sc.lo - sc.hi));
+      /* épaisseur du nuage auquel appartient chaque point : somme de la nébulosité sur la tranche continue (≥ 20 %) qui le contient, en mètres de nuage plein */
+      const th = new Float32Array(CH); for(let j = 0; j < CH; ){ if(v[j] < 20){ j++; continue; } let e = j, sum = 0; while(e < CH && v[e] >= 20){ sum += v[e] / 100 * dzp; e++; } for(let k = j; k < e; k++) th[k] = sum; j = e; }
+      v.th = th; cols.push(v); }
     const off = document.createElement('canvas'); off.width = CW; off.height = CH; const oc = off.getContext('2d'), im = oc.createImageData(CW, CH), d = im.data;
     for(let x = 0; x < CW; x++){ const t = clamp((x + .5) / CW * n - .5, 0, n - 1), i0 = Math.floor(t), i1 = Math.min(n - 1, i0 + 1), f = t - i0, A = cols[i0], B = cols[i1];
-      for(let j = 0; j < CH; j++){ const cc = A[j] * (1 - f) + B[j] * f; if(cc < 5) continue; const q = (j * CW + x) * 4; d[q] = rgb[0]; d[q + 1] = rgb[1]; d[q + 2] = rgb[2]; d[q + 3] = Math.round(Math.min(1, cc / 100) * .93 * 255); } }
+      const TA = A.th, TB = B.th;
+      for(let j = 0; j < CH; j++){ const cc = A[j] * (1 - f) + B[j] * f; if(cc < 5) continue; const q = (j * CW + x) * 4, t = Math.min(1, cc / 100) * Math.pow(Math.min(1, (TA[j] * (1 - f) + TB[j] * f) / MGC_T), .7);
+        d[q] = MGC[0][0] + (MGC[1][0] - MGC[0][0]) * t; d[q + 1] = MGC[0][1] + (MGC[1][1] - MGC[0][1]) * t; d[q + 2] = MGC[0][2] + (MGC[1][2] - MGC[0][2]) * t; d[q + 3] = Math.round(Math.min(1, cc / 45) * 255); } }
     oc.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, 0, CW, CH, 0, yT, W, yB - yT); }
   /* relief */
   ctx.fillStyle = css('--ground'); ctx.fillRect(0, sc.y(P.elev), W, Y.alt + Y.altH - sc.y(P.elev));
@@ -1645,7 +1652,9 @@ function renderMeteo(){
   { const zs = mgZs(sc), z0 = Math.ceil((P.elev + 100) / zs) * zs;
     for(let i = 0; i < n; i++){ if(+P.time[i].slice(11, 13) % hs) continue; const a = wPts(P, i); if(a.length < 2) continue; const x = i*PXH + PXH/2;
       for(let z = z0; z <= sc.hi - 100; z += zs){ const q = wAt(a, z); if(!q) continue; const y = sc.y(z);
-        ctx.strokeStyle = VOLC(q.ws); ctx.lineWidth = 1.4 + Math.min(2.2, q.ws / 22); arrow(ctx, x - 8, y, q.wd, 13); ctx.fillText(Math.round(q.ws), x + 1, y); } } }
+        { const lw = 1.4 + Math.min(2.2, q.ws / 22); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = lw + 2.2; arrow(ctx, x - 8, y, q.wd, 13); ctx.strokeStyle = VOLC(q.ws); ctx.lineWidth = lw; arrow(ctx, x - 8, y, q.wd, 13); }
+        /* liseré blanc : le chiffre reste lisible sur un nuage foncé */
+        ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeText(Math.round(q.ws), x + 1, y); ctx.fillText(Math.round(q.ws), x + 1, y); } } }
   /* plafond estimé des thermiques, heure par heure */
   if(th && !partP(P)){ ctx.strokeStyle = '#e0561b'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); let on = false;
     for(let i = 0; i < n; i++){ const t = s.is_day[i] === 0 ? null : thermal(hourOf(P, i)).top;
@@ -5119,7 +5128,7 @@ async function loadSites(){
 function seaDiag(){
   if(!map) return 'Carte non initialisée';
   const c = map.getCenter(), e = CLD.cur, z = demAt(c.lat, c.lng);
-  const out = ['OÙKIFÉBO v45 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
+  const out = ['OÙKIFÉBO v46 · ' + new Date().toISOString(), 'couverture nuageuse active : ' + LAY.sea + ' · heure : ' + (mapTimes ? mapTimes[mapT] : '?') + ' (index ' + mapT + ')',
     'centre : ' + c.lat.toFixed(3) + ',' + c.lng.toFixed(3) + ' · zoom ' + map.getZoom() + ' · relief au centre : ' + (z == null ? 'inconnu' : z + ' m'),
     'relief : tuiles ok ' + demStat.ok + ', erreurs ' + demStat.err + ', en cache ' + demCache.size + ', affichées ' + liveTiles.size + (demStat.last ? ' · ' + demStat.last : ''),
     'champs : ' + (e ? OM_NAME[e.model] + ' · grille ' + e.w + ' × ' + e.h + ' · heures en mémoire ' + CLD.rdy.size : 'non chargés (' + (demStat.api || 'aucune erreur') + ')') + ' · état : ' + $('#seaInfo').textContent + ' | ' + $('#layInfo').textContent];
